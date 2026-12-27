@@ -49,5 +49,12 @@
     } catch (e) { console.warn('podium', e); sg.textContent = ''; } });
     box.end = () => { if (st) st.end(); st = null; }; return box;
   };
+  // ---------- the family's best times: the five fastest people on every level, kept on the device that runs the race ----------
+  const clock = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`, times = l => { const L = (store.get('fastbest', {}) || {})[l]; return Array.isArray(L) ? L.filter(q => q && q.t > 5 && typeof q.n === 'string').slice(0, 5) : []; };
+  // Writes down everybody who drove to the finish themselves. Returns { l, L: the list, me: [their places in it], top: 1 if somebody has the best time of all }. A race never counts twice.
+  const clocked = (l, ps, rid) => { const o = store.get('fastbest', {}) || {}; if (rid && o.rid === rid) return o.was || { l, L: times(l), at: {}, top: 0 }; const L = times(l), first = L[0] ? L[0].t : 0, at = {}, fresh = []; for (const p of ps) { if (p.bot || !(p.ft > 5)) continue; const k = p.n.trim().toLowerCase(), had = L.findIndex(q => q.n.trim().toLowerCase() === k), q = { n: p.n, t: Math.round(p.ft * 100) / 100, r: (p.home || p).ride }; if (had >= 0) { if (L[had].t <= q.t) continue; L.splice(had, 1); } L.push(q); fresh.push([p.id, q]); } L.sort((a, b) => a.t - b.t); L.length = Math.min(5, L.length); for (const [id, q] of fresh) { const k = L.indexOf(q); if (k >= 0) at[id] = k; } const was = { l, L, at, top: fresh.length && L[0] && L[0].t !== first ? 1 : 0 }; o[l] = L; o.rid = rid; o.was = was; store.set('fastbest', o); return was; };
+  // b from clocked() or { l, L }. me: whose line to light up (a racer's id, or 1 for all the new ones)
+  const board = (b, me) => { const L = b.L || []; return el('div', 'fbest', el('b', '', 'Best times: ' + LV(b.l)[1]), L.length ? el('ol', '', L.map((q, k) => { const i = el('img'); i.alt = ''; i.src = THUMB + 'ride-' + q.r + '.webp'; const nu = Object.entries(b.at || {}).some(([id, p]) => p === k && (me === 1 || me === id)); return el('li', nu ? 'new' : '', el('b', '', String(k + 1)), i, el('span', '', q.n), nu ? el('em', '', 'New') : '', el('strong', '', clock(q.t))); })) : el('p', '', 'Nobody has one yet. Finish a race and it is yours.')); };
+  GC.fastBest = { times, clocked, board, clock };
   GC.fastCup = { CUPS, PTS, PRIZE, REST, ORD, cup, key, read, now, pick, level, going, field, score, rank, brief, cards, route, table, podium, cupPic, money, LV };
 })();

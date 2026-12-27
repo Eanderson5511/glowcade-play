@@ -38,7 +38,9 @@
     open(r) { return !PRIZE[r] || bank.log.open.includes(r); }, goal(r, l = bank.log) { const [k, n, cost] = PRIZE[r], has = Math.min(n, k === 'bosses' ? l.boss.length : l[k]); return { has, n, cost, left: n - has, text: WHAT[k][0] + ' ' + many(n, k), more: many(n - has, k), verb: WHAT[k][0] }; },
     unlock(r) { const c = PRIZE[r] && PRIZE[r][2]; if (!c || bank.open(r)) return 1; if (bank.cash < c) return 0; bank.cash -= c; const l = bank.log; l.open.push(r); bank.log = l; return 1; }, get keeps() { store.set('fasttry', 1); return store.get('fasttry', 0) === 1; },
     // Everything the race needs to know about this player's machine.
-    all(r) { r = r || bank.ride; return { ride: r, up: bank.up(r), kit: bank.kit(r), col: bank.col(r), gas: bank.gas, calm: bank.calm, dv: bank.dv, ld: bank.load }; },
+    all(r) { r = r || bank.ride; return { ride: r, up: bank.up(r), kit: bank.kit(r), col: bank.col(r), gas: bank.gas, calm: bank.calm, dv: bank.dv, ld: bank.load, tu: bank.tunes }; },
+    // How the ride is set up, for each level: 0 balanced, 1 speed, 2 grip.
+    get tunes() { const o = obj('fasttune'), q = {}; for (const l in o) if (o[l] === 1 || o[l] === 2) q[l] = o[l]; return q; }, tune(l) { return bank.tunes[l] || 0; }, setTune(l, v) { const o = bank.tunes; o[l] = v; store.set('fasttune', o); },
     get load() { const a = store.get('fastload', null) || []; return GEAR.map(([, L], k) => clamp(a[k] | 0, 0, L.length - 1)); }, set load(a) { store.set('fastload', a); }
   };
   // Bananas, mines and rockets are free now. Whoever had bought them gets the play money back, once.
@@ -88,5 +90,7 @@
     const ask = () => { on = 0; clearTimeout(wait); cancelAnimationFrame(raf); box.classList.add('gate'); hint.textContent = 'Tap to start'; }, tap = e => { if (e) { e.preventDefault(); e.stopPropagation(); } if (!on) go(); else end('tap'); }, key = e => { if (e.key === 'Tab' || e.repeat) return; tap(e); };
     v.addEventListener('error', () => end('cannot')); v.addEventListener('ended', () => { if (!o.hold) end('done'); }); box.addEventListener('click', tap); if (o.keys !== 0) addEventListener('keydown', key); if (o.gate) ask(); else go(); return { end, box, v, tap };
   };
-  GC.fastUI = { PRIZE, prizes, GEAR, STATS, numbers, wrecks, COLORS, RIDES, DRIVERS, LOOKS, dvFor, dvOk, LEVELS, PARTS, bank, shop, THUMB, btn, money, tick, sound, hum, canHum, film };
+  // The set-up row: tried out on every level with the same driver, these are the ones where it makes a difference.
+  const SUITS = { hole: 1, moon: 1, doom: 1, plush: 1, tidal: 1, sky: 1, aussie: 2, coral: 2, iceage: 2, stlouis: 2, story: 2, siege: 2 }, tuneRow = (lv, done) => { const at = bank.tune(lv); return el('div', 'frow', el('b', '', 'Set-up'), el('div', 'fseg', ['Balanced', 'Speed', 'Grip'].map((t, v) => btn(v === at ? 'on' : '', () => { tick(8); bank.setTune(lv, v); done(); }, t))), el('span', '', ['', 'Long straights here: Speed is worth a try. ', 'Lots of bends here: Grip is worth a try. '][SUITS[lv] || 0] + ['', 'Faster on the straights, slower in bends.', 'Quicker through bends, slower on the straights.'][at])); };
+  GC.fastUI = { tuneRow, PRIZE, prizes, GEAR, STATS, numbers, wrecks, COLORS, RIDES, DRIVERS, LOOKS, dvFor, dvOk, LEVELS, PARTS, bank, shop, THUMB, btn, money, tick, sound, hum, canHum, film };
 })();
