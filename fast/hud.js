@@ -40,8 +40,10 @@
       for (const f of G.OVER || []) f(this, c, s, v, p, cam, now, u, n); // bees, struggles and whatever else other files put over the picture
       // place and lap
       const L = x + m, B = y + h - m; this.text(c, p.pl + '', L, y + m + u * 13, u * 15, p.pl === 1 ? '#ffd34d' : '#fff'); c.font = `800 ${u * 15}px ${BIG}`; const pw = c.measureText(p.pl + '').width; this.text(c, ORD[p.pl], L + pw + u * .8, y + m + u * 7, u * 5.4, p.pl === 1 ? '#ffd34d' : '#fff'); this.text(c, s.T.run ? this.way(s, p) : `Lap ${cl(G.lapOf(s, p), 1, s.laps)}/${s.laps}`, L, y + m + u * 19.6, u * 4.6, '#fff', 'left', 0, .22);
+      // a line of the level's own, like how far behind the great wave is
+      { const g = G.GAUGE && G.GAUGE[s.tr], q = g && !p.fin && g(s, p); if (q) this.text(c, q[0], L, y + m + u * (33.6 + (q[2] ? .5 * Math.sin(now * 12) : 0)), u * 4.6, q[1], 'left', 1, .22); }
       // money
-      { const g = this.gold[p.id], a = g ? now - g.t : 9; this.text(c, '$' + p.cash, L, y + m + u * 26.4, u * 5, a < .25 ? '#fff' : '#ffd34d', 'left', 1, .2); if (a < 1.4) { c.globalAlpha = cl((1.4 - a) * 3, 0, 1); this.text(c, '+$' + g.n, L, y + m + u * (33 - Math.min(1, a * 5) * 1), u * 4.6, '#8dff9a', 'left', 1, .2); c.globalAlpha = 1; } }
+      { const g = this.gold[p.id], a = g ? now - g.t : 9; this.text(c, '$' + p.cash, L, y + m + u * 26.4, u * 5, a < .25 ? '#fff' : '#ffd34d', 'left', 1, .2); if (a < 1.4) { c.globalAlpha = cl((1.4 - a) * 3, 0, 1); this.text(c, '+$' + g.n, L, y + m + u * ((G.GAUGE && G.GAUGE[s.tr] ? 40 : 33) - Math.min(1, a * 5) * 1), u * 4.6, '#8dff9a', 'left', 1, .2); c.globalAlpha = 1; } }
       // health, then boost
       const bw = Math.min(w * .4, u * 52), hk = S.hp / p.mx; this.text(c, p.n, L, B - u * 13.6, u * 4.2, G.INK[p.i % 9], 'left', 0, .24); this.bar(c, L, B - u * 12, bw, u * 5.6, hk, this.hpc(hk), { ghost: S.g / p.mx, cuts: 5 }); this.text(c, Math.max(0, Math.ceil(p.hp)) + '', L + bw - u * .6, B - u * 7.55, u * 4.1, '#fff', 'right', 1, .2); this.bar(c, L - u * 1.5, B - u * 4, bw, u * 3, p.bo, p.on || p.kick > 0 ? '#bfeaff' : '#2fa8ff');
       // weapon in hand, gun heat, speed

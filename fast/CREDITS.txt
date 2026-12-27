@@ -7,6 +7,7 @@ Made for this game (no outside licence)
 
 From others
   Bump and skid sounds, and part of the rumble under the tank and the cruiser: Kenney, Starter Kit Racing (github.com/KenneyNL/Starter-Kit-Racing). CC0: free for any use, also to earn money. The skid sound is by Landeplage, also CC0.
+  The opening film (film/opening): pictures and tune were made for this game (tools/intro). The orchestra plays with recorded notes from tonejs-instruments by Nicholaus Brosowsky (github.com/nbrosowsky/tonejs-instruments), as packed by Makefully Studios (github.com/Makefully-Studios/tonejs-instruments), Creative Commons Attribution 3.0 (creativecommons.org/licenses/by/3.0): free for any use, also to earn money, as long as this line stays. The notes were cut, tuned, mixed and put in a made-up hall here.
   3D drawing: Three.js, MIT licence (web/js/three-LICENSE.txt). Free for any use as long as the licence text stays with it.
   Lettering: Unbounded and Figtree, SIL Open Font License (web/fonts). Free for any use inside a game.
   Character voices (snd/voice): the words were spoken by Kokoro 82M v1.0, an open speech model by hexgrad (github.com/hexgrad/kokoro), and shaped into made-up characters here with tools/fast/voices.py. Model and voices: Apache License 2.0, free for any use, also to earn money. It was run with kokoro-onnx by thewh1teagle (github.com/thewh1teagle/kokoro-onnx), MIT licence. Only the recordings are in the game, not the model or its programs. No real person or known character is imitated.

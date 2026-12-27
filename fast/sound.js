@@ -312,7 +312,7 @@
     }
     // How exciting it is right now, for the song: being out in front, boosting, a wave behind you, hardly any health left. And your heart, when it is close.
     feel9(s, own, share) {
-      const T = s.T, t = this.ac.currentTime; let top = 0, low = 0; for (const p of own) { if (p.fin || p.dead > 0) continue; const chase = s.acts.some(a => a.k === 'wave' && T.gapTo(a.s, p.s) > -4 && T.gapTo(a.s, p.s) < 60), hurt = p.hp < p.mx * .3; if (hurt || chase) low = 1; top = Math.max(top, (p.pl === 1 ? 1 : p.pl < 4 ? .6 : .15) + (p.on || p.kick > 0 ? .35 : 0) + (hurt ? .7 : 0) + (chase ? 1.1 : 0) + (p.inc > 0 ? .3 : 0)); }
+      const T = s.T, t = this.ac.currentTime; let top = 0, low = 0; for (const p of own) { if (p.fin || p.dead > 0) continue; const chase = s.acts.some(a => (a.k === 'wave' || a.k === 'tide9') && T.gapTo(a.s, p.s) > -4 && T.gapTo(a.s, p.s) < 60), hurt = p.hp < p.mx * .3; if (hurt || chase) low = 1; top = Math.max(top, (p.pl === 1 ? 1 : p.pl < 4 ? .6 : .15) + (p.on || p.kick > 0 ? .35 : 0) + (hurt ? .7 : 0) + (chase ? 1.1 : 0) + (p.inc > 0 ? .3 : 0)); }
       const want = s.wait > 0 ? 0 : cl((s.t < 9 ? .95 : 1.1) + top + (s.quake > .4 ? .4 : 0) + (s.acts.some(a => a.k === 'boss' && !a.down) ? .5 : 0), 0, 3); this.ht = this.ht == null ? want : this.ht + (want - this.ht) * (want > this.ht ? .22 : .05); if (this.tune) this.tune.heat(this.ht);
       if (low && t - (this.hb || 0) > 1.04) { this.hb = t; this.play('heart', .5 * share, 1, 0, .8); }
     }
