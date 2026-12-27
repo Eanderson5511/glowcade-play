@@ -45,4 +45,9 @@
     step(dt) { const s = this.s; if (!s) return null; for (let k = Math.min(dt, .1); k > .0005; k -= 1 / 60) this.ahead(Math.min(k, 1 / 60)); const f = Math.exp(-dt * 11); for (const id in this.off) { const o = this.off[id]; for (let i = 0; i < 4; i++) o[i] *= f; } return s; }
     show(draw) { const s = this.s, K = ['s', 'd', 'h', 'yaw']; for (const p of s.p) { const o = this.off[p.id]; if (o) K.forEach((k, i) => p[k] += o[i]); } const e = this.evs; this.evs = []; try { draw(s, e); } finally { for (const p of s.p) { const o = this.off[p.id]; if (o) K.forEach((k, i) => p[k] -= o[i]); } } }
   };
+
+  // What a racer would feel right now, as a word for the phone to shake to: '' most of the time. m remembers what was before.
+  G.feel = (s, p, m) => { const t = s.t, first = m.hp == null, was = { ...m }; m.hp = p.hp; m.dead = p.dead > 0 ? 1 : 0; m.air = p.air ? 1 : 0; m.at = p.air ? p.at || 0 : 0; m.go = s.wait > 0 ? 0 : 1; m.fin = p.fin ? 1 : 0; if (first) return ''; const say = (k, hold = .3) => { m.t = t + hold; return k; };
+    if (m.fin) return !was.fin ? (p.pl < 4 ? 'win' : 'end') : ''; if (m.dead && !was.dead) return say('wreck', 1); if (m.dead) return ''; if (m.go && !was.go) return say('go', .4); const lost = was.hp - p.hp; if (lost > 13) return say('big', .5); if ((m.t || 0) > t) return ''; if (lost > 2.5) return say('hit', .3); if (was.air && !m.air && was.at > .55) return say(was.at > 1.4 ? 'thump' : 'land', .25);
+    if (p.on || p.kick > 0) return say('boost', .46); if (p.du > 0) return say('duel', .3); if (s.quake > .5) return say('quake', .4); if (p.hp < p.mx * .25 || s.acts.some(a => a.k === 'wave' && s.T.gapTo(a.s, p.s) > -2 && s.T.gapTo(a.s, p.s) < 34)) return say('danger', 1.05); return ''; };
 })();

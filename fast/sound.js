@@ -21,6 +21,7 @@
 
   const BANK = {
     // bangs
+    heart: () => make(.62, a => { for (const [w, k] of [[0, 1], [.2, .75]]) tone(a, t => 62 * Math.exp(-Math.max(0, t - w) * 9) + 38, t => t < w ? 0 : env(t - w, .006, .07) * k, 1.8); low(a, .5, .3); }),
     boom: () => make(1.9, a => { noise(a, t => env(t, .004, .42)); low(a, .32, .02); tone(a, t => 74 * Math.exp(-t * 2.2) + 24, t => env(t, .004, .5) * .5, 2); }),
     crash: () => make(2.6, a => { noise(a, t => env(t, .02, .9) * (.5 + .5 * abs(sin(t * 23 + sin(t * 61))))); low(a, .22, .04); tone(a, () => 46, t => env(t, .02, .6) * .3, 2); }),
     quake: () => make(3, a => { noise(a, t => env(t, .3, 1.1) * (.6 + .4 * sin(t * 31))); low(a, .03, .012); tone(a, t => 31 + 4 * sin(t * 9), t => env(t, .3, 1) * .05, 2); for (let k = 0; k < 9; k++) plus(a, hiss(.12, t => env(t, .001, .03), .4, .1), .12, .2 + R() * 1.6); }),
@@ -112,6 +113,8 @@
   const from = (b, sec, at = .5) => round(b.getChannelData(0).slice(at * b.sampleRate | 0, (at + sec) * b.sampleRate | 0));
   const air = (k, sec = 2) => round(hiss(sec, () => 1, k)), over = (a, b, k) => { for (let i = 0; i < a.length; i++) a[i] += b[i % b.length] * k; return a; };
   const LOOP = {
+    // three deep pushes that come round and round while you boost: the same beat as the phone's
+    whum: () => { const a = make(1.38, a => { let p = 0, q = 0; for (let i = 0; i < a.length; i++) { const t = i / SR, u = (t % .46) / .46, e = Math.min(1, u * 14) * Math.exp(-u * 3.2) * (1 - u ** 8), f = 47 + 34 * Math.exp(-u * 5) + 5 * Math.floor(t / .46); p += f / SR; q += f * 1.5 / SR; a[i] = (Math.tanh(sin(p * TAU) * 2.4) * .8 + sin(q * TAU) * .25) * e; } }), b = hiss(1.38, t => { const u = (t % .46) / .46; return Math.min(1, u * 9) * Math.exp(-u * 4); }, .12, .16); return over(a, b, .55); },
     wind: () => air(.06), burn: () => over(air(.14), ring(air(.5), () => 240, 120), 2), skid: B => B.skid ? from(B.skid, 2.6) : air(.3), hum: () => make(1, a => { for (const f of [110, 220, 331]) tone(a, () => f, t => .3 * (1 + .3 * sin(t * TAU * 6))); }), chop: () => fire({ f: 13, n: 13, r: [[62, .018, 1], [140, .01, .6]], hiss: [.014, 1.6, .16], rough: .15 }), swarm: () => round(make(1.2, a => { for (const f of [204, 221, 236, 252]) tone(a, t => f * (1 + .05 * sin(t * (11 + f % 7))), () => .3, 6); high(a, .12); low(a, .4); })), storm: () => { const a = air(.1, 3); return over(a, ring(a, t => 420 + 260 * sin(t * TAU / 1.45), 80), 6); },
     // a racing car: tight and bright, with a howl on top
     comet0: () => fire({ f: 92, n: 92, r: [[190, .011, 1], [410, .005, .6], [95, .012, .5]], hiss: [.003, .3, .5], rough: .22 }), comet1: () => fire({ f: 128, n: 128, r: [[330, .007, 1], [860, .0035, .9], [1750, .0018, .5]], hiss: [.002, .5, .8], rough: .16, push: 1.6 }),
@@ -196,7 +199,7 @@
       const ac = this.ac = o.ac || (ctx = U && U.ac || ctx || (window.GC && GC.audio ? GC.audio.ctx() : new C({ latencyHint: 'interactive' }))), gain = (v, to) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; }; if (U && !o.ac && !U.ac) try { U.ac = ac; } catch (e) { }
       // everything meets in a limiter, so a pile-up is loud but never torn
       const lim = this.lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 14; lim.attack.value = .003; lim.release.value = .16; this.end9 = gain(.62, !o.ac && window.GC && GC.audio && GC.audio.ctx() === ac ? GC.audio.out : ac.destination); lim.connect(this.end9); this.out = gain(1, lim);
-      this.fx = gain(1, this.out); this.eng = gain(1, this.fx); this.duckE = gain(1, this.eng); this.shots = gain(1, this.fx); this.mus = gain(1, this.out); this.duckM = gain(1, this.mus); this.amb = gain(1, this.fx); this.lv = { m: 2, f: 2, v: 2 }; this.vol(U ? U.get() : null);
+      this.fx = gain(1, this.out); this.eng = gain(1, this.fx); this.duckE = gain(1, this.eng); this.shots = gain(1, this.fx); { const eq = (t, f, g, to) => { const q = ac.createBiquadFilter(); q.type = t; q.frequency.value = f; q.gain.value = g; q.connect(to); return q; }; this.mus = gain(1, eq('lowshelf', 95, 2.5, eq('highshelf', 6500, 2.5, this.out))); } /* warm below, air on top */ this.duckM = gain(1, this.mus); this.amb = gain(1, this.fx); this.lv = { m: 2, f: 2, v: 2 }; this.vol(U ? U.get() : null);
       if (U) this.off = U.on(v => this.vol(v)); this.wake = () => { if (this.dead || document.hidden) return; if (this.ac.state !== 'running' && this.ac.resume) this.ac.resume().catch(() => { }); }; this.hide = () => { if (document.hidden) this.ac.suspend().catch(() => { }); else this.wake(); }; if (!o.ac) { for (const e of ['pointerdown', 'pointerup', 'click', 'keydown', 'keyup', 'touchend']) addEventListener(e, this.wake, { passive: true }); document.addEventListener('visibilitychange', this.hide); this.wake(); this.beat = setInterval(() => { if (this.tune) this.tune.tick(); if (this.heard && ac.currentTime - this.heard > .7) this.hush(); }, 90); }
       if (G.Tune && !o.lite) this.tune = new G.Tune(this, ac, this.duckM, this.amb);
     }
@@ -204,7 +207,7 @@
     get voice() { return STEP.v[this.lv.v] ?? .8; }
     // lv: the level about to be raced (its song and background), or nothing for the menu.
     async load(lv, rides) {
-      if (!this.on) return; await fetchAll(); if (this.o.lite) { await loops(['wind', 'burn', 'skid', ...rides.flatMap(k => [k + 0, k + 1])]); for (const k of ['shift', 'sigh', 'growl', 'bark', 'meow', 'yowl', 'snort', 'chime', 'bells', 'warble', 'quack', 'foghorn', 'bushorn', 'pkey', 'rexroar', 'dragroar', 'croak9', 'squeak9', 'mumble']) await this.bank(k); return; }
+      if (!this.on) return; await fetchAll(); if (this.o.lite) { await loops(['wind', 'burn', 'whum', 'skid', ...rides.flatMap(k => [k + 0, k + 1])]); for (const k of ['shift', 'sigh', 'growl', 'bark', 'meow', 'yowl', 'snort', 'chime', 'bells', 'warble', 'quack', 'foghorn', 'bushorn', 'pkey', 'rexroar', 'dragroar', 'croak9', 'squeak9', 'mumble']) await this.bank(k); return; }
       if (!BUF.impact && BUF.impact_) keep('impact', even(BUF.impact_.getChannelData(0).slice())); for (const k in BANK) await this.bank(k); await loops(Object.keys(LOOP)); if (lv && G.Talk) G.Talk.load(lv, this); if (this.tune) await this.tune.load(lv || 'menu');
     }
     async bank(k) { if (BUF[k]) return; keep(k, even(BANK[k]())); await rest(); }
@@ -222,7 +225,7 @@
     // A ride's voice: two loops through one filter.
     voiceOf(p, own) {
       const k = KIND(p), ac = this.ac; if (!BUF[k + 0] || !BUF[k + 1]) return null; const f = ac.createBiquadFilter(), g = ac.createGain(), pan = ac.createStereoPanner ? ac.createStereoPanner() : null; f.type = 'lowpass'; f.Q.value = .5; f.frequency.value = 1200; g.gain.value = 0; f.connect(g); if (pan) { g.connect(pan); pan.connect(this.duckE); } else g.connect(this.duckE);
-      const c = { k, f, g, pan, own, a: this.loop(k + 0, f), b: this.loop(k + 1, f), v: p.v, ld: .5, rev: .7, gear: 0, sh: 0, was: 0, more: {} }; if (own) for (const q of ['skid', 'wind', 'burn']) if (BUF[q]) c.more[q] = this.loop(q, this.duckE); return c;
+      const c = { k, f, g, pan, own, a: this.loop(k + 0, f), b: this.loop(k + 1, f), v: p.v, ld: .5, rev: .7, gear: 0, sh: 0, was: 0, more: {} }; if (own) for (const q of ['skid', 'wind', 'burn', 'whum']) if (BUF[q]) c.more[q] = this.loop(q, this.duckE); return c;
     }
     shut(c) { const t = this.ac.currentTime; c.g.gain.setTargetAtTime(0, t, .03); for (const q of [c.a, c.b, ...Object.values(c.more)]) { q.g.gain.setTargetAtTime(0, t, .03); try { q.s.stop(t + .2); } catch (e) { } } }
     // Sets a voice for this moment. vol: how loud, dop: the pitch bend of something rushing by, tc: how smoothly.
@@ -233,7 +236,7 @@
       const x = { sp, ld: c.sh > 0 ? c.ld * .35 : c.ld, rev: c.rev, on, air: p.air && !(c.k === 'swift' || c.k === 'whirl') ? 1 : 0, st: p.st || 0 }, m = V.m(x), loud = (off ? 0 : quiet ? .25 : p.ice > 0 ? .35 : 1) * V.v * vol * (.72 + .28 * cl(sp, 0, 1) + .2 * on);
       set(c.a.s.playbackRate, cl(m[0] * dop, .1, 4)); set(c.a.g.gain, m[1]); set(c.b.s.playbackRate, cl(m[2] * dop, .1, 4)); set(c.b.g.gain, m[3]); set(c.f.frequency, p.ice > 0 ? 300 : Math.min(12000, m[4])); set(c.g.gain, loud); if (c.pan) set(c.pan.pan, cl(pan, -.8, .8));
       if (on && !c.was && c.own && !off) { c.was = 1; if (V.boost && t - (c.bk ?? -9) > 1.4) { c.bk = t; this.play(V.boost, .5 * vol * c.own, .94 + R() * .12, 0, .8); } } else if (!on) c.was = 0;
-      const M = c.more; if (M.skid) { const slide = (p.dr || p.spin > 0 || p.slk > 0) && !p.air && !off; set(M.skid.g.gain, slide ? .5 * (V.skid || 0) * vol : 0); set(M.skid.s.playbackRate, .85 + sp * .3); set(M.wind.g.gain, off ? 0 : vol * cl(sp - .45, 0, 1) * .5 * (p.air ? 1.5 : 1)); set(M.wind.s.playbackRate, .7 + sp * .6); set(M.burn.g.gain, on && !off ? vol * .55 : 0); set(M.burn.s.playbackRate, .85 + sp * .3); }
+      const M = c.more; if (M.skid) { const slide = (p.dr || p.spin > 0 || p.slk > 0) && !p.air && !off; set(M.skid.g.gain, slide ? .5 * (V.skid || 0) * vol : 0); set(M.skid.s.playbackRate, .85 + sp * .3); set(M.wind.g.gain, off ? 0 : vol * cl(sp - .45, 0, 1) * .5 * (p.air ? 1.5 : 1)); set(M.wind.s.playbackRate, .7 + sp * .6); set(M.burn.g.gain, on && !off ? vol * .55 : 0); set(M.burn.s.playbackRate, .85 + sp * .3); if (M.whum) { set(M.whum.g.gain, on && !off ? vol * .8 : 0); set(M.whum.s.playbackRate, .96 + sp * .08); } }
     }
 
     // Once a picture: your own ride in full, the nearest few quietly, everyone else silent, and whatever just happened.
@@ -285,7 +288,13 @@
         // the newer weapons and anything added later: a sound of the same name, from where it happened
         default: if (BANK[e.k] && BUF[e.k]) { if (e.s == null && !e.p && e.by) { by(e.k, .7, { p: e.by }, some(.95, .1), .9); break; } if (e.s != null && !mine(e.p)) { at(e.k, .8, e, some(.95, .1), e.k.startsWith('meteor') ? 220 : 120, .9); if (e.k === 'meteorhit' && close(e, 40) > .1) this.duck(.35, .3); } else if (e.p) by(e.k, .7, e, some(.95, .1), .9); else this.play(e.k, .6, 1, 0, .8); }
       } }
-      if (evs.some(e => e.k === 'go') && this.tune) { this.tune.sting('start'); this.tune.play(T.def.id); } if (this.tune && (this.bs = (this.bs || 0) + 1) % 30 === 0) this.tune.boss(s.p.some(p => p.boss && !(p.dead > 0) && !p.fin) || s.acts.some(a => a.boss));
+      if (evs.some(e => e.k === 'go') && this.tune) { this.tune.sting('start'); this.tune.play(T.def.id); } if ((this.hs = (this.hs || 0) + 1) % 10 === 0) this.feel9(s, own, share); if (this.tune && (this.bs = (this.bs || 0) + 1) % 30 === 0) this.tune.boss(s.p.some(p => p.boss && !(p.dead > 0) && !p.fin) || s.acts.some(a => a.boss));
+    }
+    // How exciting it is right now, for the song: being out in front, boosting, a wave behind you, hardly any health left. And your heart, when it is close.
+    feel9(s, own, share) {
+      const T = s.T, t = this.ac.currentTime; let top = 0, low = 0; for (const p of own) { if (p.fin || p.dead > 0) continue; const chase = s.acts.some(a => a.k === 'wave' && T.gapTo(a.s, p.s) > -4 && T.gapTo(a.s, p.s) < 60), hurt = p.hp < p.mx * .3; if (hurt || chase) low = 1; top = Math.max(top, (p.pl === 1 ? 1 : p.pl < 4 ? .6 : .15) + (p.on || p.kick > 0 ? .35 : 0) + (hurt ? .7 : 0) + (chase ? 1.1 : 0) + (p.inc > 0 ? .3 : 0)); }
+      const want = s.wait > 0 ? 0 : cl((s.t < 9 ? .95 : 1.1) + top + (s.quake > .4 ? .4 : 0) + (s.acts.some(a => a.k === 'boss' && !a.down) ? .5 : 0), 0, 3); this.ht = this.ht == null ? want : this.ht + (want - this.ht) * (want > this.ht ? .22 : .05); if (this.tune) this.tune.heat(this.ht);
+      if (low && t - (this.hb || 0) > 1.04) { this.hb = t; this.play('heart', .5 * share, 1, 0, .8); }
     }
     // A phone that is only the controller: just its own ride, from the few numbers the big screen sends.
     ride(p, dt) { if (!this.on || this.ac.state !== 'running') return; this.heard = this.ac.currentTime; if (this.quiet) { this.quiet = 0; this.eng.gain.setTargetAtTime(1, this.ac.currentTime, .1); } let c = this.cars.me; if (c && c.k !== KIND(p)) { this.shut(c); c = 0; } c = this.cars.me = c || this.voiceOf(p, 1); if (c) this.drive(c, p, dt, .42, 1, 0, .09); else if (this.asked !== KIND(p)) this.load(0, [this.asked = KIND(p)]); }
