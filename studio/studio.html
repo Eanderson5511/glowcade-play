@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mod Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101a28">
+<link rel="stylesheet" href="studio.css"></head><body><main>
+<header><button id="close">Back</button><div><h1>Mod Studio</h1><p class="soft" id="game">Loading</p></div></header>
+<div id="left"><div id="tv"><canvas id="cv" width="256" height="224" aria-label="Game screen"></canvas>
+<div id="bar"><div id="which" role="group" aria-label="Which version to play"><button id="orig" aria-pressed="true">Original</button><button id="mod" aria-pressed="false" disabled>With powers</button></div><button id="snd" aria-pressed="false">Sound off</button><button id="again">Restart</button></div>
+<div id="pad"><div id="dir" aria-hidden="true"><i></i><i></i></div><div id="mid"><button data-k="SELECT">Select</button><button data-k="START">Start</button></div><div id="ab"><button data-k="B">B</button><button data-k="A">A</button></div></div></div>
+<p class="fine">On a keyboard: arrow keys, X for A, Z for B, Enter for Start.</p></div>
+<div><section id="learn" hidden><h2>First, let me study this game</h2><p>Play until your hero stands still on flat ground in a level, with room to walk and jump. Then press the button.</p><button class="go" id="study">Study this game</button><p id="own" role="status"></p></section>
+<div id="work" hidden><section><h2>Describe a power</h2><form id="ask"><input id="say" maxlength="200" autocomplete="off" aria-label="Describe a power" placeholder="Let her jump again in the air"><button class="go">Add</button></form><div id="ideas"></div><p id="note" role="status" class="soft"></p></section>
+<section><h2>Powers</h2><div id="powers"></div><button class="go wide" id="build" disabled>Build and check</button><ul id="checks"></ul><div class="row"><button class="go" id="keep" hidden>Use this in Glowcade</button><button id="save" hidden>Save patch file</button></div></section></div>
+<section id="kept"><h2>In Glowcade now</h2><div id="now"></div></section>
+<section><h2>What works today</h2><p class="fine" id="limits"></p><p class="fine" id="credit"></p></section></div>
+</main><script type="module" src="studio.js"></script></body></html>
