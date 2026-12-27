@@ -4,7 +4,7 @@
   const { el, clamp, store } = GC, THUMB = ((document.currentScript && document.currentScript.src) || '').replace(/js\/games\/[^/]*$/, '') + 'fast/img/';
   const RIDES = [['comet', 'Comet', 'Fast car'], ['brute', 'Brute', 'Monster truck'], ['hornet', 'Hornet', 'Motorcycle'], ['board', 'Rocket Board', 'Skateboard'], ['swift', 'Swift', 'Jet'], ['whirl', 'Whirl', 'Helicopter'], ['tank', 'Bulldog', 'Tank'],
     ['shiba', 'Mochi', 'Giant dog'], ['maine', 'Duchess', 'Giant fluffy cat'], ['tabby', 'Marmalade', 'Giant tabby cat'], ['razor', 'Razor', 'Track-day car'], ['duke', 'Duke', 'Big old cruiser'], ['nova', 'Nova', 'Robot unicorn car']];
-  const LEVELS = [['ember', 'Ember Isle', 'Volcano island']];
+  const LEVELS = [['ember', 'Ember Isle', 'Volcano island'], ['jingle', 'Jinglepeak', 'Christmas mountain']];
   const PRICE = [400, 800, 1400, 2200], UPS = [['Speed', 'A higher top speed'], ['Armor', 'More health'], ['Boost', 'Boost lasts longer'], ['Guns', 'Hit harder']];
   // Parts: name, what it does, price. The first of each is free. In the same order as in the rules (sim.js).
   const PARTS = [

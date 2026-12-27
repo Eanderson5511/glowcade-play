@@ -2,6 +2,9 @@
 'use strict';
 (() => {
   const q = new URLSearchParams(location.search), p = location.pathname.replace(/\/+$/, ''), { el, btn } = GC, app = window.GlowApp; let desk = '';
+  // The page can switch to a newer version just after it opens (see tools/page/sw.js), but never while people are playing on it.
+  const playing = () => { try { const h = [window, ...[...document.querySelectorAll('iframe')].map(f => f.contentWindow)].map(w => w.GC && w.GC.host).find(Boolean); return !!h && (h.phase !== 'lobby' || h.players.filter(p => p.on && !p.bot).length > (document.body.classList.contains('split') ? 1 : 0)); } catch (e) { return false; } };
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'busy?' && e.ports[0]) e.ports[0].postMessage(playing()); });
   if (GC.page && q.has('tv') && !q.has('phones')) { addToHome(); awake(); }
   if (p === '/tv' || q.has('tv')) return void GC.startHost({ phones: q.has('phones') });
   if (p === '/pad' || q.has('pad') || q.has('inner')) return void GC.startPad({ inner: q.has('inner'), key: q.has('key'), code: q.get('c') || '', auto: q.has('auto'), tok: q.get('tok') || '' });

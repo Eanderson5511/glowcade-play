@@ -6,6 +6,7 @@ GGF.tracks.push({
   loops: [{ at: 18.55, r: 19, adv: 30, shift: 27, w: 17 }],
   zones: [{ k: 'tunnel', a: 10.42, b: 11.76 }, { k: 'bridge', a: 11.76, b: 13.35 }, { k: 'gap', a: 12.42, b: 12.76 }, { k: 'bridge', a: 5.75, b: 6.3 }],
   start: .55,
+  film: [{ at: 8.6, d: -90, h: 60, to: 10.6, th: 40, at2: 9.6, d2: -60, h2: 46, secs: 3, txt: 'Ember Isle' }, { at: 17.6, d: -34, h: 14, to: 18.6, th: 12, at2: 18.1, d2: -26, h2: 9, secs: 2.4 }, { at: 12.1, d: 40, h: 22, to: 12.6, th: 0, at2: 12.4, d2: 26, h2: 8, secs: 2.4 }],
   pads: [[1.25, -5], [1.25, 5], [2.5, 6], [3.6, -6], [4.55, 0], [6.55, 6], [7.6, -6], [9.4, 0], [11.9, -4], [11.9, 4], [14.15, 0], [16.4, -6], [18.3, 0], [18.42, 0], [20.4, 5], [21.6, -5]],
   ramps: [{ at: 12.24, w: 21, len: 18, h: 3.4 }, { at: 2.95, d: 7, w: 9, len: 17, h: 3.2 }, { at: 7.15, d: -7, w: 9, len: 17, h: 3 }, { at: 14.4, w: 23, len: 20, h: 3 }, { at: 20.75, d: 6.5, w: 9, len: 17, h: 3.2 }, { at: 1.62, d: 6, w: 11, len: 22, h: 4.4, off: 1, kind: 'pillar' }, { at: 4.62, d: -6, w: 10, len: 18, h: 3.5, off: 1, kind: 'drop' }, { at: 17.25, d: 6, w: 10, len: 18, h: 3.4, off: 1, kind: 'drop' }],
   // Where racers may jump onto each other's machines. Keep loops and gaps out of the 350 metres after it.
