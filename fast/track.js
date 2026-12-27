@@ -44,6 +44,8 @@
       this.crates = []; for (const [a, k0 = 4] of def.crates || []) { const s = this.at(a), w = this.width(s) * .74, k = k0 > 2 ? k0 + 1 : k0; for (let i = 0; i < k; i++) this.crates.push({ s, d: k > 1 ? (i / (k - 1) - .5) * w : 0 }); }
       this.stars = []; for (const [a, d0, d1 = d0, k = 6, h = 0] of def.stars || []) for (let i = 0; i < k; i++) this.stars.push({ s: this.mod(this.at(a) + i * 9), d: lerp(d0, d1, k > 1 ? i / (k - 1) : 0) * WIDE, h: h ? 1 + h * Math.sin(Math.PI * (i + .5) / k) : 1.1 });
       this.fixes = (def.fixes || []).map(([a, d]) => ({ s: this.at(a), d: d * WIDE })); this.start = this.at(def.start || 0);
+      // Coins: lines of seven along the way everybody drives anyway, now in the middle, now a little to one side.
+      this.coins = []; { const L = this.len, clearOf = x => { const i = this.ix(x); return !this.gap[i] && !this.ramps.some(r => { const g = this.gapTo(r.s, x); return g > -8 && g < r.len + 40; }) && !this.pads.some(q => Math.abs(this.gapTo(q.s, x)) < 5); }, side = [0, .34, -.34, .12, -.5, .5, -.16]; for (let a = 60, n = 0; a < L - 60 - run * 430; a += 92, n++) for (let j = 0; j < 7; j++) { const x = a + j * 5.5; if (!clearOf(x)) continue; let k = 0; for (let q = 1; q <= 4; q++) k += this.kr[wrap(this.ix(x) + q * 8 * (run ? 1 : 1))] / 4; const h = this.W[this.ix(x)] / 2 - 3; this.coins.push({ s: x, d: cl(k * 300, -.5, .5) * h + side[n % 7] * h * .8, h: 1.15 }); } }
       // A one-way race (def.run: 1) goes from def.start to def.goal and is counted in def.laps equal parts, with a checkpoint between them. In a ring a part is a lap.
       this.laps = def.laps || 3; this.part = run ? (this.at(def.goal ?? pts.length - 1.5) - this.start) / this.laps : this.len;
     }

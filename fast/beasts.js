@@ -4,14 +4,14 @@
   const G = window.GGF, { clamp: cl, lerp, smooth: sm } = G, abs = Math.abs, sin = Math.sin, cos = Math.cos, R = Math.random;
   // zoom: how much more a boost gives. leap: how hard a tap on Drift jumps. feet: always lands well. beast: gets dizzy, never wrecked. alt: what it can do in its other shape. col: its own colour until the player picks one.
   Object.assign(G.RIDES, {
-    shiba: { n: 'Mochi', what: 'Giant Shiba Inu', top: 63, acc: 37, turn: 1.6, grip: 10, hp: 105, m: 1.15, r: 1.05, l: 2.1, beast: 1, zoom: 1.03 },
-    maine: { n: 'Duchess', what: 'Giant Maine Coon', top: 62.6, acc: 36, turn: 1.6, grip: 11, hp: 100, m: 1.2, r: 1.05, l: 2.1, beast: 1, feet: 1, leap: 17 },
-    tabby: { n: 'Marmalade', what: 'Giant tabby cat', top: 62, acc: 34, turn: 1.52, grip: 10, hp: 120, m: 1.45, r: 1.1, l: 2.1, beast: 1, feet: 1, leap: 15, zoom: 1.06 },
-    razor: { n: 'Razor', what: 'Track-day car', top: 63.9, acc: 36, turn: 2, grip: 15, hp: 85, m: .9, r: 1.3, l: 2.35 },
-    duke: { n: 'Duke', what: 'Big old cruiser', top: 63.8, acc: 28, turn: 1.16, grip: 8, hp: 150, m: 2.7, r: 1.3, l: 2.9, col: '#0b0b0e' },
-    nova: { n: 'Nova', what: 'Car and robot unicorn', top: 64.4, acc: 36, turn: 1.45, grip: 9, hp: 92, m: 1, r: 1.15, l: 2.3, alt: { n: 'Nova', what: 'Robot unicorn', top: 62.4, acc: 42, turn: 1.75, grip: 12, hp: 92, m: 1.1, r: 1, l: 2, feet: 1 } },
-    buggy: { n: 'Mudpup', what: 'Off-roader', top: 62.9, acc: 37, turn: 1.66, grip: 12, hp: 115, m: 1.3, r: 1.35, l: 2.1, rough: 1, feet: 1, stunt: 1.2 },
-    buck: { n: 'Bramble', what: 'Giant buck', top: 62.7, acc: 37, turn: 1.6, grip: 11, hp: 100, m: 1.2, r: 1, l: 2.1, beast: 1, feet: 1 }
+    shiba: { n: 'Mochi', what: 'Giant Shiba Inu', top: 63.2, acc: 41, turn: 1.62, grip: 10, eat: 0.96, hp: 108, m: 1.15, r: 1.05, l: 2.1, beast: 1, zoom: 1.03 },
+    maine: { n: 'Duchess', what: 'Giant Maine Coon', top: 63.4, acc: 38, turn: 1.74, grip: 11.5, eat: 1.05, hp: 98, m: 1.2, r: 1.05, l: 2.1, beast: 1, feet: 1, leap: 17 },
+    tabby: { n: 'Marmalade', what: 'Giant tabby cat', top: 63.0, acc: 33, turn: 1.48, grip: 9.5, eat: 0.88, hp: 126, m: 1.45, r: 1.1, l: 2.1, beast: 1, feet: 1, leap: 15, zoom: 1.06 },
+    razor: { n: 'Razor', what: 'Track-day car', top: 61.4, acc: 43, turn: 2.05, grip: 15, eat: 1.22, hp: 84, m: .9, r: 1.3, l: 2.35 },
+    duke: { n: 'Duke', what: 'Big old cruiser', top: 65.1, acc: 24, turn: 1.1, grip: 8, eat: 0.86, hp: 160, m: 2.7, r: 1.3, l: 2.9, col: '#0b0b0e' },
+    nova: { n: 'Nova', what: 'Car and robot unicorn', top: 63.8, acc: 37, turn: 1.42, grip: 9.2, eat: 0.92, hp: 92, m: 1, r: 1.15, l: 2.3, alt: { n: 'Nova', what: 'Robot unicorn', top: 62.4, acc: 42, turn: 1.75, grip: 12, hp: 92, m: 1.1, r: 1, l: 2, feet: 1 } },
+    buggy: { n: 'Mudpup', what: 'Off-roader', top: 63.6, acc: 35, turn: 1.7, grip: 12.2, eat: 1.02, hp: 118, m: 1.3, r: 1.35, l: 2.1, rough: 1, feet: 1, stunt: 1.2 },
+    buck: { n: 'Bramble', what: 'Giant buck', top: 63, acc: 44, turn: 1.56, grip: 10.8, eat: 1.0, hp: 104, m: 1.2, r: 1, l: 2.1, beast: 1, feet: 1 }
   });
   // ---------- which files a race needs ----------
   const PACK = G.PACK_OF = { shiba: 'shiba', maine: 'maine', tabby: 'tabby', razor: 'razor', duke: 'duke', nova: 'nova', buggy: 'buggy', buck: 'buck' }; G.packs = rides => [...new Set(rides.map(r => PACK[r]).filter(Boolean))]; const here = {};
@@ -28,8 +28,8 @@
   // Is something in the way that is worth jumping over? For robots.
   const THINGS = { rex: 4, rock: 3, crack: 0, lava: 3.4, fall: 0 }, trouble = (s, p) => { const near = (a, w) => { const g = s.T.gapTo(p.s, a.s); return g > 4 && g < 8 + p.v * .32 && abs(a.d - p.d) < w; }; for (const a of s.acts) if (a.k in THINGS && near(a, THINGS[a.k] || (a.w || 4) / 2 + .5) && !(a.k === 'fall' && a.t > .4)) return 1; for (const b of s.shots) if ((b.k === 'mine' || b.k === 'banana') && near(b, 2.4)) return 1; return 0; };
   const leap = (s, p, up) => { p.vh = s.T.kind[s.T.ix(p.s)] === 'tunnel' ? Math.min(up, 11) : up; p.h += .06; p.air = 1; p.at = 0; p.dr = 0; p.lc = s.t + 1.5 + up / 15; s.ev.push({ k: 'leap', p: p.id, s: p.s, d: p.d }); };
-  // Duchess and Marmalade: a tap jumps over whatever is there.
-  M.ride.maine = M.ride.tabby = (s, p, dt) => { const t = tap(p, dt); if (p.air || (p.lc || 0) > s.t || busy(p) || s.T.stick[s.T.ix(p.s)] || s.T.gap[s.T.ix(p.s)]) return; if (t || (p.bot || p.auto) && (p.q + Math.floor(s.t)) % 3 && trouble(s, p)) leap(s, p, G.RIDES[p.ride].leap); };
+  // Duchess and Marmalade jump over whatever is there when nobody steers them. A person has the Jump button.
+  M.ride.maine = M.ride.tabby = (s, p, dt) => { if (p.air || (p.lc || 0) > s.t || busy(p) || s.T.stick[s.T.ix(p.s)] || s.T.gap[s.T.ix(p.s)]) return; if ((p.bot || p.auto) && (p.q + Math.floor(s.t)) % 3 && trouble(s, p)) leap(s, p, G.RIDES[p.ride].leap); };
   // Nova: a tap changes it. frm goes from 0, the car, to 1, the unicorn, in half a second. The unicorn flies further off a ramp.
   M.ride.nova = (s, p, dt) => {
     const t = tap(p, dt); let go = t && !((p.lc || 0) > s.t); if ((p.bot || p.auto) && !busy(p) && !p.air && !((p.lc || 0) > s.t)) { const near = s.T.ramps.some(r => { const g = s.T.gapTo(p.s, r.s); return s.open[r.id] && g > 0 && g < 90 && abs(r.d - p.d) < r.w / 2; }), bend = abs(s.T.bend(p.s + 40)) > .009; go = p.frw ? !near && !bend && s.t > p.lc + 3 : near || bend && s.t > (p.lc || 0) + 5; }
