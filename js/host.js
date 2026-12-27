@@ -3,7 +3,7 @@
 GC.startHost = (opt = {}) => {
   const { el, btn, art: A, snd, store } = GC, root = document.getElementById('app'); document.body.className = 'host' + (opt.phones ? ' phones' : ''); root.textContent = '';
   const cv = el('canvas', 'stage'), ui = el('div', 'ui'); root.append(cv, ui); const fx = new GC.FX();
-  const S = { players: [], phase: 'boot', sel: 'moon', made: [], night: {}, code: '', key: '', addr: opt.addr || location.host, making: null, botN: 0, last: null }; GC.host = S;
+  const S = { players: [], phase: 'boot', sel: 'fast', made: [], night: {}, code: '', key: '', addr: opt.addr || location.host, making: null, botN: 0, last: null }; GC.host = S; S.race = () => st && st.race;
   let game = null, st = null, inp = {}, tPhase = 0, demo = null, ev = [], snapT = 0;
   const R = GC.retro, carts = {}, cart = f => { const k = f.id + f.name + JSON.stringify(f.mods); return carts[k] = carts[k] || R.game(f); }; let dev = store.get('dev', ''); if (!dev) store.set('dev', dev = Math.random().toString(36).slice(2, 10));
   const list = () => [...GC.games.filter(g => !g.hidden), ...S.made.map(r => { r._g = r._g || GC.maker.game(r); return r._g; }), ...R.files.map(cart)];
@@ -37,7 +37,7 @@ GC.startHost = (opt = {}) => {
   function spec(p) {
     const c = cap() === p; if (S.phase === 'lobby') return { k: 'menu', cap: c ? 1 : 0, boss: (cap() || {}).name, sel: S.sel, n: live().length, bots: S.players.filter(p => p.bot).length, ai: S.ai ? 1 : 0, dev, busy: S.making ? S.making.note : '', games: list().map(g => ({ id: g.id, n: g.name, d: g.tag, min: g.min, c1: g.c1, c2: g.c2, made: g.made ? 1 : 0, solo: g.solo ? 1 : 0, fill: g.fill || 1, retro: g.retro ? 1 : 0, sys: g.sys, h: g.how })) };
     if (S.phase === 'results') return { k: 'results', cap: c ? 1 : 0, boss: (cap() || {}).name, place: S.places ? S.places[p.id] : 0, one: S.one || '', team: S.teamWin, name: game && game.name };
-    if (!st || !st.p.some(q => q.id === p.id)) return wait(p); if (S.phase === 'intro' || S.phase === 'count') return { ...(game.pad.k === 'wait' ? { k: 'wait', msg: game.name } : game.pad), how: game.how, i: p.i };
+    if (!st || !st.p.some(q => q.id === p.id)) return wait(p); if (game.early && (S.phase === 'intro' || S.phase === 'play')) return { ...game.view(st, p.id), how: game.how, i: p.i }; if (S.phase === 'intro' || S.phase === 'count') return { ...(game.pad.k === 'wait' ? { k: 'wait', msg: game.name } : game.pad), how: game.how, i: p.i };
     if (S.phase === 'play') return { ...((game.view && game.view(st, p.id)) || game.pad), i: p.i }; return { k: 'wait', msg: '...' };
   }
   const refresh = () => { for (const p of S.players) if (p.cid) { const s = JSON.stringify(spec(p)); if (s !== p.spec) { p.spec = s; say(p, { ui: JSON.parse(s) }); } } if (S.phase === 'lobby') drawLobby(); };
@@ -48,7 +48,7 @@ GC.startHost = (opt = {}) => {
       case 'me': { p.name = uname(m.name, p); p.kid = m.kid ? 1 : 0; if (m.i !== p.i && m.i >= 0 && m.i < 8) { const o = S.players.find(q => q.i === m.i); if (!o) p.i = m.i; else if (o.bot) { o.i = p.i; p.i = m.i; } } say(p, { you: { id: p.id, i: p.i, name: p.name, kid: p.kid } }); refresh(); return; }
       case 'watch': p.watch = !!m.on; return; case 'shelf': shelf(m.sel); return; case 'bye': S.players.splice(S.players.indexOf(p), 1); net.raw('X' + p.cid); refresh(); return;
       case 'make': return void make(m.idea, p, m.old); }
-    if (S.phase === 'lobby' && c) act(m); else if (S.phase === 'results' && c) act(m); else if (S.phase === 'play' || S.phase === 'intro') { if (c && m.k === 'quit') return to('lobby'); if (S.phase === 'play' && game.msg && st) game.msg(st, p.id, m, ev); }
+    if (S.phase === 'lobby' && c) act(m); else if (S.phase === 'results' && c) act(m); else if (S.phase === 'play' || S.phase === 'intro') { if (c && m.k === 'quit') return to('lobby'); if ((S.phase === 'play' || game.early) && game.msg && st) game.msg(st, p.id, m, ev); }
   }
   function act(m) {
     switch (m.k) {
@@ -79,7 +79,7 @@ GC.startHost = (opt = {}) => {
   // ---------- flow ----------
   function to(ph) { if (ph === 'lobby' && game && game.stop) try { game.stop(); } catch (e) { } S.phase = ph; tPhase = 0; ui.textContent = ''; ui.className = 'ui ' + ph; if (ph === 'lobby') { st = null; game = null; demo = null; fx.p = []; fx.pops = []; S.players = S.players.filter(p => p.auto ? false : p.on || p.bot || Date.now() - (p.off || 0) < 45000); snd.mood('lobby'); buildLobby(); } refresh(); }
   function play(again) {
-    const g = again && S.last ? list().find(g => g.id === S.last) || cur() : cur(), can = g.retro || ['stick', 'one'].includes(g.pad.k), who = () => live().filter(p => !p.loc || can); let ps = who(); if (!ps.some(p => !p.bot)) { nudge(!can && live().some(p => p.loc) ? 'This game needs a phone, or press Play here' : opt.phones ? 'Join with a phone first' : 'Join with a phone, or press Play here'); return; }
+    const g = again && S.last ? list().find(g => g.id === S.last) || cur() : cur(), can = g.retro || g.raw || ['stick', 'one'].includes(g.pad.k), who = () => live().filter(p => !p.loc || can); let ps = who(); if (!ps.some(p => !p.bot)) { nudge(!can && live().some(p => p.loc) ? 'This game needs a phone, or press Play here' : opt.phones ? 'Join with a phone first' : 'Join with a phone, or press Play here'); return; }
     const alone = ps.filter(p => !p.bot).length === 1 && !ps.some(p => p.bot); if (g.solo) for (const n = Math.max(g.min, alone ? g.fill || 1 : 1); ps.length < n;) { addBot(1); ps = who(); } if (ps.length < g.min) { const t = `${g.name} needs ${g.min} players. Add ${g.min - ps.length} more, or some robots.`; nudge(t); const c = cap(); c && say(c, { toast: t }); return; }
     game = g; S.last = g.id; inp = {}; ev = []; st = g.init(ps.map(p => ({ id: p.id, i: p.i, n: p.name, kid: p.kid, bot: p.bot }))); fx.p = []; fx.pops = []; to('intro'); snd.mood(g.mood || 'action'); snd.play('power');
     const c = el('div', 'howto', el('h1', '', g.name), el('p', '', g.how), el('div', 'crew', st.p.map(p => el('span', '', GC.face(p.i, 64), p.n)))); ui.append(c);
@@ -135,9 +135,11 @@ GC.startHost = (opt = {}) => {
       if (!game || !st) return;
       if (S.phase === 'intro' && !game.start && tPhase > 5) { S.phase = 'count'; tPhase = 0; ui.textContent = ''; ui.className = 'ui count'; S.cn = 4; }
       if (S.phase === 'count') { const n = 3 - Math.floor(tPhase / .8); if (n !== S.cn) { S.cn = n; ui.textContent = ''; if (n > 0) { ui.append(el('div', 'num', String(n))); snd.play('count'); } else { ui.append(el('div', 'num', 'Go!')); snd.play('go'); S.phase = 'play'; tPhase = 0; acc = 0; setTimeout(() => { if (S.phase === 'play') ui.textContent = ''; }, 700); refresh(); } } }
-      if (S.phase === 'play') {
+      if (game.early && st && Math.floor(performance.now() / 100) !== S.vt) { S.vt = Math.floor(performance.now() / 100); refresh(); }
+      if (S.phase === 'play' && game.free) { game.step(st, inp, Math.min(.1, dt), ev); if (ev.length) sounds(); snap([]); ev = []; if (st.over) { GC.paint(cv, game, st, fx); finish(); return; } }
+      else if (S.phase === 'play') {
         acc = Math.min(acc + dt * (S.speed || 1), .1 * (S.speed || 1)); while (acc > DT) { acc -= DT; for (const p of st.p) { const q = S.players.find(q => q.id === p.id); if (game.bot && (p.bot || (q && !q.on && game.solo && Date.now() - q.off > 6000))) { const b = game.bot(st, p.id) || {}; if (b.m && game.msg) game.msg(st, p.id, b.m, ev); inp[p.id] = { ...b, ap: b.a && !botPrev[p.id] }; botPrev[p.id] = b.a; } } game.step(st, inp, DT, ev); for (const k in inp) { inp[k].ap = false; inp[k].bp = false; } if (st.over) break; }
-        if (ev.length) { fx.take(ev); sounds(); } snap(ev); ev = []; if (st.over) { GC.paint(cv, game, st, fx); finish(); return; } if (game.view && Math.floor(tPhase * 10) !== S.vt) { S.vt = Math.floor(tPhase * 10); refresh(); }
+        if (ev.length) { fx.take(ev); sounds(); } snap(ev); ev = []; if (st.over) { GC.paint(cv, game, st, fx); finish(); return; } if (game.view && !game.early && Math.floor(tPhase * 10) !== S.vt) { S.vt = Math.floor(tPhase * 10); refresh(); }
       } else snap([]); if (!(opt.phones && game.mine && S.phase === 'play')) GC.paint(cv, game, st, fx);
     } catch (e) { console.error('game stopped', e); S.err = String(e && e.stack || e); if (S.phase !== 'lobby') { to('lobby'); nudge('That game hit a problem, so we are back home'); } }
   }

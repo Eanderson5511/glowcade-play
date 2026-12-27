@@ -14,7 +14,7 @@
   // One player's buttons, turned into what the game on the screen wants.
   function give(p, r, ax) {
     const g = A.game(), o = sent.get(p.id) || { r: 0, n: [0, 0], t: '' }; let m;
-    if (g && g.retro) { const sys = g.sys, an = sys === 'n64' || (sys === 'psx' && S.stick && S.stick()); let q = r; if (ax && !an) { if (ax[1] < -.45) q |= 1; if (ax[1] > .45) q |= 2; if (ax[0] < -.45) q |= 4; if (ax[0] > .45) q |= 8; } let s = null; if (an) { s = ax ? ax.slice(0, 4) : [0, 0, 0, 0]; if (sys === 'n64' && !ax) { s[0] = (r & 8 ? 1 : 0) - (r & 4 ? 1 : 0); s[1] = (r & 2 ? 1 : 0) - (r & 1 ? 1 : 0); } } m = { r: q }; if (s) m.s = s.map(v => Math.round(v * 40) / 40); }
+    if (g && g.raw) m = { r, s: ax ? ax.slice(0, 4).map(v => Math.round(v * 40) / 40) : [0, 0, 0, 0] }; else if (g && g.retro) { const sys = g.sys, an = sys === 'n64' || (sys === 'psx' && S.stick && S.stick()); let q = r; if (ax && !an) { if (ax[1] < -.45) q |= 1; if (ax[1] > .45) q |= 2; if (ax[0] < -.45) q |= 4; if (ax[0] > .45) q |= 8; } let s = null; if (an) { s = ax ? ax.slice(0, 4) : [0, 0, 0, 0]; if (sys === 'n64' && !ax) { s[0] = (r & 8 ? 1 : 0) - (r & 4 ? 1 : 0); s[1] = (r & 2 ? 1 : 0) - (r & 1 ? 1 : 0); } } m = { r: q }; if (s) m.s = s.map(v => Math.round(v * 40) / 40); }
     else { const x = (r & 8 ? 1 : 0) - (r & 4 ? 1 : 0) || (ax ? ax[0] : 0), y = (r & 2 ? 1 : 0) - (r & 1 ? 1 : 0) || (ax ? ax[1] : 0), a = r & (16 | 32) ? 1 : 0, b = r & (256 | 512) ? 1 : 0; if (a && !o.a) o.n[0]++; if (b && !o.b) o.n[1]++; o.a = a; o.b = b; m = { i: [Math.round(x * 40) / 40, Math.round(y * 40) / 40, a, b, o.n[0], o.n[1]] }; }
     const t = JSON.stringify(m); if (t !== o.t) { o.t = t; sent.set(p.id, o); A.hear(p, m); } sent.set(p.id, o);
   }
