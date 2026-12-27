@@ -5,7 +5,7 @@
   const G = window.GGF, OK = /^(0|[1-7][mw][01][0-9a-c]{3})$/, R = Math.random, LK = G.LOOKS;
   G.dvOk = v => typeof v === 'string' && OK.test(v) ? v : ''; G.anyone = used => { const L = Object.values(LK.def).filter(v => !used || !used.includes(v)), v = L[Math.floor(R() * L.length)] || LK.def['3w']; if (used) used.push(v); return v; };
   // Gives everybody in a race's list a driver: people keep theirs, robots get one nobody has yet, bad guys stay grumpy robots.
-  G.crewUp = list => { const used = list.map(p => p.dv).filter(Boolean); list.forEach((p, k) => { if (p.bot) p.dv = p.bad ? '' : G.anyone(used); else p.dv = G.dvOk(p.dv) || G.dvFor(p.i ?? k); }); return list; };
+  G.crewUp = list => { const used = list.map(p => p.dv).filter(Boolean); list.forEach((p, k) => { if (p.bot) p.dv = p.bad ? '' : G.dvOk(p.dv) || G.anyone(used); else p.dv = G.dvOk(p.dv) || G.dvFor(p.i ?? k); }); return list; };
   if (!window.THREE || !G.RIG) return;
   const T = window.THREE, PI = Math.PI, { sin, cos, abs, min, max, sqrt, asin, exp, hypot } = Math, cl = G.clamp, lerp = G.lerp, sm = G.smooth, hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mul = (c, k) => c.map(v => v * k);
   const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => add(a, b, -1), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = a => hypot(a[0], a[1], a[2]), nrm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, mix = (a, b, t) => add(mul(a, 1 - t), b, t);
