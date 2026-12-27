@@ -1,6 +1,7 @@
 // The connection for the plain web page, where no program of ours runs a server. The big screen is the hub; each phone
-// connects to it straight from browser to browser (WebRTC). A free public service (PeerJS) only introduces the two. It
-// carries no game file, no picture and no button press. It speaks the same frames as the relay (see README), so the rest
+// connects to it straight from browser to browser (WebRTC). A free public service (PeerJS) introduces the two. When a
+// network blocks the straight way, PeerJS's free relay passes the messages on, locked so that it cannot read them. No game
+// file is ever sent. It speaks the same frames as the relay (see README), so the rest
 // of the console does not know the difference. Pads on the same device (Play here, No big screen) skip the network.
 'use strict';
 (() => {
@@ -9,7 +10,7 @@
   if (!GC.page) { GC.socket = () => new WebSocket(GC.wsUrl()); return; }
 
   const LET = 'BCDFGHJKLMNPRSTVWXZ', rand = n => Array.from(crypto.getRandomValues(new Uint32Array(n)), v => LET[v % LET.length]).join(''), GOOD = /^[BCDFGHJKLMNPRSTVWXZ]{5}$/;
-  const SERVICE = () => window.GC_SIGNAL || 'wss://0.peerjs.com/peerjs?key=peerjs', ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] }, name = c => 'glowcade-room-' + c;
+  const SERVICE = () => window.GC_SIGNAL || 'wss://0.peerjs.com/peerjs?key=peerjs', ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, { urls: ['turn:us-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478?transport=tcp'], username: 'peerjs', credential: 'peerjsp' }] }, name = c => 'glowcade-room-' + c;
 
   // The newest steps of connecting, for the check page. Only kinds of steps, never addresses.
   const T0 = performance.now(), note = GC.netlog = []; const log = (who, t) => { note.push(((performance.now() - T0) / 1000).toFixed(1) + ' ' + who + ' ' + t); if (note.length > 60) note.shift(); };
@@ -23,7 +24,8 @@
       w.onopen = () => log('service', 'reached'); w.onclose = w.onerror = e => { log('service', e.type + (e.code ? ' ' + e.code + ' ' + String(e.reason || '').slice(0, 60) : '')); if (w === this.ws) this.lost(); }; clearInterval(this.beat); this.beat = setInterval(() => w.readyState === 1 && w.send('{"type":"HEARTBEAT"}'), 5000);
     }
     lost() { this.ws = null; const was = this.up; this.up = false; clearInterval(this.beat); if (!this.want) return; this.on('DOWN', was); if (this.keep) { clearTimeout(this.tm); this.tm = setTimeout(() => this.want && this.open(), Math.min(15000, 1000 * 2 ** this.tries++)); } }
-    send(type, dst, payload) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify({ type, dst, payload })); }
+    // The service hangs up on messages that are not shaped like the PeerJS library's own: every one needs type and connectionId.
+    send(type, dst, payload) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify({ type, dst, payload: { ...payload, type: 'data', ...(type === 'OFFER' ? { label: payload.connectionId, reliable: true, serialization: 'raw' } : {}) } })); }
     stop() { this.want = false; clearTimeout(this.tm); clearInterval(this.beat); const w = this.ws; this.ws = null; if (w) try { w.close(); } catch (e) { } }
   }
 
@@ -48,9 +50,9 @@
     state(on) { if (this.up === on) return; this.up = on; this.say('S' + (on ? 1 : 0)); },
     call() { this.sig = new Signal(name(this.code), this.key, (t, src, m) => { if (t === 'OPEN') this.state(true); else if (t === 'DOWN') this.state(false); else if (t === 'ID-TAKEN') { this.code = rand(5); this.key = rand(16); this.hello(); this.call(); } else if (t === 'OFFER') this.answer(src, m).catch(e => console.warn('join', e)); else if (t === 'CANDIDATE') { const q = this.pcs.get(src); if (q && m && m.candidate) q.ready ? q.pc.addIceCandidate(m.candidate).catch(() => { }) : q.wait.push(m.candidate); } }, true); },
     async answer(src, m) {
-      if (!m || !m.sdp || this.pads.size > 23 || this.pcs.size > 23) return; const old = this.pcs.get(src); if (old) old.pc.close(); const pc = new RTCPeerConnection(ICE), q = { pc, wait: [], ready: 0 }; this.pcs.set(src, q); const drop = setTimeout(() => { if (this.pcs.get(src) === q) this.pcs.delete(src); if (!q.on) pc.close(); }, 30000);
-      pc.onicecandidate = e => e.candidate && this.sig.send('CANDIDATE', src, { candidate: e.candidate.toJSON() }); pc.ondatachannel = e => { const go = () => { if (q.on) return; q.on = 1; clearTimeout(drop); this.pcs.delete(src); this.add(new Line(pc, e.channel)); }; if (e.channel.readyState === 'open') go(); else { e.channel.onopen = go; } };
-      await pc.setRemoteDescription(m.sdp); q.ready = 1; q.wait.splice(0).forEach(c => pc.addIceCandidate(c).catch(() => { })); await pc.setLocalDescription(await pc.createAnswer()); this.sig.send('ANSWER', src, { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
+      const connectionId = m && m.connectionId; if (!m || !m.sdp || this.pads.size > 23 || this.pcs.size > 23) return; const old = this.pcs.get(src); if (old) old.pc.close(); const pc = new RTCPeerConnection(ICE), q = { pc, wait: [], ready: 0 }; this.pcs.set(src, q); const drop = setTimeout(() => { if (this.pcs.get(src) === q) this.pcs.delete(src); if (!q.on) pc.close(); }, 30000);
+      pc.onicecandidate = e => e.candidate && this.sig.send('CANDIDATE', src, { connectionId, candidate: e.candidate.toJSON() }); pc.ondatachannel = e => { const go = () => { if (q.on) return; q.on = 1; clearTimeout(drop); this.pcs.delete(src); this.add(new Line(pc, e.channel)); }; if (e.channel.readyState === 'open') go(); else { e.channel.onopen = go; } };
+      await pc.setRemoteDescription(m.sdp); q.ready = 1; q.wait.splice(0).forEach(c => pc.addIceCandidate(c).catch(() => { })); await pc.setLocalDescription(await pc.createAnswer()); this.sig.send('ANSWER', src, { connectionId, sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
     },
     add(line) { const p = { cid: String(++this.n), line, hello: '', seen: Date.now() }; this.pads.set(p.cid, p); line.on = t => { p.seen = Date.now(); const k = t[0], b = t.slice(1); if (k === 'P') line.send('P'); else if (k === 'J') { p.hello = b; line.send('O{}'); if (this.sock) this.say('J' + p.cid + '|' + b); else line.send('W'); } else if (k === 'D' && p.hello) this.say('D' + p.cid + '|' + b); }; line.end = () => { if (this.pads.delete(p.cid) && p.hello) this.say('G' + p.cid); }; },
     route(k, b) { if (k === 'X') { const p = this.pads.get(b); if (p) p.line.close(); return; } const i = b.indexOf('|'), to = b.slice(0, i), x = 'D' + b.slice(i + 1); for (const id of to === '*' ? [...this.pads.keys()] : to.split(',')) { const p = this.pads.get(id); if (p && !(k === '~' && p.line.busy > 40000)) p.line.send(x); } }
@@ -70,10 +72,10 @@
     quit() { clearTimeout(this.tm); if (this.sig) this.sig.stop(); this.sig = null; }
     async dial(hello) {
       let o = {}; try { o = JSON.parse(hello); } catch (e) { } const c = this.code = String(o.code || '').toUpperCase(), h = near(c); if (h) { const [a, z] = Near.pair(); h.add(z); return this.use(a, hello); } if (!window.RTCPeerConnection) return this.fail('old'); if (!GOOD.test(c)) return this.fail('code');
-      const pc = this.pc = new RTCPeerConnection(ICE); pc.oniceconnectionstatechange = () => log('line', pc.iceConnectionState); pc.onicecandidateerror = e => log('finder', e.errorCode + ' ' + String(e.errorText || '').slice(0, 60)); const dc = pc.createDataChannel('g'), wait = [], to = name(c); let ready = 0, met = 0; const after = (ms, why) => { clearTimeout(this.tm); this.tm = setTimeout(() => { this.fail(why); }, ms); }; after(9000, 'net');
-      dc.onopen = () => { if (this.readyState > 1) return pc.close(); clearTimeout(this.tm); const s = this.sig; this.sig = null; setTimeout(() => s && s.stop(), 1500); this.use(new Line(pc, dc), hello); }; pc.onicecandidate = e => { if (e.candidate) log('finder', 'found ' + e.candidate.type); return e.candidate && this.sig && this.sig.send('CANDIDATE', to, { candidate: e.candidate.toJSON() }); };
+      const pc = this.pc = new RTCPeerConnection(ICE); pc.oniceconnectionstatechange = () => log('line', pc.iceConnectionState); pc.onicecandidateerror = e => log('finder', e.errorCode + ' ' + String(e.errorText || '').slice(0, 60)); const dc = pc.createDataChannel('g'), wait = [], to = name(c), connectionId = 'dc_' + rand(12).toLowerCase(); let ready = 0, met = 0; const after = (ms, why) => { clearTimeout(this.tm); this.tm = setTimeout(() => { this.fail(why); }, ms); }; after(9000, 'net');
+      dc.onopen = () => { if (this.readyState > 1) return pc.close(); clearTimeout(this.tm); const s = this.sig; this.sig = null; setTimeout(() => s && s.stop(), 1500); this.use(new Line(pc, dc), hello); }; pc.onicecandidate = e => { if (e.candidate) log('finder', 'found ' + e.candidate.type); return e.candidate && this.sig && this.sig.send('CANDIDATE', to, { connectionId, candidate: e.candidate.toJSON() }); };
       this.sig = new Signal('glowcade-pad-' + rand(12), rand(12), async (t, src, m) => { try {
-        if (t === 'OPEN') { await pc.setLocalDescription(await pc.createOffer()); if (!this.sig) return; this.sig.send('OFFER', to, { sdp: { type: 'offer', sdp: pc.localDescription.sdp } }); after(9000, 'code'); } else if (t === 'ANSWER' && src === to && !met) { met = 1; after(15000, 'wall'); await pc.setRemoteDescription(m.sdp); ready = 1; wait.splice(0).forEach(c => pc.addIceCandidate(c).catch(() => { })); }
+        if (t === 'OPEN') { await pc.setLocalDescription(await pc.createOffer()); if (!this.sig) return; this.sig.send('OFFER', to, { connectionId, sdp: { type: 'offer', sdp: pc.localDescription.sdp } }); after(9000, 'code'); } else if (t === 'ANSWER' && src === to && !met) { met = 1; after(15000, 'wall'); await pc.setRemoteDescription(m.sdp); ready = 1; wait.splice(0).forEach(c => pc.addIceCandidate(c).catch(() => { })); }
         else if (t === 'CANDIDATE' && src === to && m && m.candidate) ready ? pc.addIceCandidate(m.candidate).catch(() => { }) : wait.push(m.candidate); else if (t === 'EXPIRE' && !met) this.fail('code'); else if (t === 'DOWN' && !met) this.fail('net');
       } catch (e) { console.warn('dial', e); this.fail('wall'); } });
     }

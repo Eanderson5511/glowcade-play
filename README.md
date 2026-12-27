@@ -5,7 +5,7 @@ A game console that runs in a web page. Open it on a big screen, join with phone
 This page comes with no old game and no console startup file. You add your own game files, and they are kept in your browser on that device. They are never sent anywhere. Phones that join send button presses and get small messages back, or a small picture of the game if they ask for one.
 
 ## How phones connect
-Phones connect straight to the big screen, from browser to browser (WebRTC). The free PeerJS service introduces the two, and public address finders from Google and Cloudflare (STUN) help them find each other. Some networks block direct connections. Being on the same Wi-Fi works best.
+Phones connect straight to the big screen, from browser to browser (WebRTC). The free PeerJS service introduces the two, and public address finders from Google and Cloudflare (STUN) help them find each other. If a network blocks the direct way, PeerJS's free relay passes the messages on, encrypted from device to device. Being on the same Wi-Fi works best.
 
 ## Licenses
 - Glowcade's own code, art, sound and games: all rights reserved.
