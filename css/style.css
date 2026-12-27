@@ -81,3 +81,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 /* An upright phone: the game sits above the controller instead of beside it. */
 @media (max-aspect-ratio:1/1){.host.side{--u:calc(100vw/160)}.side .stage,.side .ui{right:0;bottom:auto;width:100%;height:56.25vw}.sidepad{left:0;right:0;top:56.25vw;width:100%;height:calc(100% - 56.25vw)}.side .row,.side .gm,.side .crewbar,.side .acts>:not(.here){display:none}.host.side .acts .here{font-size:13px;padding:8px 14px}}
 .gt,.howto h1,.pad h2{overflow-wrap:anywhere}
+
+/* An invitation: the code is already in the link, so it stays out of sight. */
+.jf.inv .codein{display:none}.invt{text-align:center;font-size:16px;opacity:.95}.invt b{display:block;font-size:22px;font-weight:800;margin-bottom:3px}button.big{background:none;color:inherit;text-decoration:underline;font-size:15px;opacity:.8;padding:8px}
+.hold{flex-direction:column;gap:14px;text-align:center;padding:24px;font-size:16px}.hold b{font-size:23px;font-weight:800;display:block}.hold span{max-width:320px;opacity:.85}
+.inv1{background:#ffcf6b!important;color:#241705!important;text-align:left;padding:12px 18px!important}.inv1 b{display:block;font-size:17px;font-weight:800}.inv1 span{display:block;font-size:13.5px;font-weight:600;opacity:.8}
+.iq{display:flex;gap:14px;align-items:center;margin-top:16px}.iqr{width:128px;height:128px;border-radius:12px;image-rendering:pixelated;flex:none}.iq b{display:block;font-size:26px;font-weight:800;letter-spacing:.06em}.iq small{display:block;opacity:.8;font-size:13.5px}.iurl{overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
