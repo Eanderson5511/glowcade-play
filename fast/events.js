@@ -7,7 +7,7 @@
 'use strict';
 (() => {
   const G = window.GGF, { clamp: cl, lerp, smooth: sm } = G, { sin, cos, PI, abs, min, max, hypot, sign, floor } = Math, M = G.MORE, H = G.H, R = Math.random, { hurt, say, pay, rnd, pick } = H, name = (s, k) => (s.T.def.crew && s.T.def.crew[k] || {}).name || '';
-  const news = (s, txt) => { if (txt) s.ev.push({ k: 'news', txt }); }, add = (s, a) => { a = { id: s.id++, t: 0, d: 0, h: 0, ...a }; s.acts.push(a); return a; }, live = s => s.p.filter(p => !p.dead && !p.fin), busy = p => p.du > 0 || p.run > 0, on = (s, a, p, l, w, hi = 4) => !p.dead && !busy(p) && p.h < hi + (a.h || 0) && p.h > (a.h || 0) - 5 && abs(s.T.gapTo(a.s, p.s)) < l && abs(p.d - a.d) < w;
+  const news = (s, txt) => { if (txt) s.ev.push({ k: 'news', txt }); }, add = (s, a) => { a = { id: s.id++, t: 0, d: 0, h: 0, ...a }; s.acts.push(a); return a; }, live = s => s.p.filter(p => !p.dead && !p.fin && !(p.war > 0)), busy = p => p.du > 0 || p.run > 0 || p.cav > 0 || p.whl > 0, on = (s, a, p, l, w, hi = 4) => !p.dead && !busy(p) && p.h < hi + (a.h || 0) && p.h > (a.h || 0) - 5 && abs(s.T.gapTo(a.s, p.s)) < l && abs(p.d - a.d) < w;
   const lead = s => live(s).reduce((a, b) => !a || b.s > a.s ? b : a, null), folk = s => { const L = live(s).filter(p => !p.bot); return L.length ? L : live(s); };
 
   // ---------- things that are always moving ----------

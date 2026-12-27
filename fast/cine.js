@@ -29,6 +29,7 @@
     iceage: { land: { sun: [.78, .3, .45], sunColor: '#ffc890', sunPower: 3.4, above: '#86b0ff', below: '#8a80a8', soft: 1.1, fog: '#dcb8bc', sky2: { top: '#1f4c98', mid2: '#5a92d0', mid: '#f4b09c', low: '#ffd890' } }, dark: [.86, .99, 1.16], light: [1.06, 1.01, .93], sat: 1.1 },
     casino: { land: { sunColor: '#ffdca0', sunPower: 2.5, above: '#9088e8', below: '#4a5a4a', soft: 1.6, fog: '#35204c', sky2: { top: '#060a24', mid2: '#161c50', mid: '#40286c', low: '#d88838' } }, expo: 1.1, bloom: .6, cut: 1.3, rays: 0, dark: [.95, .9, 1.1], light: [1.12, 1.02, .84], sat: 1.1, con: .28, edge: .36, disc: 0, halo: 0, gl: 0 },
     story: { land: { sunColor: '#fff0cc', sunPower: 2.1, above: '#e0e6ff', below: '#d8bc90', soft: 1.3 }, expo: 1.1, bloom: .25, rays: .12, ao: .5, dark: [1.03, .99, .97], light: [1.03, 1.01, .95], sat: 1., con: .1, edge: .34, disc: 2, halo: .08, gl: .2 },
+    storm: { land: { sunPower: 2.8 }, bloom: .58, cut: 1.15, rays: .2, dark: [.9, .98, 1.14], light: [1.08, 1.01, .9], sat: 1.14, con: .28 },
     rift: { land: { sunPower: 2.6 }, bloom: .56, dark: [.96, .94, 1.12], light: [1.06, 1.01, .92], sat: 1.12 },
     getaway: { land: { sunPower: 3.1, soft: 1.1 }, bloom: .6, dark: [.94, .9, 1.16], light: [1.1, 1, .88], sat: 1.12 },
     tidal: { land: { sun: [-.62, .3, .6], sunColor: '#ffe0b0', sunPower: 2.8, above: '#8fb0d8', below: '#4a5c6c', soft: 1.15, fog: '#86a4b4', sky2: { top: '#1c2c4c', mid2: '#3a5678', mid: '#7e98a8', low: '#ecc890' } }, bloom: .46, dark: [.9, .98, 1.14], light: [1.08, 1.01, .9], sat: 1.12 },
