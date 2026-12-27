@@ -1,3 +1,4 @@
 Sets of models made by tools/fast/*.py in Blender, fetched only when a race needs them.
 shiba, maine, tabby, razor, duke, nova: the special rides, from tools/fast/rides2.py (which ride needs which file: PACK_OF in beasts.js).
 buggy, buck: Mudpup and Bramble, from tools/fast/rides3.py.
+scoops, blip: the ice cream truck and the flying saucer, from tools/fast/rides4.py (the ones people unlock; see PRIZE in js/games/fastmenu.js and fast/prizes.js).
