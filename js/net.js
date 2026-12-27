@@ -1,6 +1,6 @@
 // The connection for the plain web page, where no program of ours runs a server. The big screen is the hub; each phone
 // connects to it straight from browser to browser (WebRTC). A free public service (PeerJS) introduces the two. When a
-// network blocks the straight way, PeerJS's free relay passes the messages on, locked so that it cannot read them. No game
+// network blocks the straight way, the page also tries PeerJS's free relay, which cannot read the messages. No game
 // file is ever sent. It speaks the same frames as the relay (see README), so the rest
 // of the console does not know the difference. Pads on the same device (Play here, No big screen) skip the network.
 'use strict';
