@@ -50,7 +50,7 @@
   M.use.hammer = (s, p) => { add(s, { k: 'hammer', o: p.id, s: p.s, d: p.d, end: 1 }); };
   M.act.hammer = (s, a) => {
     const T = s.T, p = find(s, a.o); if (!p || p.dead || a.t > a.end) { a.x = 1; return; } a.s = p.s; a.d = p.d; if (a.hot || a.t < .34) return; a.hot = 1; ev(s, 'bonk', { p: p.id, s: p.s + 11, d: p.d + 11 * tan(p.yaw), h: p.h }); let n = 0;
-    for (const q of s.p) { const g = T.gapTo(p.s, q.s); if (q === p || g < 1.5 || g > 19 || abs(q.d - p.d - g * tan(p.yaw)) > 4.6 || abs(q.h - p.h) > 7 || !can(s, q)) continue; if (!hurt(s, q, 10, p, {}) || q.dead) continue; n++; q.flat = q.kid ? 1 : 1.9; q.hmr = 1; q.flui = s.t + 4; q.on = q.kick = q.dr = 0; if (!RI[q.ride].fly && q.air) q.vh = min(q.vh, -14); say(s, q, 'Flattened!', '#ff9ae0'); ev(s, 'squash', { p: q.id }); } if (n) say(s, p, n > 1 ? n + ' pancakes!' : 'Pancake!', '#ffd34d');
+    for (const q of s.p) { const g = T.gapTo(p.s, q.s); if (q === p || g < 1.5 || g > 19 || abs(q.d - p.d - g * tan(p.yaw)) > 4.6 || abs(q.h - p.h) > 7 || !can(s, q)) continue; if (!hurt(s, q, 10, p, {}) || q.dead) continue; n++; q.flat = q.kid ? 1 : 1.9; q.hmr = 1; q.flui = s.t + 4; q.on = q.kick = q.dr = 0; if (!RI[q.ride].fly && q.air) q.vh = min(q.vh, -14); say(s, q, 'Flattened!', '#ff9ae0'); ev(s, 'squash', { p: q.id, s: q.s, d: q.d }); } if (n) say(s, p, n > 1 ? n + ' pancakes!' : 'Pancake!', '#ffd34d');
     for (const b of s.acts) { const g = T.gapTo(p.s, b.s); if (b.k === 'rex' && g > 0 && g < 20 && abs(b.d - p.d) < 6) H.shoo(s, b, 60); } const k = H.aimSpot(s, p, 20); if (k >= 0) H.setOff(s, k, p);
   };
 
