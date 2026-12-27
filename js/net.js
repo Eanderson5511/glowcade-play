@@ -55,7 +55,7 @@
   setInterval(() => { const t = Date.now(); for (const p of [...hub.pads.values()]) if (t - p.seen > 7000) p.line.close(); }, 1000);
 
   // ---------- looks like a WebSocket to core.js ----------
-  const known = new Set(), near = c => { for (const w of [parent, ...Array.from({ length: parent.length }, (_, i) => parent[i])]) try { if (w !== window && w.GC && w.GC.hub && w.GC.hub.code === c) return w.GC.hub; } catch (e) { } return null; };
+  const known = new Set(), FAR = new URLSearchParams(location.search).has('far'), near = c => { if (FAR) return null; for (const w of [parent, ...Array.from({ length: parent.length }, (_, i) => parent[i])]) try { if (w !== window && w.GC && w.GC.hub && w.GC.hub.code === c) return w.GC.hub; } catch (e) { } return null; };
   class Sock {
     constructor() { this.readyState = 0; setTimeout(() => { if (this.readyState) return; this.readyState = 1; this.onopen && this.onopen(); }, 0); }
     get bufferedAmount() { return this.line ? this.line.busy : 0; }
