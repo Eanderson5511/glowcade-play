@@ -75,7 +75,7 @@
     deck: [steel, steel2], loop: [roof, gold], loopGlow: .3, rail: [white, '#2a8a4a', .1], cave: ['#5a3428', '#3a221c', teal],
     h: H, paint(x, y, z, up, n) { const o = RED(x, z); if (y < 10.6 && SEA(x, z) > .02) return sand; if (SEA(x, z) > .004) return G.mix3(sand, '#e8c88a', n); const g = n > .5 ? '#7aa84e' : '#92b85a', r = up < .82 ? red2 : n > .62 ? red3 : n > .3 ? red : '#bc4824'; return o > .02 ? G.mix3(g, r, sm(o * 1.6)) : g; },
     sea2: { y: 8, c1: '#1668b0', c2: '#28a8c8', foam: '#ffffff', glow: .05, v: .8, k: 4, fog: '#d8dcd0', haze: .0011 },
-    things: [{ make: ROCK, n: 90, near: [8, 80], s: [.7, 1.9], small: 1, if: 1 }], rows: [],
+    things: [{ make: ROCK, n: 90, near: [8, 80], s: [.7, 1.9], small: 1 }], rows: [],
     marks: [
       { make: s => { for (const e of [-1, 1]) { s.box(5, 17, 5, stone, { z: e * 18 }); s.box(6, 1.6, 6, cream, { y: 17, z: e * 18 }); koala(s, { y: 18.6, z: e * 18, s: 1.1, ry: PI }); } s.box(1.4, 5, 32, '#2a8a4a', { y: 11.5 }); s.box(1.6, .7, 32, gold, { y: 11 }); s.box(1.6, .7, 32, gold, { y: 16 }); for (let i = 0; i < 7; i++) s.ball(1, i % 2 ? gold : white, { x: -.6, y: 14, z: (i - 3) * 4.2, sx: .5 }, 9); }, at: .25, on: 'road' },
       // a road sign everybody knows: watch out for hoppers
