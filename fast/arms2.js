@@ -44,8 +44,8 @@
   M.act.whoop = (s, a, dt) => { M.guess.whoop(s, a, dt); const T = s.T; if (a.h < -14 || a.t > a.end) { a.x = 1; return; } for (const q of s.p) if (!q.dead && !(q.gho > 0) && !(q.id === a.o && a.t < 1.5) && abs(T.gapTo(a.s, q.s)) < 2.1 + RI[q.ride].l * .7 && abs(q.d - a.d) < 1.7 + RI[q.ride].r * .7 && abs(q.h - a.h) < 2.2) { a.x = 1; ev(s, 'raspberry', { s: a.s, d: a.d, h: max(0, a.h) }); if (can(s, q)) { hurt(s, q, 7, find(s, a.o), { spin: q.kid ? .7 : 1.05, slow: .58 }); say(s, q, 'Excuse you!', '#b8ff5a'); } if (plain(T, a.s)) add(s, { k: 'stink', o: a.o, s: T.mod(a.s + 5), d: a.d, r: 7.5, end: 4, lp: a.lp }); break; } };
   M.act.stink = (s, a) => { for (const q of s.p) if (a.t > .1 && ok(q) && !(q.sh > 0) && q.h < 5 && !(q.stk > s.t) && abs(s.T.gapTo(a.s, q.s)) < a.r && abs(q.d - a.d) < a.r * .8) { q.stk = s.t + 3; q.wob = q.kid ? .9 : 1.6; if (!(q.spin > 0)) say(s, q, 'Phew! What a stink!', '#b8ff5a'); } if (a.t > a.end) a.x = 1; };
 
-  M.use.drone = (s, p) => { p.drn = 8; p.dnt = .7; };
-  M.use.ghost = (s, p) => { p.gho = 4; p.safe = max(p.safe, .7); p.bee = p.chk = p.glu = p.wob = 0; };
+  M.use.drone = (s, p) => { p.drn = p.bot ? 8 : 16; p.dnt = .7; };
+  M.use.ghost = (s, p) => { p.gho = p.bot ? 4 : 7; p.safe = max(p.safe, .7); p.bee = p.chk = p.glu = p.wob = 0; };
   // Giant hammer: comes down a third of a second after it was called, on everybody just in front. hot: it has landed.
   M.use.hammer = (s, p) => { add(s, { k: 'hammer', o: p.id, s: p.s, d: p.d, end: 1 }); };
   M.act.hammer = (s, a) => {

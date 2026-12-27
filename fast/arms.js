@@ -14,8 +14,8 @@
   // The nearest rival ahead (or behind with way -1), within far metres and near the line of fire.
   const next = (s, p, far, wide = 99, way = 1) => { let b = null, bd = far; for (const q of s.p) { if (q === p || !ok(q)) continue; const g = s.T.gapTo(p.s, q.s) * way; if (g > 1 && g < bd && abs(q.d - p.d - g * way * Math.tan(p.yaw)) < wide + g * .1) { b = q; bd = g; } } return b; };
 
-  M.use.flame = (s, p) => { p.flm = 2; p.fmt = 0; ev(s, 'flame', { p: p.id }); };
-  M.use.magnet = (s, p) => { p.mag = 5; ev(s, 'magnet', { p: p.id }); };
+  M.use.flame = (s, p) => { p.flm = p.bot ? 2 : 4.5; p.fmt = 0; ev(s, 'flame', { p: p.id }); };
+  M.use.magnet = (s, p) => { p.mag = p.bot ? 5 : 10; ev(s, 'magnet', { p: p.id }); };
   M.use.twister = (s, p) => { add(s, { k: 'twister', o: p.id, s: p.s + 14, d: p.d, v: max(74, p.v + 16), vd: 0, end: 6, i: s.id % 7 }); ev(s, 'twister', { p: p.id, s: p.s + 14, d: p.d }); };
   M.act.twister = M.guess.twister = (s, a, dt) => {
     const T = s.T; let tg = null, bd = 45; if (s.p.length > 1) for (const q of s.p) { const g = T.gapTo(a.s, q.s); if (q.id !== a.o && ok(q) && g > 0 && g < bd && !(a.hit || 0)[q.id]) { bd = g; tg = q; } }
@@ -156,13 +156,13 @@
   const G = window.GGF, T = window.THREE; G.OVER = G.OVER || []; if (!T || !G.View) return; if (!G.PACKS.includes('M_ARMS')) G.PACKS.push('M_ARMS'); const V = G.View.prototype, { ON, DRAW, clamp: cl, lerp, smooth: sm } = G, V3 = T.Vector3, R = Math.random, rnd = (a, b) => a + R() * (b - a), { sin, cos, PI, min, max, abs, hypot } = Math;
   const M1 = new T.Matrix4, M2 = new T.Matrix4, A1 = new V3, B1 = new V3, X1 = new V3, Y1 = new V3, Z1 = new V3, UP = new V3(0, 1, 0), S1 = new V3, flatV = 'varying vec2 u; void main() { u = uv - .5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', dec = (o, fragmentShader, more) => new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, uniforms: o, vertexShader: flatV, fragmentShader, ...more });
   // name: [how many at once, casts a shadow]
-  const POOL = G.ARMPOOL = { twister: [4, 1], magnet: [3], bee: [72], glue: [8, 1], fist: [6, 1], coil: [6], meteor: [3, 1], flame: [4], shrink: [4], nitro: [10], ammo: [5], mrock: [14], bird: [14], wingL: [14], wingR: [14], skyrocket: [14], comet_s: [14], icerock: [14] };
+  const POOL = G.ARMPOOL = { twister: [4, 1], magnet: [3], bee: [72], glue: [16, 1], fist: [6, 1], coil: [6], meteor: [3, 1], flame: [4], shrink: [4], nitro: [10], ammo: [5], mrock: [14], bird: [14], wingL: [14], wingR: [14], skyrocket: [14], comet_s: [14], icerock: [14] };
   V.armKit = function () {
     const Q = this.AK = { P: {}, n: {}, fly: [], goo: [], gn: 0, shad: [], sn: 0 }, { sc, A, K } = this; for (const k in POOL) { const g = G.model(k); if (!g) continue; const m = Q.P[k] = new T.InstancedMesh(g, this.pm, POOL[k][0]); m.frustumCulled = false; m.castShadow = !!POOL[k][1]; m.count = 0; m.instanceMatrix.setUsage(T.DynamicDrawUsage); sc.add(m); Q.n[k] = 0; }
     const flat = (mat, L, n, o) => { for (let i = 0; i < n; i++) { const m = new T.Mesh(K.flat, mat.clone()); if (m.material.uniforms.n) m.material.uniforms.n.value = A.noise; m.matrixAutoUpdate = false; m.visible = false; m.renderOrder = o; sc.add(m); L.push(m); } };
     flat(dec({ n: { value: A.noise }, k: { value: 1 } }, `uniform sampler2D n; uniform float k; varying vec2 u; void main() { float a = texture2D(n, u * .7 + .2).r, b = texture2D(n, u * 1.7).g, r = length(u) * 2. + (a - .5) * .7 + (1. - k) * .8; float e = smoothstep(.92, .86, r), rim = smoothstep(.62, .9, r), sh = smoothstep(.58, .66, b) * (1. - rim); vec3 c = mix(vec3(.2, .62, .02), vec3(.07, .27, .0), rim) + vec3(.65, .8, .4) * sh; gl_FragColor = vec4(c, e * .93);
       #include <colorspace_fragment>
-      }`), Q.goo, 10, 1);
+      }`), Q.goo, 40, 1);
     flat(dec({ k: { value: 0 }, t: { value: 0 } }, 'uniform float k, t; varying vec2 u; void main() { float r = length(u) * 2.2, dark = smoothstep(1., .55, r) * (.35 + .5 * k), ring = smoothstep(.07, .0, abs(r - 1.)) * (.6 + .4 * sin(t * (10. + k * 22.))), a = atan(u.y, u.x), tick = smoothstep(.1, .0, abs(r - 1.07)) * step(.5, fract(a * 1.909859 + t * .5)); vec3 c = vec3(1., .2, .02) * max(ring, tick); gl_FragColor = vec4(c, max(dark, max(ring, tick) * .95)); }'), Q.shad, 2, 1);
     // the giant ramps: moving arrows on top and a sign on each side of the foot
     const L = G.skies(this.tr); if (L.length) { const P = [], U = [], I = [], P2 = [], U2 = [], I2 = [], sp = G.spot(), { tr } = this, quad = (P, U, I, L, uv) => { const v = P.length / 3; for (const q of L) P.push(...q); U.push(...uv); I.push(v, v + 1, v + 2, v + 2, v + 1, v + 3); }; for (const { r } of L) { const n = 16, v = P.length / 3; for (let i = 0; i <= n; i++) for (const e of [1, -1]) { tr.put(r.s + r.len * i / n, r.d + e * r.w * .3, r.h * (i / n) ** 1.25 + .07, sp); P.push(...sp.p); U.push((e + 1) / 2, i / n * r.len); } for (let i = 0; i < n; i++) I.push(v + i * 2, v + i * 2 + 2, v + i * 2 + 1, v + i * 2 + 1, v + i * 2 + 2, v + i * 2 + 3);

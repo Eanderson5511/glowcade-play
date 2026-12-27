@@ -9,7 +9,7 @@
   const MAIN = [0, { heat: .3, far: 105, w: 1.5, k: .02, n: 4.1, max: 1, why: 'laser' }, { heat: .33, far: 23, w: 2.5, k: .17, n: 4.6, max: 2, why: 'flame' }];
   M.main = (s, p, dt, kind) => {
     const W = MAIN[kind], K = p.kit[2]; p.gun = 0; p.mf = 0; if (!p.in.f || p.dead || p.spin > 0 || p.hot || p.fin) { p.heat = Math.max(0, p.heat - dt * .55); if (p.hot && p.heat < .25) p.hot = 0; return; }
-    p.mf = kind; p.heat += dt * W.heat; if (p.heat >= 1) { p.heat = 1; p.hot = 1; } p.gt = (p.gt || 0) - dt; if (p.gt > 0) return; p.gt = .12; s.why = [W.why]; const far = W.far * (K === 2 ? 1.3 : 1), w = K === 1 ? 1.35 : 1, n = W.n * up(p, 3), L = [];
+    p.mf = kind; p.heat += dt * W.heat * (p.bot ? 1 : .35); if (p.heat >= 1) { p.heat = 1; p.hot = 1; } p.gt = (p.gt || 0) - dt; if (p.gt > 0) return; p.gt = .12; s.why = [W.why]; const far = W.far * (K === 2 ? 1.3 : 1), w = K === 1 ? 1.35 : 1, n = W.n * up(p, 3), L = [];
     for (const q of [...s.p, ...s.acts.filter(a => a.k === 'rex' || a.k === 'heli' && !a.down || M.foe[a.k] && M.foe[a.k](a))]) { if (q === p || q.dead || q.fin || q.gho > 0) continue; const g = s.T.gapTo(p.s, q.s); if (g < 1 || g > far) continue; if (abs(q.d - p.d - g * Math.tan(p.yaw)) < (W.w + g * W.k) * w + (RI[q.ride] ? RI[q.ride].r * .5 : 1.2) && abs((q.h || 0) - p.h) < 5 + g * .12) L.push([g, q]); }
     L.sort((a, b) => a[0] - b[0]); p.aim = { g: L[0] ? Math.round(L[0][0]) : far, d: 0, h: 0 }; for (const [, q] of L.slice(0, W.max)) { if (M.foe[q.k]) M.hit[q.k](s, q, n, p); else if (q.k === 'rex') H.shoo(s, q, n); else if (q.k === 'heli') H.sting(s, q, n, p); else if (p.bot && R() < .55) continue; else if (hurt(s, q, n, p)) { if (K === 3) q.slw = .5; p.bo = Math.min(1, p.bo + .007); } }
     const k = L.length ? -1 : H.aimSpot(s, p, kind === 1 ? 75 : 20); if (k >= 0) { p.hs = p.hs && p.hs[0] === k ? [k, p.hs[1] + 1] : [k, 1]; if (p.hs[1] > 2) { p.hs = null; H.setOff(s, k, p); } }
@@ -17,10 +17,18 @@
 
   // ---------- the second weapon and the mines ----------
   // [how many it holds, seconds until the next one]
-  const HOLD = G.HOLD = { rocket: [1, 9], grenade: [2, 6.5], ice: [1, 10], coconut: [3, 4.2], mine: [2, 8], glue: [1, 9], banana: [2, 5.5], whoopee: [1, 9] }, MINES = 4;
+  const FEW = { rocket: [1, 9], grenade: [2, 6.5], ice: [1, 10], coconut: [3, 4.2], mine: [2, 8], glue: [1, 9], banana: [2, 5.5], whoopee: [1, 9] }, HOLD = G.HOLD = { rocket: [4, 5], grenade: [20, 2.2], ice: [3, 8], coconut: [20, 1.5], mine: [20, 2.2], glue: [20, 2.6], banana: [20, 1.8], whoopee: [20, 2.6] }; // robots have few, people have many
+  G.hold = (p, k) => (p.bot ? FEW : HOLD)[k];
   const secK = p => G.GEAR[1][p.ld[1]], minK = p => G.GEAR[2][p.ld[2]], out = p => p.dead > 0 || p.spin > 0 || p.fin || p.emp > 0 || p.ice > 0;
-  // Never more than a few of the same person's things on the road: the oldest goes.
-  const tidy = (s, p) => { const L = [...s.shots.filter(b => b.o === p.id && (b.k === 'mine' || b.k === 'banana')), ...s.acts.filter(a => a.o === p.id && (a.k === 'goo' || a.k === 'whoop'))].sort((a, b) => a.id - b.id); while (L.length > MINES) L.shift().x = 1; };
+  // What lies on the road waiting for somebody.
+  const lies = G.lies = s => [...s.shots.filter(b => b.k === 'mine' || b.k === 'banana'), ...s.acts.filter(a => a.k === 'goo' || a.k === 'whoop')];
+  // How each kind is marked, on the road and on the map: its color, how many corners its sign has, how wide its ring is.
+  G.SIGNS = { mine: ['#ff2d1f', 3, 2.3], banana: ['#ffd400', 4, 1.6], goo: ['#3df04a', 6, 4.1], whoop: ['#ff5fd2', 14, 2.1] };
+  // Robots leave four at most. People leave twenty each, or a little less when four or more are playing. And there is always a way through: not more than four in the same bit of road. The oldest goes.
+  const tidy = (s, p) => {
+    const all = lies(s).filter(a => !a.x).sort((a, b) => a.id - b.id), L = all.filter(a => a.o === p.id), n = s.p.filter(q => !q.bot).length, max = p.bot ? 4 : Math.min(20, Math.floor(72 / Math.max(1, n))); while (L.length > max) L.shift().x = 1;
+    const side = all.filter(a => !a.x && abs(s.T.gapTo(p.s, a.s)) < 9); while (side.length > 4) side.shift().x = 1;
+  };
 
   // ---------- the jump ----------
   // Runs on a phone too, between news from the race, so that it answers at once.
@@ -52,13 +60,13 @@
     buck: { n: 'Antler charge', what: 'Tosses everybody in the way', cd: 13, go: (s, p) => { p.ram = 2.2; p.kick = Math.max(p.kick, 2.2); }, want: (s, p) => rivals(s, p, 3, 45, 4).length > 0 }
   };
   M.gear = (s, p, dt, off) => {
-    const a = HOLD[secK(p)], b = HOLD[minK(p)]; p.c2 = Math.min(a[0], p.c2 + dt / a[1]); p.c3 = Math.min(b[0], p.c3 + dt / b[1]); p.sr = Math.max(0, p.sr - dt); const i = p.in, q = i.q && !p.iq, m = i.m && !p.im, z = i.z && !p.iz9; p.iq = i.q ? 1 : 0; p.im = i.m ? 1 : 0; p.iz9 = i.z ? 1 : 0;
+    const a = G.hold(p, secK(p)), b = G.hold(p, minK(p)); p.c2 = Math.min(a[0], p.c2 + dt / a[1]); p.c3 = Math.min(b[0], p.c3 + dt / b[1]); p.sr = Math.max(0, p.sr - dt); const i = p.in, q = i.q && (!p.iq || !p.bot && s.t >= (p.rq9 || 0)), m = i.m && (!p.im || !p.bot && s.t >= (p.rm9 || 0)), z = i.z && !p.iz9; p.iq = i.q ? 1 : 0; p.im = i.m ? 1 : 0; p.iz9 = i.z ? 1 : 0;
     if (p.ram > 0) { p.ram = Math.max(0, p.ram - dt); s.why = ['special']; for (const o of rivals(s, p, -1, RI[p.ride].l + 4.5, 3)) if (!((o.tos || 0) > s.t)) { o.tos = s.t + 1.4; if (hurt(s, o, 15, p, { up: 12, spin: .9, slow: .6, push: away(p, o, 9) })) s.ev.push({ k: 'toss', p: p.id, q: o.id, s: o.s, d: o.d }); } }
     if (p.wrp > 0) { p.wrp = Math.max(0, p.wrp - dt); p.v = Math.max(p.v, 158); if (!p.wrp) p.v = RI[p.ride].top * 1.1; } if (p.rbw > 0) { p.rbw = Math.max(0, p.rbw - dt); for (const o of rivals(s, p, -26, -2, 3.2, 0, 2)) if (!(o.rbt > s.t)) { o.rbt = s.t + 2.4; o.slk = .8; s.why = ['special']; hurt(s, o, 7, p, { spin: .7, slow: .75 }); } }
     if (p.stm && !p.air) { p.stm = 0; s.quake = Math.max(s.quake, .6); s.ev.push({ k: 'slam', p: p.id, s: p.s, d: p.d }); s.why = ['special']; for (const o of rivals(s, p, -13, 15, 13, 0, 3)) hurt(s, o, 22, p, { up: 10, spin: .7, push: away(p, o, 10) }); }
     if (p.pnt > 0) { p.pnt -= dt; const o = s.p.find(o => o.id === p.pnc); if (o && p.air) p.d += cl(o.d - p.d, -1, 1) * Math.min(abs(o.d - p.d), 16 * dt); }
     squash(s, p); if (off || p.dead || out(p)) return;
-    if (q && p.c2 >= 1) { p.c2--; H.fire(s, p, secK(p)); } if (m && p.c3 >= 1) { p.c3--; p.bk9 = 1; H.fire(s, p, minK(p)); p.bk9 = 0; tidy(s, p); }
+    if (q && p.c2 >= 1) { p.c2--; p.rq9 = s.t + G.REP[secK(p)]; H.fire(s, p, secK(p)); } if (m && p.c3 >= 1) { p.c3--; p.rm9 = s.t + G.REP[minK(p)]; p.bk9 = 1; H.fire(s, p, minK(p)); p.bk9 = 0; tidy(s, p); }
     if (z && !p.sr && S[p.ride]) { const L = S[p.ride]; p.sr = L.cd; s.why = ['special']; s.ev.push({ k: 'special', p: p.id, w: p.ride, s: p.s, d: p.d, h: p.h }); if (!p.bot) say(s, p, L.n + '!', '#7fe7ff'); L.go(s, p, dt); s.why = 0; }
   };
   M.guess.yarn = (s, a, dt) => { const w = s.T.width(a.s) / 2 - 1; a.s = s.T.mod(a.s + a.v * dt); a.d = cl(a.d + a.vd * dt, -w, w); a.vd *= 1 - dt; };
@@ -73,7 +81,7 @@
     if (p.c2 >= 1 && (k === 'rocket' ? p.lkt > .4 : k === 'grenade' ? ahead.some(q => gap(s, p, q) > 20 && gap(s, p, q) < 55) : ahead.length)) { o.q = 1; p.nq = s.t + rnd(6, 13) * calm; } else if (p.c3 >= 1 && behind.length) { o.m = 1; p.nq = s.t + rnd(6, 13) * calm; } else if (!p.sr && S[p.ride] && S[p.ride].want(s, p)) { o.z = 1; p.nq = s.t + rnd(5, 10) * calm; }
   });
   // What the controller shows: how full each thing is.
-  const old = G.padInfo; G.padInfo = (s, p) => { const a = HOLD[secK(p)], b = HOLD[minK(p)], cd = (S[p.ride] || { cd: 1 }).cd, n = v => Math.floor(v * 20) / 20; return { ...old(s, p), ld: p.ld.join(''), c2: n(p.c2 / a[0]), c3: n(p.c3 / b[0]), sr: n(1 - p.sr / cd), jr: n(1 - p.jr / JUMP), ch: p.dr ? p.ch > 2.1 ? 3 : p.ch > 1.15 ? 2 : p.ch > .45 ? 1 : 0 : 0, ...(p.kn ? { kn: p.kn } : {}) }; };
+  const old = G.padInfo; G.padInfo = (s, p) => { const a = G.hold(p, secK(p)), b = G.hold(p, minK(p)), cd = (S[p.ride] || { cd: 1 }).cd, n = v => Math.floor(v * 20) / 20; return { ...old(s, p), ld: p.ld.join(''), c2: n(p.c2 / a[0]), c3: n(p.c3 / b[0]), sr: n(1 - p.sr / cd), jr: n(1 - p.jr / JUMP), ch: p.dr ? p.ch > 2.1 ? 3 : p.ch > 1.15 ? 2 : p.ch > .45 ? 1 : 0 : 0, ...(p.kn ? { kn: p.kn } : {}) }; };
 
   // On a gamepad or a shared keyboard there are fewer buttons than things to do. One throws: what was picked up, or else the second weapon, and with down held a mine. One shows off: the special move, or a taunt while that recharges.
   G.combo = (p, o, down) => { if (!o.two) p.cb1 = ''; else if (!p.cb1) p.cb1 = down ? 'm' : p.item ? 'w' : 'q'; if (!o.top) p.cb2 = ''; else if (!p.cb2) p.cb2 = p.sr > 0 ? 't' : 'z'; for (const k of [p.cb1, p.cb2]) if (k) o[k] = 1; return o; };
