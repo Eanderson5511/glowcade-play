@@ -78,7 +78,7 @@
         if (k > 4.5) { float cr = smoothstep(.03, .0, abs(ns(q * .22) - .5)) * far; c = mix(c, vec3(1.), cr * .4 + smoothstep(.62, .8, ns(q * .09 + 7.)) * .35); }
         float edge = ln(ax - (hw - .8), .13), dash = ln(vR.x, .13) * step(.5, fract(q.y / 12.)); float mk = max(edge, dash); c = mix(c, cl, mk * .92); gEm = max(gEm, mk * gl); float kb = smoothstep(hw - .08, hw, ax); vec3 kc = step(.5, fract(q.y / 6.)) > .5 ? ce : cf; c = mix(c, kc, kb); gEm = max(gEm, kb * gl); diffuseColor.rgb = c;`).replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * gEm;'); if (R.glsl) s.fragmentShader = s.fragmentShader.replace('float edge = ln(ax', R.glsl + '\nfloat edge = ln(ax'); }; m.customProgramCacheKey = () => 'ggf-toonroad' + (R.glsl || ''); return m; }; // R.glsl: a level's own road painting (changes c and gEm; has q, ax, hw, vR, n, far)
 
-  const old = G.buildWorld; G.buildWorld = (tr, A, q) => G.lands[tr.def.theme].toon ? build(tr, A, q) : old(tr, A, q);
+  const old = G.buildWorld; G.buildWorld = (tr, A, q, film) => G.lands[tr.def.theme].toon ? build(tr, A, q, film) : old(tr, A, q, film);
   function build(tr, A, q = 2) {
     G.LITE = q < 2;
     const def = tr.def, L = G.lands[def.theme], sc = new T.Scene(), W = { sc, L, tick: [], near: [], toon: 1 }, rn = G.seed(77), wrap = tr.run ? i => cl(i, 0, tr.n - 1) : i => (i + tr.n) % tr.n, f32 = (g, n, a, k) => g.setAttribute(n, new T.BufferAttribute(a instanceof Float32Array ? a : new Float32Array(a), k)); L.dust = L.dust || '#8a7a68';

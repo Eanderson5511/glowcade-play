@@ -58,3 +58,5 @@
 .pbody:has(.fafter){flex-direction:column}.res:has(.fafter){width:100%;flex:none}
 body.pad.own .pbody:has(.fafter){left:0!important;right:0!important;width:auto!important;padding-top:52px}.fafter .fstat p{font-size:13px;font-weight:500;color:inherit;margin:5px 0 0}
 body.pad.own:has(.fafter) .ptop{top:4px!important;bottom:auto!important;left:auto!important;right:8px!important;height:auto!important;transform:none!important}
+/* with the race on the phone itself, Taunt stays below the page's own small buttons, so nobody ends the game by taunting */
+@media (orientation:landscape){.pad.fown .f-taunt{top:calc(54px + env(safe-area-inset-top))}}
