@@ -17,13 +17,13 @@
 
   // ---------- the second weapon and the mines ----------
   // [how many it holds, seconds until the next one]
-  const FEW = { rocket: [1, 9], grenade: [2, 6.5], ice: [1, 10], coconut: [3, 4.2], mine: [2, 8], glue: [1, 9], banana: [2, 5.5], whoopee: [1, 9] }, HOLD = G.HOLD = { rocket: [4, 5], grenade: [20, 2.2], ice: [3, 8], coconut: [20, 1.5], mine: [20, 2.2], glue: [20, 2.6], banana: [20, 1.8], whoopee: [20, 2.6] }; // robots have few, people have many
+  const FEW = { rocket: [1, 9], grenade: [2, 6.5], ice: [1, 10], coconut: [3, 4.2], mine: [2, 8], glue: [1, 9], banana: [2, 5.5], whoopee: [1, 9], fball: [1, 15], strike: [1, 18], spikes: [1, 10] }, HOLD = G.HOLD = { rocket: [4, 5], grenade: [20, 2.2], ice: [3, 8], coconut: [20, 1.5], mine: [20, 2.2], glue: [20, 2.6], banana: [20, 1.8], whoopee: [20, 2.6], fball: [3, 6.5], strike: [2, 10], spikes: [20, 2.6] }; // robots have few, people have many
   G.hold = (p, k) => (p.bot ? FEW : HOLD)[k];
   const secK = p => G.GEAR[1][p.ld[1]], minK = p => G.GEAR[2][p.ld[2]], out = p => p.dead > 0 || p.spin > 0 || p.fin || p.emp > 0 || p.ice > 0;
   // What lies on the road waiting for somebody.
-  const lies = G.lies = s => [...s.shots.filter(b => b.k === 'mine' || b.k === 'banana'), ...s.acts.filter(a => a.k === 'goo' || a.k === 'whoop')];
+  const lies = G.lies = s => [...s.shots.filter(b => b.k === 'mine' || b.k === 'banana'), ...s.acts.filter(a => a.k === 'goo' || a.k === 'whoop' || a.k === 'spk')];
   // How each kind is marked, on the road and on the map: its color, how many corners its sign has, how wide its ring is.
-  G.SIGNS = { mine: ['#ff2d1f', 3, 2.3], banana: ['#ffd400', 4, 1.6], goo: ['#3df04a', 6, 4.1], whoop: ['#ff5fd2', 14, 2.1] };
+  G.SIGNS = { mine: ['#ff2d1f', 3, 2.3], banana: ['#ffd400', 4, 1.6], goo: ['#3df04a', 6, 4.1], whoop: ['#ff5fd2', 14, 2.1], spk: ['#36c5ff', 5, 3.7] };
   // Robots leave four at most. People leave twenty each, or a little less when four or more are playing. And there is always a way through: not more than four in the same bit of road. The oldest goes.
   const tidy = (s, p) => {
     const all = lies(s).filter(a => !a.x).sort((a, b) => a.id - b.id), L = all.filter(a => a.o === p.id), n = s.p.filter(q => !q.bot).length, max = p.bot ? 4 : Math.min(20, Math.floor(72 / Math.max(1, n))); while (L.length > max) L.shift().x = 1;

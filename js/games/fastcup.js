@@ -6,7 +6,8 @@
     { id: 'city', name: 'City Cup', what: 'Neon, a toy shop and the end of the world', c: '#f04a98', lv: ['neon', 'stlouis', 'plush', 'casino', 'doom'] },
     { id: 'wild', name: 'Wild Cup', what: 'Canyons, animals and a fairy tale', c: '#5cc86a', lv: ['zoo', 'canyon', 'lantern', 'pharaoh', 'story'] },
     { id: 'frozen', name: 'Frozen Cup', what: 'Snow, magic and a haunted manor', c: '#58b4f4', lv: ['jingle', 'erie', 'tower', 'blood', 'iceage'] },
-    { id: 'galaxy', name: 'Galaxy Cup', what: 'Space, the sky and the inside of a body', c: '#9a7af0', lv: ['moon', 'sky', 'body', 'siege', 'hole'] }];
+    { id: 'galaxy', name: 'Galaxy Cup', what: 'Space, the sky and the inside of a body', c: '#9a7af0', lv: ['moon', 'sky', 'body', 'siege', 'hole'] },
+    { id: 'journey', name: 'Journey Cup', what: 'Five long one-way races, from here to there', c: '#ff8a4a', lv: ['getaway', 'body', 'tidal', 'sky', 'rift'] }];
   const PTS = [15, 12, 10, 8, 7, 6, 5, 4, 3, 2, 1, 0], PRIZE = [2500, 1500, 1000], REST = 400, KEEP = 3 * 864e5, ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
   const cup = id => CUPS.find(c => c.id === id), key = p => p.bot ? 'b:' + p.n : 'h:' + String(p.n || '').trim().toLowerCase();
   // What is kept: { on: the cup being raced now or '', C: { island: { id, n: races done, t, rid, L: [{ k, n, bot, bad, i, ride, col, dv, p: points, g: the last gain, w: wins, r: [places] }] } } }

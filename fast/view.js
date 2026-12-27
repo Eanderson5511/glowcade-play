@@ -34,7 +34,7 @@
           #include <colorspace_fragment>
           }` })); this.m.frustumCulled = false; this.m.renderOrder = add ? 6 : 5; sc.add(this.m); }
     // o: x y z, vx vy vz, l life, s size, e end size, c colour, a strength, g pull, ax streak
-    put(o) { if (this.thin && R() < this.thin && !(o.l < .06)) return {}; const p = this.a[this.k = (this.k + 1) % this.n]; Object.assign(p, { vx: 0, vy: 0, vz: 0, e: o.s, a: 1, g: 0, dr: 0, r: R() * 6.3, vr: rnd(-1, 1), ax: null, L: o.l }, o); return p; }
+    put(o) { if (this.thin && R() < this.thin && !(o.l < .06 || o.must)) return {}; const p = this.a[this.k = (this.k + 1) % this.n]; Object.assign(p, { vx: 0, vy: 0, vz: 0, e: o.s, a: 1, g: 0, dr: 0, r: R() * 6.3, vr: rnd(-1, 1), ax: null, L: o.l }, o); return p; }
     step(dt) { const P = this.P.array, C = this.C.array, X = this.X.array; let k = 0; for (const p of this.a) { if (p.l <= 0) continue; p.l -= dt; if (p.l <= 0) continue; const d = Math.exp(-p.dr * dt); p.vx *= d; p.vy = p.vy * d - p.g * dt; p.vz *= d; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.r += p.vr * dt; const t = 1 - p.l / p.L, f = p.fade ? Math.min(1, t * 6) * (1 - t) : 1 - t * t; P[k * 4] = p.x; P[k * 4 + 1] = p.y; P[k * 4 + 2] = p.z; P[k * 4 + 3] = lerp(p.s, p.e, Math.sqrt(t)); const c = p.c2 ? p.c.map((v, i) => lerp(v, p.c2[i], t)) : p.c; C[k * 4] = c[0]; C[k * 4 + 1] = c[1]; C[k * 4 + 2] = c[2]; C[k * 4 + 3] = p.a * f; const a = p.ax === 'v' ? [p.vx * .035, p.vy * .035, p.vz * .035] : p.ax || [0, 0, 0]; X[k * 4] = a[0]; X[k * 4 + 1] = a[1]; X[k * 4 + 2] = a[2]; X[k * 4 + 3] = p.r; k++; } this.g.instanceCount = k; this.P.needsUpdate = this.C.needsUpdate = this.X.needsUpdate = true; }
   }
   const FIRE = [2.6, 1.05, .22], HOT = [3.2, 2.2, 1], RED = [1.2, .2, .03];

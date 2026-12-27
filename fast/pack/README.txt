@@ -3,3 +3,4 @@ shiba, maine, tabby, razor, duke, nova: the special rides, from tools/fast/rides
 buggy, buck: Mudpup and Bramble, from tools/fast/rides3.py.
 scoops, blip: the ice cream truck and the flying saucer, from tools/fast/rides4.py (the ones people unlock; see PRIZE in js/games/fastmenu.js and fast/prizes.js).
 cinder, scrubs: the hot rod and the rocket bathtub, from tools/fast/rides5.py.
+guns: the eight newest weapons, from tools/fast/guns8.py (rules and looks: fast/guns.js).

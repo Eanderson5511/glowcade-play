@@ -1,0 +1,17 @@
+// One hidden package on every level. Whoever drives into it has found it, everybody for themselves; how many somebody has is kept with the rest of what they did (js/games/fastmenu.js).
+'use strict';
+(() => {
+  const G = window.GGF, M = G.MORE, { say, pay } = G.H, abs = Math.abs, R = Math.random, rnd = (a, b) => a + R() * (b - a);
+  // Metres along the road, metres to the side, height. Made by tools/fast/find-pick.mjs.
+  G.FIND = { ember: [2136, 23.3, 1], aussie: [1736, -18.5, 6.8], blood: [956, 23.3, 3.4], body: [7018, 23.3, 1], canyon: [1866, -16.8, 6.8], casino: [2354, 23.3, 3.4], coral: [834, -21.6, 1], doom: [1854, -18.5, 6.8], erie: [2422, 18.5, 6.8], getaway: [6044, 26.8, 1], hole: [2296, -18.5, 6.8], iceage: [900, -22.4, 1], jingle: [1410, -21.6, 1], kaiju: [1470, 18.5, 6.8], lantern: [2230, 23.3, 3.4], moon: [2094, -24.2, 1], neon: [373, 18.5, 6.8], pharaoh: [1738, -23.3, 3.4], plush: [2050, -18.5, 6.8], rift: [8124, 18.5, 6.8], siege: [2933, -18.5, 6.8], sky: [3825, 25.1, 1], stlouis: [2526, -18.5, 6.8], story: [1392, 23.3, 3.4], tidal: [5013, 26.8, 1], tower: [507, -18.5, 6.8], vinewild: [1678, 23.3, 3.4], zoo: [610, 23.3, 1] };
+  G.EXTRA.push('pk9'); const spot = T => T.find9 === undefined ? (T.find9 = (a => a ? { s: a[0], d: a[1], h: a[2] } : null)(G.FIND[T.def.id])) : T.find9;
+  M.each.push(s => { const q = spot(s.T); if (!q) return; for (const p of s.p) if (!p.bot && !p.pk9 && !p.dead && !p.fin && abs(s.T.gapTo(q.s, p.s)) < 3.4 && abs(p.d - q.d) < 2.4 + G.RIDES[p.ride].r && p.h > q.h - 3.4 && p.h < q.h + 2.6) { p.pk9 = 1; p.bo = 1; pay(s, p, 250); say(s, p, 'Hidden package! +$250', '#ffe08a'); s.ev.push({ k: 'find9', p: p.id, s: q.s, d: q.d, h: q.h }); } });
+
+  const V = G.View && G.View.prototype; if (!V) return; const T = window.THREE, { ON } = G;
+  const make = v => { const g = new T.Group(), m = (c, e) => new T.MeshLambertMaterial({ color: c, emissive: e }), box = (w, h, d, a, x = 0, y = 0, z = 0) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), a); b.position.set(x, y, z); g.add(b); return b; }, P = m('#c8925a', '#3a2208'), B = m('#ff2f6a', '#5a0a20'); box(1.5, 1.2, 1.5, P); box(1.54, 1.24, .26, B); box(.26, 1.24, 1.54, B); for (const [x, r] of [[-.24, .6], [.24, -.6]]) { const t = new T.Mesh(new T.TorusGeometry(.24, .08, 6, 14), B); t.position.set(x, .8, 0); t.rotation.z = r; g.add(t); } g.visible = false; v.sc.add(g); return g; };
+  const frame = V.frame; V.frame = function (s, dt, now, evs) {
+    const q = spot(this.tr); if (q) { const g = this.find9 = this.find9 || make(this), L = this.eyes.filter(e => { const a = this.tr.gapTo(e, q.s); return a > -20 && a < 190; }), all = s.p.some(p => !p.bot && !p.pk9 && abs(this.tr.gapTo(p.s, q.s)) < 220); g.visible = L.length > 0 && all; if (g.visible) { const o = this.spotOf(q.s, q.d, q.h + .15 * Math.sin(now * 2.4)); g.position.set(o[0], o[1], o[2]); g.rotation.y = now * 1.3; if (dt > 0 && R() < .22) this.glow.put({ x: o[0] + rnd(-1, 1), y: o[1] + rnd(-.6, .8), z: o[2] + rnd(-1, 1), vx: 0, vy: rnd(.8, 2.2), vz: 0, l: rnd(.7, 1.2), s: .1, e: .02, c: [2.6, 2, .6] }); } }
+    return frame.call(this, s, dt, now, evs);
+  };
+  ON.find9 = function (s, e) { const q = this.spotOf(e.s, e.d, e.h); for (let i = 0; i < 40; i++) { const a = R() * 6.28, v = rnd(3, 14); this.glow.put({ x: q[0], y: q[1], z: q[2], vx: Math.cos(a) * v, vy: rnd(3, 13), vz: Math.sin(a) * v, l: rnd(.5, 1), s: .13, e: .02, c: [[2.6, 2, .5], [2.8, .4, 1.1], [.5, 1.8, 2.8]][i % 3], g: 16 }); } };
+})();
