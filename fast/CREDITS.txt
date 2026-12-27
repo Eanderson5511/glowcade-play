@@ -1,10 +1,11 @@
 Gotta Go Fast: what it is made of, and who allows what
 
 Made for this game (no outside licence)
-  Rules, drawing, track, rides, drivers, weapons, dinosaur, plants, ground pictures, sky, all music, all spoken lines and most sounds. Speech is the voice of the player's own browser.
+  Rules, drawing, track, rides, drivers, weapons, dinosaur, plants, ground pictures, sky, all music, the words of all spoken lines and most sounds. A player's name is called by the voice of their own phone, on the phone only.
   The shapes were modelled with Blender's free tools from the scripts in tools/fast. Blender's licence does not cover what is made with it.
 
 From others
   Bump and skid sounds, and part of the rumble under the tank and the cruiser: Kenney, Starter Kit Racing (github.com/KenneyNL/Starter-Kit-Racing). CC0: free for any use, also to earn money. The skid sound is by Landeplage, also CC0.
   3D drawing: Three.js, MIT licence (web/js/three-LICENSE.txt). Free for any use as long as the licence text stays with it.
   Lettering: Unbounded and Figtree, SIL Open Font License (web/fonts). Free for any use inside a game.
+  Character voices (snd/voice): the words were spoken by Kokoro 82M v1.0, an open speech model by hexgrad (github.com/hexgrad/kokoro), and shaped into made-up characters here with tools/fast/voices.py. Model and voices: Apache License 2.0, free for any use, also to earn money. It was run with kokoro-onnx by thewh1teagle (github.com/thewh1teagle/kokoro-onnx), MIT licence. Only the recordings are in the game, not the model or its programs. No real person or known character is imitated.
