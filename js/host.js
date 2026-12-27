@@ -37,10 +37,11 @@ GC.startHost = (opt = {}) => {
   const wait = p => ({ k: 'wait', msg: 'You join the next game', i: p.i });
   function spec(p) {
     const c = cap() === p; if (S.phase === 'lobby') return { k: 'menu', ph: opt.phones ? 1 : 0, cap: c ? 1 : 0, boss: (cap() || {}).name, sel: S.sel, n: live().length, bots: S.players.filter(p => p.bot).length, ai: S.ai ? 1 : 0, dev, busy: S.making ? S.making.note : '', games: list().map(g => ({ id: g.id, n: g.name, d: g.tag, min: g.min, c1: g.c1, c2: g.c2, made: g.made ? 1 : 0, solo: g.solo ? 1 : 0, fill: g.fill || 1, retro: g.retro ? 1 : 0, sys: g.sys, h: g.how })) };
-    if (S.phase === 'results') return { k: 'results', cap: c ? 1 : 0, boss: (cap() || {}).name, place: S.places ? S.places[p.id] : 0, one: S.one || '', team: S.teamWin, name: game && game.name };
+    if (S.phase === 'results') return { k: 'results', gid: game && game.id, aft: game && game.after && st && game.after(st, p.id) || undefined, cap: c ? 1 : 0, boss: (cap() || {}).name, place: S.places ? S.places[p.id] : 0, one: S.one || '', team: S.teamWin, name: game && game.name };
     if (!st || !st.p.some(q => q.id === p.id)) return wait(p); if (game.early && (S.phase === 'intro' || S.phase === 'play')) return { ...game.view(st, p.id), how: game.how, i: p.i }; if (S.phase === 'intro' || S.phase === 'count') return { ...(game.pad.k === 'wait' ? { k: 'wait', msg: game.name } : game.pad), how: game.how, i: p.i };
     if (S.phase === 'play') return { ...((game.view && game.view(st, p.id)) || game.pad), i: p.i }; return { k: 'wait', msg: '...' };
   }
+  S.inputs = () => inp; S.capId = () => (cap() || {}).id; S.isHere = id => S.players.some(p => p.id === id && p.loc);
   const refresh = () => { for (const p of S.players) if (p.cid) { const s = JSON.stringify(spec(p)); if (s !== p.spec) { p.spec = s; say(p, { ui: JSON.parse(s) }); } } if (S.phase === 'lobby') drawLobby(); };
   function hear(p, m) {
     if (m.i) { const q = inp[p.id] = inp[p.id] || {}; q.x = GC.clamp(+m.i[0] || 0, -1, 1); q.y = GC.clamp(+m.i[1] || 0, -1, 1); q.a = !!m.i[2]; q.b = !!m.i[3]; if (m.i[4] !== q.na) { if (q.na != null || m.i[4]) q.ap = true; q.na = m.i[4]; } if (m.i[5] !== q.nb) { if (q.nb != null || m.i[5]) q.bp = true; q.nb = m.i[5]; } return; }

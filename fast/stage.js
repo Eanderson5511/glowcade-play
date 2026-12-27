@@ -1,0 +1,24 @@
+// The showroom behind the menu: everybody's machine on a lit turntable, in their own colours.
+'use strict';
+(() => {
+  const G = window.GGF, T = window.THREE;
+  G.Stage = class {
+    constructor(el, A, o = {}) {
+      this.el = el; this.A = A; this.o = o; const c = this.cv = document.createElement('canvas'); Object.assign(c.style, { position: 'absolute', inset: 0, width: '100%', height: '100%', display: 'block' }); el.append(c); const r = this.r = new T.WebGLRenderer({ canvas: c, antialias: true, alpha: true, powerPreference: 'high-performance' }); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
+      const s = this.sc = new T.Scene(), pm = new T.PMREMGenerator(r); s.environment = pm.fromEquirectangular(A.sky).texture; s.environmentIntensity = .55; pm.dispose(); this.cam = new T.PerspectiveCamera(30, 1, .1, 200); const key = new T.DirectionalLight('#ffe9c8', 3.4); key.position.set(5, 9, 6); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); const S = key.shadow.camera; S.left = -14; S.right = 14; S.top = 8; S.bottom = -8; key.shadow.bias = -.0006; const rim = new T.DirectionalLight('#5fa8ff', 2.6), hot = new T.DirectionalLight('#ff7a3a', 1.6); rim.position.set(-6, 4, -7); hot.position.set(7, 2, -5); s.add(key, rim, hot);
+      this.disc = new T.CylinderGeometry(3.1, 3.3, .3, 64); this.discM = new T.MeshStandardMaterial({ color: '#232a38', roughness: .35, metalness: .7 }); this.ring = new T.TorusGeometry(3.14, .05, 10, 96); this.slots = []; this.t = 0; this.last = 0; const loop = n => { this.raf = requestAnimationFrame(loop); if (n - this.last < 30) return; this.t += Math.min(.1, (n - this.last) / 1000); this.last = n; this.draw(); }; this.raf = requestAnimationFrame(loop);
+    }
+    // L: [{ id, ride, col, i, ok }]. Only what changed is built again.
+    set(L) {
+      while (this.slots.length > L.length) this.sc.remove(this.slots.pop().g); L.forEach((p, k) => {
+        let q = this.slots[k]; if (!q) { const g = new T.Group(), d = new T.Mesh(this.disc, this.discM), m = new T.MeshBasicMaterial({ color: '#fff' }), h = new T.Mesh(this.ring, m); d.position.y = -.15; d.receiveShadow = true; h.rotation.x = Math.PI / 2; g.add(d, h); this.sc.add(g); q = this.slots[k] = { g, m, key: '' }; }
+        const c = p.col || G.TINT[p.i % 9], key = p.ride + p.i; if (q.key !== key) { q.key = key; if (q.f) { q.g.remove(q.f); q.mat.dispose(); } const rig = G.RIG[p.ride] || G.RIG.comet; q.mat = G.paint(this.A, c, { dirt: 0 }); q.f = new T.Group(); q.spin = []; const add = (geo, x = 0, y = 0, z = 0) => { const m = new T.Mesh(geo, q.mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; q.f.add(m); return m; }; add(G.stick(p.ride + '|' + p.i % 9, [[p.ride], ['glim', ...rig.seat], ['top' + p.i % 9, ...rig.seat]])); for (const [x, y, z, n] of rig.wheels || []) add(G.model(n), x, y, z); for (const [n, x, y, z, ax, sp] of rig.spins || []) q.spin.push([add(G.model(n), x, y, z), ax, sp]); q.f.position.y = rig.float || 0; q.g.add(q.f); q.pop = 0; } q.mat.color.set(c); q.m.color.set(p.ok ? '#6bff9a' : '#ffb52e'); q.ok = p.ok;
+      }); this.fit();
+    }
+    fit() { const w = this.el.clientWidth || 300, h = this.el.clientHeight || 200, d = Math.min(devicePixelRatio || 1, 1.75), n = this.slots.length || 1; if (this.w !== w || this.h !== h) { this.w = w; this.h = h; this.r.setPixelRatio(d); this.r.setSize(w, h, false); } const asp = w / h, two = n > 3 && asp < 2.7, per = two ? Math.ceil(n / 2) : n; this.slots.forEach((q, k) => { const row = two ? Math.floor(k / per) : 0, c = row ? n - per : two ? per : n, x = (k % per - (c - 1) / 2) * 7.4; q.g.position.set(x, 0, row * -8.4 + (two ? 3 : 0)); }); const W = per * 7.4, tan = Math.tan(15 * Math.PI / 180), D = Math.max(W / 2 / tan / asp, (two ? 5.6 : 3.1) / tan); this.cam.position.set(0, D * (two ? .5 : .25) + 1, D * (two ? .9 : .97) + 2); this.cam.lookAt(0, this.o.y ?? .9, 0); this.cam.aspect = asp; this.cam.updateProjectionMatrix(); }
+    draw() { if (this.el.clientWidth !== this.w || this.el.clientHeight !== this.h) this.fit(); for (const q of this.slots) { if (!q.f) continue; q.pop = Math.min(1, q.pop + .09); const e = 1 - (1 - q.pop) ** 3; q.f.scale.setScalar(.5 + e * .5); q.f.rotation.y = this.t * .55 + (1 - e) * 3; for (const [m, ax, sp] of q.spin) m.rotation[ax] = this.t * sp * .5; } this.r.render(this.sc, this.cam); }
+    // Where each name goes, in shares of the picture.
+    spots() { const v = new T.Vector3; return this.slots.map(q => { const b = q.g.position.z < -1; v.set(q.g.position.x, b ? 4.3 : -.6, q.g.position.z + (b ? 0 : 3.2)).project(this.cam); return [(v.x + 1) / 2, (1 - v.y) / 2]; }); }
+    end() { cancelAnimationFrame(this.raf); this.slots.forEach(q => q.mat && q.mat.dispose()); this.r.dispose(); this.r.forceContextLoss(); this.cv.remove(); }
+  };
+})();
