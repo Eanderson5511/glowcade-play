@@ -1,10 +1,10 @@
 Gotta Go Fast: what it is made of, and who allows what
 
 Made for this game (no outside licence)
-  Rules, drawing, track, rides, drivers, weapons, dinosaur, plants, ground pictures, sky and most sounds.
+  Rules, drawing, track, rides, drivers, weapons, dinosaur, plants, ground pictures, sky, all music, all spoken lines and most sounds. Speech is the voice of the player's own browser.
   The shapes were modelled with Blender's free tools from the scripts in tools/fast. Blender's licence does not cover what is made with it.
 
 From others
-  Engine, motorcycle, bump and skid sounds: Kenney, Starter Kit Racing (github.com/KenneyNL/Starter-Kit-Racing). CC0: free for any use, also to earn money. The skid sound is by Landeplage, also CC0.
+  Bump and skid sounds, and part of the rumble under the tank and the cruiser: Kenney, Starter Kit Racing (github.com/KenneyNL/Starter-Kit-Racing). CC0: free for any use, also to earn money. The skid sound is by Landeplage, also CC0.
   3D drawing: Three.js, MIT licence (web/js/three-LICENSE.txt). Free for any use as long as the licence text stays with it.
   Lettering: Unbounded and Figtree, SIL Open Font License (web/fonts). Free for any use inside a game.

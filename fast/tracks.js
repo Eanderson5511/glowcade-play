@@ -8,6 +8,10 @@ GGF.tracks.push({
   start: .55,
   pads: [[1.25, -5], [1.25, 5], [2.5, 6], [3.6, -6], [4.55, 0], [6.55, 6], [7.6, -6], [9.4, 0], [11.9, -4], [11.9, 4], [14.15, 0], [16.4, -6], [18.3, 0], [18.42, 0], [20.4, 5], [21.6, -5]],
   ramps: [{ at: 12.24, w: 21, len: 18, h: 3.4 }, { at: 2.95, d: 7, w: 9, len: 17, h: 3.2 }, { at: 7.15, d: -7, w: 9, len: 17, h: 3 }, { at: 14.4, w: 23, len: 20, h: 3 }, { at: 20.75, d: 6.5, w: 9, len: 17, h: 3.2 }, { at: 1.62, d: 6, w: 11, len: 22, h: 4.4, off: 1, kind: 'pillar' }, { at: 4.62, d: -6, w: 10, len: 18, h: 3.5, off: 1, kind: 'drop' }, { at: 17.25, d: 6, w: 10, len: 18, h: 3.4, off: 1, kind: 'drop' }],
+  // Where racers may jump onto each other's machines. Keep loops and gaps out of the 350 metres after it.
+  steal: { a: 2.1, b: 4.3 },
+  // Giant ramps: secs in the air, dodging what is up there (k: birds, rocks, comets, ice, rockets; see G.SKY).
+  skies: [{ at: [15, 98], d: 4.5, w: 13, len: 28, h: 7, secs: 3.2, k: 'rocks' }],
   // Things racers set off themselves, by shooting them (or driving over a plate).
   spots: [{ k: 'barrels', at: 2.3, d: 9 }, { k: 'drop', at: 4.62, ramp: 6 }, { k: 'vents', at: 7.9, d: -5 }, { k: 'rocks', at: 9.15 }, { k: 'lavafall', at: 10.2, d: 6, w: 9 }, { k: 'barrels', at: 13.75, d: -9 }, { k: 'vents', at: 15.3, d: 5 }, { k: 'drop', at: 17.25, ramp: 7 }, { k: 'barrels', at: 20.15, d: 8 }, { k: 'rocks', at: 21.9 }],
   crates: [[1.05, 4], [3.35, 4], [5.4, 4], [8.3, 4], [11.55, 3], [15.4, 4], [17.4, 4], [20.1, 4]],
