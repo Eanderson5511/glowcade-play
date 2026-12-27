@@ -75,7 +75,7 @@
     gapTo(a, b) { if (this.run) return b - a; let g = (b - a) % this.len; if (g > this.len / 2) g -= this.len; if (g < -this.len / 2) g += this.len; return g; }
     // World place and axes for (s, d, h). o gets p, t, u, r.
     put(s, d, h, o) {
-      const f0 = this.mod(s) / DS, i = this.run ? Math.min(this.n - 2, Math.floor(f0)) : Math.floor(f0) % this.n, j = (i + 1) % this.n, f = f0 - i, mix = (A, k) => A[i][k] + (A[j][k] - A[i][k]) * f, { p, t, u, r } = o;
+      const f0 = (this.mod(s) || 0) / DS, i = this.run ? Math.min(this.n - 2, Math.floor(f0)) : Math.floor(f0) % this.n, j = (i + 1) % this.n, f = f0 - i, mix = (A, k) => A[i][k] + (A[j][k] - A[i][k]) * f, { p, t, u, r } = o;
       for (let k = 0; k < 3; k++) { t[k] = mix(this.T, k); u[k] = mix(this.U, k); r[k] = mix(this.R, k); } let l = Math.hypot(u[0], u[1], u[2]); u[0] /= l; u[1] /= l; u[2] /= l; l = Math.hypot(r[0], r[1], r[2]); r[0] /= l; r[1] /= l; r[2] /= l; l = Math.hypot(t[0], t[1], t[2]); t[0] /= l; t[1] /= l; t[2] /= l;
       for (let k = 0; k < 3; k++) p[k] = mix(this.P, k) + r[k] * d + u[k] * h; return o;
     }
