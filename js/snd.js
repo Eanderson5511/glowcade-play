@@ -3,7 +3,7 @@
 (() => {
   let ac = null, master, musicBus, on = true, music = true, timer = 0, step = 0, mood = null, next = 0, pc = null;
   const S = GC.snd = {
-    start() { if (ac) { if (ac.state !== 'running') ac.resume().catch(() => { }); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination); master = ac.createGain(); master.gain.value = on ? .8 : 0; master.connect(comp); musicBus = ac.createGain(); musicBus.gain.value = .34; musicBus.connect(master); timer = setInterval(tick, 60); },
+    start() { if (ac) { if (ac.state !== 'running') ac.resume().catch(() => { }); return; } const O = GC.audio; if (!O || !O.ctx()) return; ac = O.ctx(); if (ac.state !== 'running') ac.resume().catch(() => { }); const comp = ac.createDynamicsCompressor(); comp.connect(O.out); master = ac.createGain(); master.gain.value = on ? .8 : 0; master.connect(comp); musicBus = ac.createGain(); musicBus.gain.value = .34; musicBus.connect(master); timer = setInterval(tick, 60); },
     get on() { return on; }, set on(v) { on = v; if (master) master.gain.setTargetAtTime(v ? .8 : 0, ac.currentTime, .02); },
     get music() { return music; }, set music(v) { music = v; },
     mood(m) { if (m !== mood) { mood = m; step = 0; if (ac) next = ac.currentTime + .08; } },
