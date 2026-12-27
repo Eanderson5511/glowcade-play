@@ -15,7 +15,7 @@ GC.VERSION = '0.6.0'; GC.games = [];
     constructor() { this.on = {}; this.want = true; this.tries = 0; this.up = false; this.rtt = 0; }
     open() {
       if (!this.want) return; let w; try { w = this.ws = GC.socket(); } catch (e) { return this.again(); } const self = this; this.last = Date.now();
-      w.onopen = () => { self.tries = 0; self.up = true; self.on.open && self.on.open(); clearInterval(self.beat); self.beat = setInterval(() => { if (Date.now() - self.last > 7000) { try { w.close(); } catch (e) { } self.lost(w); return; } self.t0 = performance.now(); self.raw('P'); }, 2000); };
+      w.onopen = () => { self.tries = 0; self.up = true; self.on.open && self.on.open(); clearInterval(self.beat); let tick = Date.now(); self.beat = setInterval(() => { const n = Date.now(), late = n - tick - 2000; tick = n; if (late > 400) self.last += late; /* this page stood still itself */ if (n - self.last > 9000) { try { w.close(); } catch (e) { } self.lost(w); return; } self.t0 = performance.now(); self.raw('P'); }, 2000); };
       w.onmessage = e => { self.last = Date.now(); const k = e.data[0], b = e.data.slice(1); if (k === 'P') { self.rtt = Math.round(performance.now() - self.t0); return; } self.on.frame && self.on.frame(k, b); };
       w.onclose = w.onerror = () => self.lost(w);
     }

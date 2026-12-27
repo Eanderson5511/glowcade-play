@@ -75,7 +75,8 @@
     add(line) { const p = { cid: String(++this.n), line, hello: '', seen: Date.now() }; this.pads.set(p.cid, p); line.on = t => { p.seen = Date.now(); const k = t[0], b = t.slice(1); if (k === 'P') line.send('P'); else if (k === 'J') { p.hello = b; line.send('O{}'); if (this.sock) this.say('J' + p.cid + '|' + b); else line.send('W'); } else if (k === 'D' && p.hello) this.say('D' + p.cid + '|' + b); }; line.end = () => { if (this.pads.delete(p.cid) && p.hello) this.say('G' + p.cid); }; },
     route(k, b) { if (k === 'X') { const p = this.pads.get(b); if (p) p.line.close(); return; } const i = b.indexOf('|'), to = b.slice(0, i), x = 'D' + b.slice(i + 1); for (const id of to === '*' ? [...this.pads.keys()] : to.split(',')) { const p = this.pads.get(id); if (p && !(k === '~' && p.line.busy > 40000)) k === '!' ? p.line.fresh(x) : p.line.send(x); } }
   };
-  setInterval(() => { const t = Date.now(); for (const p of [...hub.pads.values()]) if (t - p.seen > 7000) p.line.close(); }, 1000);
+  // Silent for 7 seconds: away. If this page itself stood still, as while a level is built, that time does not count: what the phones said meanwhile is still waiting to be read.
+  let tick = Date.now(); setInterval(() => { const t = Date.now(), late = t - tick - 1000; tick = t; for (const p of [...hub.pads.values()]) { if (late > 400) p.seen += late; if (t - p.seen > 7000) p.line.close(); } }, 1000);
 
   // ---------- looks like a WebSocket to core.js ----------
   const known = new Set(), FAR = new URLSearchParams(location.search).has('far'), near = c => { if (FAR) return null; for (const w of [parent, ...Array.from({ length: parent.length }, (_, i) => parent[i])]) try { if (w !== window && w.GC && w.GC.hub && w.GC.hub.code === c) return w.GC.hub; } catch (e) { } return null; };
