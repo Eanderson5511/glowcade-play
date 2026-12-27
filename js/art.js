@@ -44,7 +44,7 @@ A.wrap = (g, s, x, y, size, maxW, lh, o = {}) => {
   g.font = `${o.w || 800} ${size}px ${o.body ? GC.BODY : GC.FONT}`; const lines = []; let line = '';
   for (const w of String(s).split(/\s+/)) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; } lines.push(line);
   if (o.lines && lines.length > o.lines && size > 18) return A.wrap(g, s, x, y, size * .88, maxW, lh * .88, o);
-  const y0 = y - (lines.length - 1) * lh / 2; lines.forEach((l, i) => A.text(g, l, x, y0 + i * lh, size, o)); return lines.length * lh;
+  const y0 = y - (lines.length - 1) * lh / 2; lines.forEach((l, i) => A.text(g, l, x, y0 + i * lh, size, { max: maxW, ...o })); return lines.length * lh;
 };
 A.emoji = (g, e, x, y, size, rot = 0, a = 1) => {
   const k = 'e' + e, s = A.sprite(k, 160, 160, c => { c.font = '118px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText(e, 80, 88); });

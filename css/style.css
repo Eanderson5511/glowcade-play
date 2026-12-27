@@ -77,3 +77,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 
 .pad.own .mini-stage{display:block;position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;z-index:0}.pad.own .ptop{position:absolute;left:0;right:0;top:0;z-index:3;opacity:.8;background:none}.pad.own .ptop .who,.pad.own .howp,.pad.own .ptop .gh{display:none}.pad.own .pbody{position:absolute!important;inset:0;z-index:2;background:none!important}.pad.own .zone{background:none}.pad.own .zone .base{opacity:.75}.pad.own .ab{opacity:.75}.split.own #app{display:block}.split.own iframe{position:absolute;inset:0;width:100%;height:100%!important;aspect-ratio:auto!important}.split.own iframe:first-child{z-index:0}.split.own iframe:last-child{z-index:1}
 .host .crewbar{pointer-events:none}
+
+/* An upright phone: the game sits above the controller instead of beside it. */
+@media (max-aspect-ratio:1/1){.host.side{--u:calc(100vw/160)}.side .stage,.side .ui{right:0;bottom:auto;width:100%;height:56.25vw}.sidepad{left:0;right:0;top:56.25vw;width:100%;height:calc(100% - 56.25vw)}.side .row,.side .gm,.side .crewbar,.side .acts>:not(.here){display:none}.host.side .acts .here{font-size:13px;padding:8px 14px}}
+.gt,.howto h1,.pad h2{overflow-wrap:anywhere}
