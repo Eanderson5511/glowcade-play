@@ -9,10 +9,18 @@
       s.uniforms.tCol = { value: A.col }; s.uniforms.tNor = { value: A.nor }; s.uniforms.tNoise = { value: A.noise }; s.uniforms.uHeat = heat; s.uniforms.uCore = { value: new V3(L.core ? L.core[0] : 0, L.core ? L.core[1] : 0, L.lava ? L.lava.r * 3.1 : 0) }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aW; attribute vec2 aS; varying vec4 vW; varying vec2 vS; varying vec3 vP; varying vec3 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = aW; vS = aS; vP = position; vG = normal;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         precision highp sampler2DArray; uniform sampler2DArray tCol, tNor; uniform sampler2D tNoise; uniform vec3 uCore; uniform float uHeat; varying vec4 vW; varying vec2 vS; varying vec3 vP; varying vec3 vG; vec4 gN;
-        void lay(int k, float w, vec2 a, inout vec3 c, inout vec4 n, inout float best) { if (w < .04) return; vec4 x = texture(tNor, vec3(a, float(k))); float h = w * (.55 + x.z * .9); c += pow(w, 2.) * texture(tCol, vec3(a, float(k))).rgb; n += pow(w, 2.) * vec4(x.xy * 2. - 1., x.z, 1.); }`)
+        void lay(int k, float w, vec2 a, inout vec3 c, inout vec4 n, inout float best) { if (w < .04) return;
+#ifdef GGF_PLAIN
+if (w < .16) return; c += w * w * texture(tCol, vec3(a, float(k))).rgb; n += w * w * vec4(0., 0., .5, 1.); return;
+#endif
+vec4 x = texture(tNor, vec3(a, float(k))); float h = w * (.55 + x.z * .9); c += pow(w, 2.) * texture(tCol, vec3(a, float(k))).rgb; n += pow(w, 2.) * vec4(x.xy * 2. - 1., x.z, 1.); }`)
         .replace('#include <color_fragment>', `vec3 q = vP; vec3 an = abs(normalize(vG)); vec2 flatUv = q.xz * .21; bool side = an.y < .62; vec2 wall = (an.x > an.z ? q.zy : q.xy) * .045; vec3 nz = texture2D(tNoise, q.xz * .0061).rgb; vec3 nn = texture2D(tNoise, q.xz * .043 + .3).rgb;
           vec3 c = vec3(0.); vec4 nr = vec4(0., 0., 0., 1e-4); float b = 0.; lay(0, vW.x, flatUv, c, nr, b); lay(1, vW.y, side ? wall : q.xz * .06, c, nr, b); lay(2, vW.z, flatUv * .8, c, nr, b); lay(3, vW.w, side ? wall : q.xz * .07, c, nr, b); lay(4, vS.x, flatUv * .9, c, nr, b);
-          gN = nr / nr.w; c /= nr.w; if (vW.y + vW.w > .3) { vec2 w2 = wall.yx * 3.7 + .37; if (!side) w2 = q.zx * .21; int k2 = vW.w > vW.y ? 3 : 1; vec4 n2 = texture(tNor, vec3(w2, float(k2))); vec3 c2 = texture(tCol, vec3(w2, float(k2))).rgb; float am = min(1., vW.y + vW.w); c = mix(c, sqrt(c * c2) * 1.02, am * .6); gN.xy += (n2.xy * 2. - 1.) * .6 * am; } c *= .74 + nz.r * .34 + nn.g * .26; c = mix(c, c * vec3(1.12, 1.02, .78), nz.g * vW.x * .8); diffuseColor.rgb = c * mix(vec3(.42, .47, .56), vec3(1.), vS.y);`)
+          gN = nr / nr.w; c /= nr.w; 
+#ifndef GGF_PLAIN
+if (vW.y + vW.w > .3) { vec2 w2 = wall.yx * 3.7 + .37; if (!side) w2 = q.zx * .21; int k2 = vW.w > vW.y ? 3 : 1; vec4 n2 = texture(tNor, vec3(w2, float(k2))); vec3 c2 = texture(tCol, vec3(w2, float(k2))).rgb; float am = min(1., vW.y + vW.w); c = mix(c, sqrt(c * c2) * 1.02, am * .6); gN.xy += (n2.xy * 2. - 1.) * .6 * am; }
+#endif
+ c *= .74 + nz.r * .34 + nn.g * .26; c = mix(c, c * vec3(1.12, 1.02, .78), nz.g * vW.x * .8); diffuseColor.rgb = c * mix(vec3(.42, .47, .56), vec3(1.), vS.y);`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(.7 + gN.z * .3, .5, 1.);').replace('#include <emissivemap_fragment>', 'if (uCore.z > 0. && vW.w > .2) { float cr = length(vP.xz - uCore.xy); vec3 e1 = texture2D(tNoise, vP.xz * .0125).rgb, e2 = texture2D(tNoise, vP.xz * .05 + e1.rg * .1).rgb; float v = smoothstep(.735, .84, e1.b * .75 + e2.b * .28) * smoothstep(uCore.z, uCore.z * .45, cr + (e2.r - .5) * 60.); totalEmissiveRadiance += vW.w * v * mix(vec3(1.6, .16, .01), vec3(4., 1.3, .15), smoothstep(.5, 1., v * e2.g * 1.7)) * uHeat; }').replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(gN.x, 0., -gN.y, 0.)).xyz * .85);');
     }; m.customProgramCacheKey = () => 'ggf-ground'; return m;
   };
@@ -22,7 +30,13 @@
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         precision highp sampler2DArray; uniform sampler2DArray tCol, tNor; uniform sampler2D tNoise; varying vec4 vR; varying vec3 vT; varying float vUp; vec4 rN; float rShine;
         float line(float x, float w) { float f = fwidth(x) * .75; return 1. - smoothstep(w - f, w + f, abs(x)); }`) // vR: metres across, metres along, half width, kerb
-        .replace('#include <color_fragment>', `vec2 uv = vR.xy * .46; vec3 nz = texture2D(tNoise, vR.xy * vec2(.021, .0083)).rgb, nf = texture2D(tNoise, vR.xy * vec2(.33, .11)).rgb; vec4 nm = texture(tNor, vec3(uv, 5.)); vec3 c = mix(texture(tCol, vec3(uv, 5.)).rgb, vec3(.062, .062, .066), .45) * (.72 + nz.r * .55); rN = vec4(nm.xy * 2. - 1., nm.z, 0.); rShine = 0.;
+        .replace('#include <color_fragment>', `vec2 uv = vR.xy * .46; vec3 nz = texture2D(tNoise, vR.xy * vec2(.021, .0083)).rgb, nf = texture2D(tNoise, vR.xy * vec2(.33, .11)).rgb; 
+#ifdef GGF_PLAIN
+vec4 nm = vec4(.5, .5, .75, 0.);
+#else
+vec4 nm = texture(tNor, vec3(uv, 5.));
+#endif
+ vec3 c = mix(texture(tCol, vec3(uv, 5.)).rgb, vec3(.062, .062, .066), .45) * (.72 + nz.r * .55); rN = vec4(nm.xy * 2. - 1., nm.z, 0.); rShine = 0.;
           float ax = abs(vR.x), run = (1. - smoothstep(.0, 1.5, abs(ax - 3.1))) + .7 * (1. - smoothstep(0., 1.2, abs(ax - 7.4))); c *= 1. - run * (.14 + nf.g * .2); rShine += run * .1; c = mix(c, vec3(.018), smoothstep(.66, .8, nz.b * .6 + nf.b * .35) * run * .55);
           float worn = smoothstep(.2, .62, nf.r * .7 + nz.g * .45); float edge = line(ax - (vR.z - .75), .11); float dash = line(vR.x, .085) * step(.55, fract(vR.y / 12.)) + line(ax - vR.z * .36, .07) * step(.62, fract(vR.y / 9.)) * .85; float mark = clamp(edge + dash, 0., 1.) * (.45 + .55 * worn); c = mix(c, vec3(.62, .61, .57), mark * .88); rN.xy *= 1. - mark * .6;
           float kb = vR.w * smoothstep(vR.z - .06, vR.z, ax); vec3 kc = step(.5, fract(vR.y / 4.)) > .5 ? vec3(.42, .03, .022) : vec3(.6, .59, .56); c = mix(c, kc * (.55 + nf.r * .7), kb); float dirt = smoothstep(vR.z - 2.6, vR.z + .6, ax + (nf.r - .5) * 2.4) * (1. - kb * .7); c = mix(c, vec3(.17, .125, .085) * (.6 + nf.g * .9), dirt * .55); diffuseColor.rgb = c;`)

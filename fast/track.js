@@ -8,7 +8,8 @@
   const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(a[0], a[1], a[2]), nor = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   G.v3 = { add, sub, dot, len, nor, cross };
   // Every road is this much wider than its level's file says, and everything placed across it moves along.
-  const WIDE = G.WIDE = 1.36;
+  const WIDE = G.WIDE = 1.72, ROOM = 30, broad = w => Math.max(ROOM, w * WIDE); // one setting for every level: six of the widest rides fit side by side, everywhere
+ 
   // Smooth closed curve through the points (x, y, z, width, bank). open: from the first point to the last, for a one-way race.
   function curve(P, open) {
     const n = P.length, out = [], K = [0], G9 = open ? [-1, n].map(i => { const a = P[i < 0 ? 0 : n - 1], b = P[i < 0 ? 1 : n - 2]; return a.map((v, c) => c < 3 ? 2 * v - b[c] : v); }) : 0; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; K.push(K[i] + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) ** .5); }
@@ -21,12 +22,12 @@
   }
   class Track {
     constructor(def) {
-      this.def = def; const run = this.run = def.run ? 1 : 0, pts = def.pts.map(a => [a[0], a[1], a[2], (a[3] || def.width || 22) * WIDE, a[4] || 0]); let raw = curve(pts, run).map(o => ({ ...o, up: [0, 1, 0], st: 0 }));
+      this.def = def; const run = this.run = def.run ? 1 : 0, pts = def.pts.map(a => [a[0], a[1], a[2], broad(a[3] || def.width || 22), a[4] || 0]); let raw = curve(pts, run).map(o => ({ ...o, up: [0, 1, 0], st: 0 }));
       // Loops are spliced in: the road slides to one side, goes round, and comes out on the other side.
       for (const lp of def.loops || []) {
-        const a = raw.findIndex(o => o.i >= lp.at), T0 = nor(sub(raw[a + 1].p, raw[a - 1].p)), T = nor([T0[0], 0, T0[2]]), S = cross(T, [0, 1, 0]), c = lp.shift / 2; let b = a, L = 0; while (L < lp.adv) { L += len(sub(raw[b + 1].p, raw[b].p)); b++; }
+        const a = raw.findIndex(o => o.i >= lp.at), T0 = nor(sub(raw[a + 1].p, raw[a - 1].p)), T = nor([T0[0], 0, T0[2]]), S = cross(T, [0, 1, 0]), c = Math.sign(lp.shift || 1) * Math.max(Math.abs(lp.shift || 0), ROOM + 3) / 2; let b = a, L = 0; while (L < lp.adv) { L += len(sub(raw[b + 1].p, raw[b].p)); b++; }
         let q = 0; for (let i = a; i > 0 && q < 90; i--) { const o = raw[i], e = len(sub(o.p, raw[i - 1].p)); o.p = add(o.p, S, -c * sm(1 - q / 90)); q += e; } q = 0; for (let i = b; i < raw.length - 1 && q < 90; i++) { const o = raw[i]; q += 1.5; o.p = add(o.p, S, c * sm(1 - q / 90)); }
-        const A = raw[a].p, B = raw[b].p, AB = sub(B, A), al = dot(AB, T), of = add(AB, T, -al), N = 90, ins = []; for (let k = 1; k < N; k++) { const f = k / N * Math.PI * 2, t = k / N, m = add(add(A, T, al * t), of, sm(t)); ins.push({ p: add(add(m, T, lp.r * Math.sin(f)), [0, 1, 0], lp.r * (1 - Math.cos(f))), w: (lp.w || 17) * Math.min(WIDE, 1.25), b: 0, i: lerp(raw[a].i, raw[b].i, t), up: add([0, Math.cos(f), 0], T, -Math.sin(f)), st: 1 }); } raw.splice(a + 1, b - a - 1, ...ins);
+        const A = raw[a].p, B = raw[b].p, AB = sub(B, A), al = dot(AB, T), of = add(AB, T, -al), N = 90, ins = []; for (let k = 1; k < N; k++) { const f = k / N * Math.PI * 2, t = k / N, m = add(add(A, T, al * t), of, sm(t)); ins.push({ p: add(add(m, T, lp.r * Math.sin(f)), [0, 1, 0], lp.r * (1 - Math.cos(f))), w: ROOM, b: 0, i: lerp(raw[a].i, raw[b].i, t), up: add([0, Math.cos(f), 0], T, -Math.sin(f)), st: 1 }); } raw.splice(a + 1, b - a - 1, ...ins);
       }
       const acc = [0]; for (let i = 0; i < raw.length - run; i++) acc.push(acc[i] + len(sub(raw[(i + 1) % raw.length].p, raw[i].p))); const Ln = acc[raw.length - run], n = this.n = Math.round(Ln / DS) + run; this.len = (n - run) * DS; const st = Ln / (n - run), wrap = run ? i => i < 0 ? 0 : i >= n ? n - 1 : i : i => (i + n) % n;
       this.P = []; this.T = []; this.U = []; this.R = []; this.W = new Float32Array(n); this.kr = new Float32Array(n); this.kv = new Float32Array(n); this.stick = new Uint8Array(n); this.I = new Float32Array(n); const bank = [], hint = []; let j = 0;
@@ -40,7 +41,7 @@
       const ka = [], kb = []; for (let i = 0; i < n; i++) { const d = sub(this.T[wrap(i + 1)], this.T[wrap(i - 1)]); ka.push(dot(d, this.R[i]) / (2 * DS)); kb.push(dot(d, this.U[i]) / (2 * DS)); } this.kr = Float32Array.from(soft(ka, 3)); this.kv = Float32Array.from(soft(kb, 3)); // the bank lets a car lean into the turn, so only the flat part of the bend is steered
       this.zones = (def.zones || []).map(z => ({ ...z, a: this.at(z.a), b: this.at(z.b) })); this.gap = new Uint8Array(n); this.kind = new Array(n).fill(''); for (const z of this.zones) for (let s = z.a; s < z.b; s += DS) { const i = s / DS | 0; if (z.k === 'gap') this.gap[i] = 1; else this.kind[i] = z.k; }
       this.pads = (def.pads || []).map(([a, d]) => ({ s: this.at(a), d: d * WIDE })); this.ramps = [...(def.ramps || []), ...(def.skies || []).map(q => ({ w: 13, len: 30, h: 7, ...q, kind: 'sky' }))].map((r, id) => ({ id, s: this.at(r.at), d: (r.d || 0) * WIDE, w: (r.w || 9) * WIDE, len: r.len || 16, h: r.h || 2.6, off: r.off ? 1 : 0, kind: r.kind || '' })); this.spots = (def.spots || []).map((q, id) => { const s = this.at(q.at), w = this.width(s) / 2, r = this.ramps[q.ramp]; let d = (q.d || 0) * WIDE, h = q.h || 1, side = Math.sign(d) || 1, x = s; if (q.k === 'drop') { x = r.s + r.len * .45; d = r.d; h = 7; } if (q.k === 'rocks') { const L = G.lands && G.lands[def.theme], i = this.ix(s), P = this.P[i], R = this.R[i], y = e => L ? L.h(P[0] + R[0] * e * (w + 16), P[2] + R[2] * e * (w + 16)) : e; side = y(1) > y(-1) ? 1 : -1; d = side * (w + 5); h = 2.6; } if (q.k === 'lavafall') h = 7; return { ...q, id, s: x, d, h, side }; });
-      this.crates = []; for (const [a, k = 4] of def.crates || []) { const s = this.at(a), w = this.width(s) * .7; for (let i = 0; i < k; i++) this.crates.push({ s, d: k > 1 ? (i / (k - 1) - .5) * w : 0 }); }
+      this.crates = []; for (const [a, k0 = 4] of def.crates || []) { const s = this.at(a), w = this.width(s) * .74, k = k0 > 2 ? k0 + 1 : k0; for (let i = 0; i < k; i++) this.crates.push({ s, d: k > 1 ? (i / (k - 1) - .5) * w : 0 }); }
       this.stars = []; for (const [a, d0, d1 = d0, k = 6, h = 0] of def.stars || []) for (let i = 0; i < k; i++) this.stars.push({ s: this.mod(this.at(a) + i * 9), d: lerp(d0, d1, k > 1 ? i / (k - 1) : 0) * WIDE, h: h ? 1 + h * Math.sin(Math.PI * (i + .5) / k) : 1.1 });
       this.fixes = (def.fixes || []).map(([a, d]) => ({ s: this.at(a), d: d * WIDE })); this.start = this.at(def.start || 0);
       // A one-way race (def.run: 1) goes from def.start to def.goal and is counted in def.laps equal parts, with a checkpoint between them. In a ring a part is a lap.
