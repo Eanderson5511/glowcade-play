@@ -67,7 +67,7 @@
     if (p.pnt > 0) { p.pnt -= dt; const o = s.p.find(o => o.id === p.pnc); if (o && p.air) p.d += cl(o.d - p.d, -1, 1) * Math.min(abs(o.d - p.d), 16 * dt); }
     squash(s, p); if (off || p.dead || out(p)) return;
     if (q && p.c2 >= 1) { p.c2--; p.rq9 = s.t + G.REP[secK(p)]; H.fire(s, p, secK(p)); } if (m && p.c3 >= 1) { p.c3--; p.rm9 = s.t + G.REP[minK(p)]; p.bk9 = 1; H.fire(s, p, minK(p)); p.bk9 = 0; tidy(s, p); }
-    if (z && !p.sr && S[p.ride]) { const L = S[p.ride]; p.sr = L.cd; s.why = ['special']; s.ev.push({ k: 'special', p: p.id, w: p.ride, s: p.s, d: p.d, h: p.h }); if (!p.bot) say(s, p, L.n + '!', '#7fe7ff'); L.go(s, p, dt); s.why = 0; }
+    if (z && !p.sr && S[p.ride]) { const L = S[p.ride]; p.sr = L.cd; s.why = ['special']; s.ev.push({ k: 'special', p: p.id, w: p.ride, s: p.s, d: p.d, h: p.h }); if (!p.bot) say(s, p, L.n + '!', '#7fe7ff'); L.go(s, p, dt); H.thump(s, p, 30); s.why = 0; }
   };
   M.guess.yarn = (s, a, dt) => { const w = s.T.width(a.s) / 2 - 1; a.s = s.T.mod(a.s + a.v * dt); a.d = cl(a.d + a.vd * dt, -w, w); a.vd *= 1 - dt; };
   M.act.yarn = (s, a, dt) => { M.guess.yarn(s, a, dt); if (a.t > a.end || s.T.gap[s.T.ix(a.s)]) { a.x = 1; return; } for (const q of s.p) if (q.id !== a.o && !q.dead && !q.fin && !(q.gho > 0) && abs(s.T.gapTo(a.s, q.s)) < 3.6 && abs(q.d - a.d) < 3 && q.h < 3) { a.x = 1; s.why = ['special']; const p = s.p.find(p => p.id === a.o); if (hurt(s, q, 10, p) && !q.dead && !(q.glui > s.t)) { q.glu = q.kid ? 1.2 : 2.2; q.glui = s.t + 6; say(s, q, q.bot ? 'Wrapped!' : 'Wrapped up! Shake free!', '#ff9ae0'); } s.ev.push({ k: 'splat', p: q.id, s: q.s, d: q.d, h: 0 }); return; } };

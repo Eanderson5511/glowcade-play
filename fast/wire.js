@@ -32,18 +32,24 @@
       try { draw(s); } finally { s.t = t; s.wait = w; for (let i = 0; i < n; i++) { const b = B[i], p = b[0]; p.s = b[1]; p.d = b[2]; p.h = b[3]; if (b.j) { if (p.t != null) p.t = b[4]; } else { p.yaw = b[5]; p.th = b[6]; p.st = b[7]; } b[0] = 0; } }
     }
   };
+  // What is not where the phone had put it (a late message, a turn it could not know of) is never put right in one jump: the difference stays as an offset and fades away.
+  const KP = ['s', 'd', 'h', 'yaw'], KA = ['s', 'd', 'h', 't'], CAP = [14, 6, 5, 9];
   G.Mirror = class {
-    constructor(me) { this.me = me; this.s = null; this.hist = []; this.off = {}; this.evs = []; this.lag = .05; }
-    press(n, i) { this.hist.push([performance.now(), n, i]); if (this.hist.length > 80) this.hist.shift(); this.now = i; }
+    constructor(me) { this.me = me; this.s = null; this.hist = []; this.off = new Map(); this.evs = []; this.lag = .05; }
+    press(n, i) { this.hist.push([performance.now(), n, i]); if (this.hist.length > 200) this.hist.shift(); this.now = i; }
+    all(s, f) { for (const p of s.p) f(p, 'p' + p.id, KP); for (const b of s.shots) if (b.vs || b.vd || b.vh) f(b, 'b' + b.id, KA); for (const a of s.acts) f(a, 'a' + a.id, KA); }
     get(m) {
-      const before = {}; if (this.s) for (const p of this.s.p) before[p.id] = [p.s, p.d, p.h, p.yaw]; const s = this.s = G.unpack(m, this.s), me = s.p.find(p => p.id === this.me); if (!Object.getOwnPropertyDescriptor(s, 'ev')) Object.defineProperty(s, 'ev', { value: [], writable: true }); this.evs.push(...m.e);
-      let ago = this.lag; const a = this.hist.find(h => h[1] === s.ack[this.me]); if (a && s.ack[this.me] !== this.acked) { this.acked = s.ack[this.me]; const d = (performance.now() - a[0]) / 1000; if (d < .5) this.lag += (Math.min(.25, d) - this.lag) * .15; } ago = Math.min(.22, this.lag); for (let k = ago; k > .001; k -= 1 / 60) this.ahead(Math.min(k, 1 / 60));
-      for (const p of s.p) { const b = before[p.id]; if (!b) continue; const o = this.off[p.id] = this.off[p.id] || [0, 0, 0, 0], q = [p.s, p.d, p.h, p.yaw]; for (let i = 0; i < 4; i++) o[i] = b[i] + (this.shown ? 0 : 0) - q[i]; if (Math.abs(o[0]) > 14 || Math.abs(o[1]) > 6 || Math.abs(o[2]) > 5) o.fill(0); }
+      const was = new Map(), off = this.off, at = performance.now(); if (this.s) this.all(this.s, (p, id, K) => { const o = off.get(id); was.set(id, [p.dead > 0 ? 1 : 0, p[K[0]] + (o ? o[0] : 0), p[K[1]] + (o ? o[1] : 0), p[K[2]] + (o ? o[2] : 0), (p[K[3]] || 0) + (o ? o[3] : 0)]); }); const s = this.s = G.unpack(m, this.s); if (!Object.getOwnPropertyDescriptor(s, 'ev')) Object.defineProperty(s, 'ev', { value: [], writable: true }); this.evs.push(...m.e);
+      // How old is this news? The usual delay, and whatever this message took longer or shorter than the others.
+      const a = this.hist.find(h => h[1] === s.ack[this.me]); if (a && s.ack[this.me] !== this.acked) { this.acked = s.ack[this.me]; const d = (at - a[0]) / 1000; if (d < .5) this.lag += (Math.min(.25, d) - this.lag) * .15; } const e = at / 1000 - (m.t - (m.w > 0 ? m.w : 0)); if (this.usual == null || Math.abs(e - this.usual) > .35) this.usual = e; const late = e - this.usual; this.usual += late * .04; const ago = Math.max(0, Math.min(.28, this.lag + Math.max(-.12, Math.min(.16, late)))); this.play(ago, at, s.ack[this.me]);
+      this.all(s, (p, id, K) => { const b = was.get(id); if (!b) return void off.delete(id); let ds = b[1] - p[K[0]]; if (Math.abs(ds) > 60) ds = s.T.gapTo(p[K[0]], b[1]); const o = off.get(id) || [0, 0, 0, 0]; o[0] = ds; o[1] = b[2] - p[K[1]]; o[2] = b[3] - p[K[2]]; o[3] = b[4] - (p[K[3]] || 0); if (b[0] || p.dead > 0 || !(Math.abs(o[0]) < CAP[0] && Math.abs(o[1]) < CAP[1] && Math.abs(o[2]) < CAP[2] && Math.abs(o[3]) < (K === KA ? .6 : CAP[3]))) o.fill(0); off.set(id, o); }); if (off.size > 60) { const L = new Set(); this.all(s, (p, id) => L.add(id)); for (const id of off.keys()) if (!L.has(id)) off.delete(id); }
     }
-    ahead(dt) { const s = this.s, inp = {}; for (const p of s.p) inp[p.id] = p.id === this.me && this.now ? this.now : { x: p.st, y: 0, g: 1, b: p.on, d: p.dr ? 1 : 0, f: p.gun, w: 0, t: 0 }; G.guess(s, inp, dt); }
+    // The last moments once more, on top of the news: with what the thumbs did at each of them, as far as the big screen had not heard of it yet.
+    play(ago, at, ack) { const L = this.hist, from = L.findIndex(h => h[1] === ack), now = this.now; let k = Math.max(0, from); for (let u = ago; u > .001; u -= 1 / 60) { const w = at - u * 1000; while (k + 1 < L.length && L[k + 1][0] <= w) k++; if (L[k]) this.now = L[k][2]; this.ahead(Math.min(u, 1 / 60)); } this.now = now; }
+    ahead(dt) { const s = this.s, inp = {}; for (const p of s.p) inp[p.id] = p.id === this.me && this.now ? this.now : { x: p.st, y: p.war > 0 ? Math.max(-1, Math.min(1, -p.vh / 15)) : 0, g: 1, b: p.war > 0 ? 0 : p.on, d: p.dr ? 1 : 0, f: p.gun, w: 0, t: 0 }; G.guess(s, inp, dt); }
     // One picture later. Returns the race to draw, with the leftovers of the last correction fading out.
-    step(dt) { const s = this.s; if (!s) return null; for (let k = Math.min(dt, .1); k > .0005; k -= 1 / 60) this.ahead(Math.min(k, 1 / 60)); const f = Math.exp(-dt * 11); for (const id in this.off) { const o = this.off[id]; for (let i = 0; i < 4; i++) o[i] *= f; } return s; }
-    show(draw) { const s = this.s, K = ['s', 'd', 'h', 'yaw']; for (const p of s.p) { const o = this.off[p.id]; if (o) K.forEach((k, i) => p[k] += o[i]); } const e = this.evs; this.evs = []; try { draw(s, e); } finally { for (const p of s.p) { const o = this.off[p.id]; if (o) K.forEach((k, i) => p[k] -= o[i]); } } }
+    step(dt) { const s = this.s; if (!s) return null; for (let k = Math.min(dt, .1); k > .0005; k -= 1 / 60) this.ahead(Math.min(k, 1 / 60)); const f = Math.exp(-dt * 9); for (const o of this.off.values()) for (let i = 0; i < 4; i++) o[i] *= f; return s; }
+    show(draw) { const s = this.s, L = []; this.all(s, (p, id, K) => { const o = this.off.get(id); if (!o) return; L.push([p, K, p[K[0]], p[K[1]], p[K[2]], p[K[3]]]); for (let i = 0; i < 4; i++) if (o[i]) p[K[i]] = (p[K[i]] || 0) + o[i]; }); const e = this.evs; this.evs = []; try { draw(s, e); } finally { for (const [p, K, a, b, c, d] of L) { p[K[0]] = a; p[K[1]] = b; p[K[2]] = c; p[K[3]] = d; } } }
   };
 
   // What a racer would feel right now, as a word for the phone to shake to: '' most of the time. m remembers what was before.
