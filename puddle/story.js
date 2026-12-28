@@ -40,6 +40,12 @@
     psun: ['king', 'This is the sun. It’s a star, and it keeps us all warm.'], pmercury: ['queen', 'Mercury is the smallest planet, and the closest one to the sun.'], pvenus: ['king', 'Venus is the hottest planet of all. It shines so bright!'], pearth: ['queen', 'This is Earth. That’s our home!'], pmoon: ['king', 'The moon goes around the Earth. People have walked on it!'], pmars: ['queen', 'Mars is the red planet. It’s covered in rusty red dust.'], pjupiter: ['king', 'Jupiter is the biggest planet. It has a giant storm!'], psaturn: ['queen', 'Saturn has beautiful rings, made of ice and rock.'], puranus: ['king', 'Uranus spins on its side, like a rolling ball.'], pneptune: ['queen', 'Neptune is far, far away. It’s blue, and cold, and very windy.'],
     pfmars: ['N', 'Can you find the red planet?'], pfsaturn: ['N', 'Can you find the planet with the big rings?'], pfearth: ['N', 'Can you find Earth, our home?'], pfjupiter: ['N', 'Can you find the biggest planet?'], pfmoon: ['N', 'Can you find the moon?'], pfsun: ['N', 'Can you find the sun?'], pno: ['N', 'Good try! That one is'],
     nsun: ['N', 'the sun.'], nmercury: ['N', 'Mercury.'], nvenus: ['N', 'Venus.'], nearth: ['N', 'Earth.'], nmoon: ['N', 'the moon.'], nmars: ['N', 'Mars.'], njupiter: ['N', 'Jupiter.'], nsaturn: ['N', 'Saturn.'], nuranus: ['N', 'Uranus.'], nneptune: ['N', 'Neptune.'],
+    // the fruit tree
+    door4: ['N', 'That’s your fruit tree! Tap it to see what grows there.'], fr0: ['N', 'This is your fruit tree! Every time you do something good, a new fruit grows.'], fr1: ['N', 'Tap a fruit to hear all about it!'], frall: ['queen', 'All nine fruits are growing on your tree! I’m so proud of your good heart.'], bbloom: ['queen', 'I made you a crown of flowers and fruit. You grew every one!'],
+    fm_love: ['queen', 'Love is caring for somebody with your whole heart.'], fm_joy: ['king', 'Joy is a happy song inside your heart.'], fm_peace: ['queen', 'Peace is feeling calm and safe, because God is near.'], fm_patience: ['king', 'Patience is waiting nicely, and not giving up.'], fm_kindness: ['queen', 'Kindness is helping, sharing, and using sweet words.'], fm_goodness: ['king', 'Goodness is doing the right thing, even when nobody sees.'], fm_faith: ['king', 'Faith is trusting God, today and every day.'], fm_gentleness: ['queen', 'Gentleness is soft hands and a soft voice.'], fm_self: ['king', 'Self-control is stopping to think before you do something.'],
+    fh_love: ['N', 'It’s still growing. Give Mom or Dad a big hug!'], fh_joy: ['N', 'It’s still growing. Go and dance at the ballet school!'], fh_peace: ['N', 'It’s still growing. Say a prayer in your castle!'], fh_patience: ['N', 'It’s still growing. Look at the stars in the planetarium!'], fh_kindness: ['N', 'It’s still growing. Help a friend on the lane!'], fh_goodness: ['N', 'It’s still growing. Help the little dragon find the stars!'], fh_faith: ['N', 'It’s still growing. Read the Good Book in your castle!'], fh_gentleness: ['N', 'It’s still growing. Pet Pickle or Freddy softly!'], fh_self: ['N', 'It’s still growing. Go to bed when it’s time to rest!'],
+    // the main menu
+    mugo: ['N', 'Press the big green button to play!'], munew: ['N', 'A brand new adventure!'], muload: ['N', 'Pick your adventure!'], musave: ['N', 'Pick a spot to save your game.'], musaved: ['N', 'Saved! Your adventure is safe.'],
     // the ballet school
     door3: ['N', 'That’s the ballet school! Tap the door to go and dance.'], in3: ['coach', 'Welcome to ballet school, Princess! Tap the ballet shoes, and dance with me!'], bs1: ['coach', 'I’m Miss Coral. Press the big button, and copy my moves!'], bs2: ['coach', 'Or ask a grown-up to turn on the magic mirror, and I can see you dance.'], bs7: ['coach', 'This part is for a grown-up.'], bs3: ['coach', 'Stand the phone up by itself. Then step back, until the mirror shows all of you!'], bs6: ['coach', 'Just a little further back, so I can see your feet!'], bs4: ['coach', 'There you are! You look ready to dance.'], bs5: ['coach', 'And, five, six, seven, eight!'], bs8: ['coach', 'Bravo! What a beautiful dance! Roses for our ballerina!'], bs9: ['coach', 'Do you want to dance again?'], btutu: ['coach', 'You worked so hard! Here is something special. Your very own tutu!'],
     mswan: ['coach', 'Open your arms like a swan, and flap your wings!'], mreach: ['coach', 'Reach up high, and make a big circle!'], mplie: ['coach', 'Bend your knees. That’s a plié!'], mtoes: ['coach', 'Up, up, up on your tiptoes!'], mtwirl: ['coach', 'And twirl, all the way around!'], mjump: ['coach', 'One big jump, up to the sky!'], mbend: ['coach', 'Lean like a flower in the wind.'], mbird: ['coach', 'Lift one leg, like a flamingo!'], mbow: ['coach', 'And a beautiful curtsy.'],
@@ -77,6 +83,7 @@
     child: ['queen', 'See how great a love the Father has given to us, that we should be called children of God!', '1 John 3:1', 'You are God’s very own child.'],
     new: ['king', 'Therefore if anyone is in Christ, he is a new creation.', '2 Corinthians 5:17', 'With Jesus, your heart is brand new.'],
     good: ['queen', 'For we are his workmanship, created in Christ Jesus for good works', 'Ephesians 2:10', 'God made you to do good and kind things.'],
+    fruit: ['king', 'But the fruit of the Spirit is love, joy, peace, patience, kindness, goodness, faith, gentleness, and self-control.', 'Galatians 5:22-23', 'When you stay close to God, all of these grow in your heart.'],
     names: ['king', 'He counts the number of the stars. He calls them all by their names.', 'Psalm 147:4', 'And God knows your name too, my girl.']
   };
   for (const k in P.VERSE) { const [w, t, r, m] = P.VERSE[k]; P.LINES['v_' + k] = [w, t, r]; P.LINES['v_' + k + '2'] = [w, m]; }
@@ -84,6 +91,9 @@
   P.SAYS = { queen: ['love', 'made', 'day', 'patient'], king: ['loved', 'strong', 'kind', 'glad'] };
   // What they tell her about herself, every other hug: her looks, and just as much how hard she tries.
   P.TELL = { queen: ['ahair', 'atry', 'asmile'], king: ['awork', 'abeauty', 'amind'] };
+  // The nine fruits, as they are called in the Bible verse, and what is said when one of them grows.
+  P.FRUIT = ['love', 'joy', 'peace', 'patience', 'kindness', 'goodness', 'faith', 'gentleness', 'self']; P.FRNAME = { self: 'Self-control' }; for (const k of P.FRUIT) { const n = P.FRNAME[k] = P.FRNAME[k] || k[0].toUpperCase() + k.slice(1); P.LINES['fn_' + k] = ['N', n + '!']; }
+  Object.entries({ love: 'You gave a big hug, and love grew on your tree!', joy: 'You danced, and joy grew on your tree!', peace: 'You prayed, and peace grew on your tree!', patience: 'You took your time, and patience grew on your tree!', kindness: 'You helped a friend, and kindness grew on your tree!', goodness: 'You did the right thing, and goodness grew on your tree!', faith: 'You read the Good Book, and faith grew on your tree!', gentleness: 'You were so gentle, and gentleness grew on your tree!', self: 'You rested when it was time, and self-control grew on your tree!' }).forEach(([k, t]) => { P.LINES['fg_' + k] = ['N', t]; });
   // Words to spell, easy ones first. Numbers and letters are lines too: n1 to n10, la to lz, and w_cat for the word itself.
   P.WORDS = ['cat', 'dog', 'sun', 'bee', 'hat', 'owl', 'star', 'frog', 'boot', 'bowl', 'cake', 'moon', 'tree', 'duck'];
   ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].forEach((w, i) => { P.LINES['n' + (i + 1)] = ['N', w[0].toUpperCase() + w.slice(1) + '.']; });
@@ -118,6 +128,7 @@
   for (const w in P.SAYS) for (const v of P.SAYS[w]) for (const k of w === 'king' ? ['hug', 'swing', 'toss'] : ['hug']) P.BEATS[['duo', w, k, v].join('_')] = duo(w, k, v);
   P.BEATS.bed = [{ v: 'bed1', cam: 'bed', sleep: 1 }, { v: 'v_sleep', cam: 'bed', sleep: 2 }, { v: 'v_sleep2', cam: 'bed', sleep: 2 }, { v: 'bed2', cam: 'bed', sleep: 3 }, { v: 'v_day', cam: 'bed', sleep: 4 }];
   for (const i of [1, 2, 3]) P.BEATS['pray' + i] = [{ v: 'pr0', cam: 'pray', pray: 1 }, { v: 'pr' + i, cam: 'pray', pray: 1 }, { v: 'pr9', cam: 'pray', pray: 1 }];
+  P.BEATS.bloom = [{ v: 'bbloom', cam: 'gift', do: 'cheer', gift: 'bloom' }];
   P.BEATS.tutu = [{ v: 'btutu', cam: 'gift', do: 'cheer', gift: 'tutu' }];
   P.BEATS.sky1 = [{ v: 'v_heavens', cam: 'planets' }, { v: 'v_heavens2', cam: 'planets' }]; P.BEATS.sky2 = [{ v: 'v_names', cam: 'planets' }, { v: 'v_names2', cam: 'planets' }];
   // The sun, the moon and the planets, in order from the sun: [size of the ball, how far out, colors]
@@ -134,6 +145,8 @@
   P.placeOf = ph => { if (ph === 'roamwood') return 'wood'; const i = P.PH.indexOf(ph); return i >= P.PH.indexOf('ride') && i < P.PH.indexOf('party') ? 'wood' : 'lane'; };
   // Places to go inside. in: where the door is on the lane. A room is not a part of the story: she can go in and out, and the story waits.
   P.ROOMS = { castle: { in: [-18.5, -3.4], say: 'in1', tip: 'door1' }, dome: { in: [21.2, -3.0], say: 'in2', tip: 'door2' }, ballet: { in: [-2.4, -3.0], say: 'in3', tip: 'door3' } };
+  // What she can go to on the lane at any time: the doors, and her fruit tree.
+  P.TREE = [-16.6, 4.0]; P.OUT = [...Object.keys(P.ROOMS), 'fruit']; P.outAt = k => k === 'fruit' ? P.TREE : P.ROOMS[k] && P.ROOMS[k].in; P.outTip = k => k === 'fruit' ? 'door4' : P.ROOMS[k].tip;
   P.where = s => s.room || P.placeOf(s.ph); P.opens = s => !s.room && P.placeOf(s.ph) === 'lane' && P.HUGS.includes(s.ph);
   P.TIRE = 70; // seconds outside for one heart of energy
   P.RIDE = 24; P.BACK = 11;

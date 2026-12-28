@@ -180,5 +180,5 @@
     // nobody has to read: a word that waits for a while says itself
     tick() { if (this.end9) { if (this.idle > 9) this.finish(); return; } if (this.busy || this.done9 || this.idle < 8) return; this.idle = 0; if (!this.nag) { this.nag = 1; this.say(['bk1']); } else this.tap(this.st); }
   }
-  P.Mini = Mini; const D9 = {}; P.mini = (k, box, o) => k === 'dance' ? new (D9.c = D9.c || P.Dance(Mini))(box, o) : k === 'book' ? new Book(box, o) : k === 'planets' ? new Planets(box, o) : k === 'yarn' ? new Yarn(box, o) : k === 'fight' ? new Fight(box, o) : k === 'spell' ? new Spell(box, o) : k === 'stars' ? new Stars(box, o) : k === 'ride' ? new Ride(box, o) : new Count(box, { ...o, kind: k });
+  P.Mini = Mini; const D9 = {}; P.mini = (k, box, o) => k === 'fruit' ? new (D9.f = D9.f || P.FruitGame(Mini))(box, o) : k === 'dance' ? new (D9.c = D9.c || P.Dance(Mini))(box, o) : k === 'book' ? new Book(box, o) : k === 'planets' ? new Planets(box, o) : k === 'yarn' ? new Yarn(box, o) : k === 'fight' ? new Fight(box, o) : k === 'spell' ? new Spell(box, o) : k === 'stars' ? new Stars(box, o) : k === 'ride' ? new Ride(box, o) : new Count(box, { ...o, kind: k });
 })();

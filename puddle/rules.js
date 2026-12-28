@@ -11,13 +11,13 @@
   P.steps = k => (P.BEATS[k] || []).map(b => (b.s || 0) + (b.v ? P.len(b.v) + .4 : 0));
 
   P.make = (ps, o = {}) => {
-    const st = { run: Math.random().toString(36).slice(2, 7), coins: 0, own: [], it: {}, les: null, wins: 0, p: [], ph: 'dress', T: 0, t: 0, ev: [], en: 0, beat: null, bn: 0, say: null, done: {}, hides: [], ask: null, an: 0, got: [], lead: '', put: 0, name: P.clean(o.name) || P.HERO, named: P.clean(o.name) ? 1 : 0, over: 0, won: 0, day: 0, room: '', pig: 0, nap: 0, en8: P.FULL, eT: 0, bk: 0 };
+    const st = { run: Math.random().toString(36).slice(2, 7), coins: 0, own: [], it: {}, les: null, wins: 0, p: [], ph: 'dress', T: 0, t: 0, ev: [], en: 0, beat: null, bn: 0, say: null, done: {}, hides: [], ask: null, an: 0, got: [], lead: '', put: 0, name: P.clean(o.name) || P.HERO, named: P.clean(o.name) ? 1 : 0, over: 0, won: 0, day: 0, room: '', pig: 0, nap: 0, en8: P.FULL, eT: 0, bk: 0, fr: [] };
     if (o.save) P.load(st, o.save); ps.forEach(p => P.join(st, p)); say(st, st.cont ? 'cont' : 'dress'); return st;
   };
   // ---------- kept between games: coins, clothes, and how far the story has come ----------
   const KEEP = { dress: '', open: '', ride: 'gleam', arrive: 'gleam', homecut: 'home', back: 'home', done: 'party', more: 'roam', roamwood: 'roam' };
-  P.saveOf = st => { const h = hero(st); if (!h) return null; const c = st.ph === 'dress' && st.cont; return { v: 1, ph: c ? c.ph : KEEP[st.ph] ?? st.ph, done: c ? c.done : Object.keys(st.done), got: c ? c.got : st.got.map(g => g[0]), hides: c ? c.hides : st.hides, coins: st.coins, own: st.own, wins: st.wins, fit: h.fit, seen: st.seen ? 1 : 0, en8: st.en8, bk: st.bk }; };
-  P.load = (st, d) => { try { if (!d || d.v !== 1) return; st.coins = C(d.coins | 0, 0, 9999); st.own = (d.own || []).filter(k => P.GEAR[k]); st.wins = d.wins | 0; st.seen = d.seen || 0; st.en8 = C(d.en8 ?? P.FULL, 1, P.FULL) | 0; st.bk = (d.bk | 0) % P.BOOK.length; st.fit = P.fit(d.fit, st.own); if (d.ph && P.PH.includes(d.ph) && KEEP[d.ph] === undefined) { const ok = d.ph !== 'seek' && d.ph !== 'home' || (d.hides || []).length === 4; st.cont = { ph: ok ? d.ph : 'nest', done: (d.done || []).filter(k => P.QUEST[k]), got: d.got || [], hides: d.hides || [] }; } } catch (e) { } };
+  P.saveOf = st => { const h = hero(st); if (!h) return null; const c = st.ph === 'dress' && st.cont; return { v: 1, ph: c ? c.ph : KEEP[st.ph] ?? st.ph, done: c ? c.done : Object.keys(st.done), got: c ? c.got : st.got.map(g => g[0]), hides: c ? c.hides : st.hides, coins: st.coins, own: st.own, wins: st.wins, fit: h.fit, seen: st.seen ? 1 : 0, en8: st.en8, bk: st.bk, fr: st.fr }; };
+  P.load = (st, d) => { try { if (!d || d.v !== 1) return; st.coins = C(d.coins | 0, 0, 9999); st.own = (d.own || []).filter(k => P.GEAR[k]); st.wins = d.wins | 0; st.seen = d.seen || 0; st.en8 = C(d.en8 ?? P.FULL, 1, P.FULL) | 0; st.bk = (d.bk | 0) % P.BOOK.length; st.fr = P.FRUIT.filter(k => (d.fr || []).includes(k)); st.fit = P.fit(d.fit, st.own); if (d.ph && P.PH.includes(d.ph) && KEEP[d.ph] === undefined) { const ok = d.ph !== 'seek' && d.ph !== 'home' || (d.hides || []).length === 4; st.cont = { ph: ok ? d.ph : 'nest', done: (d.done || []).filter(k => P.QUEST[k]), got: d.got || [], hides: d.hides || [] }; } } catch (e) { } };
   // Pick up the story where it was.
   const on = st => { const c = st.cont; st.cont = null; for (const k of c.done) st.done[k] = 1; go(st, c.ph); if (c.ph === 'seek' || c.ph === 'home') { const N = P.places.wood.HIDE.map(h => h[0]); if (c.hides.every(k => N.includes(k))) { st.hides = c.hides; const h = hero(st); st.got = (c.ph === 'home' ? c.hides : c.hides.filter(k => c.got.includes(k))).map(k => [k, h.id]); st.lead = h.id; } if (st.got.length === 4 && st.ph === 'seek') go(st, 'home'); } if (c.ph === 'help' || c.ph === 'clue') { const n = P.points(st).length; if (!n) go(st, c.ph === 'help' ? 'askA' : 'askB'); else if (c.ph === 'help' && n < 3) say(st, 'h' + n); } };
   P.clean = t => String(t || '').replace(/[^\p{L}\p{N} '\-.]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12);
@@ -52,7 +52,7 @@
     if (ph === 'fight') { if (!st.put) near(...M.at.stand, 0, M.at.nest); say(st, 'f0'); st.fn = 0; }
     if (ph === 'seek') { if (!st.put) near(...M.at.stand); st.hides = shuffle(M.HIDE.map(h => h[0])).slice(0, 4); st.got = []; say(st, 'k0'); }
     if (ph === 'home') { if (!st.put) near(...M.at.start); say(st, 'k5'); }
-    if (ph === 'homecut') { near(...M.at.stand, 0, M.at.nest); play(st, 'home', () => go(st, 'back')); }
+    if (ph === 'homecut') { near(...M.at.stand, 0, M.at.nest); play(st, 'home', () => { grow(st, 'goodness'); go(st, 'back'); }); }
     if (ph === 'back') { say(st, 'h9'); st.star = {}; }
     if (ph === 'party') { st.gl9 = 0; st.put++; say(st, 'y1'); }
     if (ph === 'done') { near(...M.at.start); st.wins++; play(st, 'close', () => { gift(st, 'bike'); go(st, 'more'); }); }
@@ -64,6 +64,8 @@
   const knit = (st, k, then) => { const m = people(st).find(p => !p.hero && p.look === 0), ready = () => { st.les = null; play(st, k, then); }; if (!m) return ready(); st.les = { n: ++st.bn, w: 'yarn', g: 'yarn', id: m.id, t9: 0, ready }; };
   // Energy: it goes down very slowly while she runs about outside, and never below one. Sleep, a prayer, the Good Book and time with Mom and Dad fill it again. Low energy only makes her a little slower.
   P.FULL = 5; const rest = (st, n, id) => { const was = st.en8; st.en8 = Math.min(P.FULL, was + n); st.eT = 0; if (st.en8 > was) EV(st, 'rest', { n9: st.en8 - was, id }); };
+  // Something good that she did makes a new fruit grow on her tree. Each of the nine once.
+  const grow = (st, k) => { if (!st.fr.includes(k)) { st.fr = [...st.fr, k]; EV(st, 'grow', { w: k }); } };
   const pay = (st, n, id) => { st.coins += n; EV(st, 'coin', { n9: n, id }); };
   // Where Mom or Dad stands when nobody plays them: in their own place, or wherever the piggyback ride ended.
   const spotOf = (st, w) => (st.spots || {})[P.where(st) + w] || at(st).at[w];
@@ -78,7 +80,7 @@
       case 'clue': return P.CLUES.filter(open).map(k => [k, A[k][0], A[k][1]]);
       case 'trail': return [['fizz', A.nest[0], A.nest[1]]];
       case 'seek': return st.hides.filter(k => !st.got.some(g => g[0] === k)).map(k => { const h = M.HIDE.find(q => q[0] === k); return [k, h[1], h[2]]; });
-      case 'roam': return [...['baker', 'garden', 'mail'].map(k => [k, A[k][0], A[k][1]]), ['gleam', ...A.gleam], ['castle', ...P.ROOMS.castle.in], ['dome', ...P.ROOMS.dome.in], ['ballet', ...P.ROOMS.ballet.in]];
+      case 'roam': return [...['baker', 'garden', 'mail'].map(k => [k, A[k][0], A[k][1]]), ['gleam', ...A.gleam], ['castle', ...P.ROOMS.castle.in], ['dome', ...P.ROOMS.dome.in], ['ballet', ...P.ROOMS.ballet.in], ['fruit', ...P.TREE]];
       case 'roamwood': return [['unicorn', A.unicorn[0], A.unicorn[1]], ['arch', A.arch[0], A.arch[1]]];
       case 'home': return [['tree', A.nest[0], A.nest[1]]];
     } return [];
@@ -86,9 +88,10 @@
   const next = st => { const n = P.points(st).length; if (st.ph === 'help') { if (!n) go(st, 'askA'); else say(st, 'h' + n); } else if (!n) go(st, 'askB'); else say(st, 'c' + n); };
   const A9 = st => at(st).at.pray;
   P.act = (st, p, id) => {
+    if (id === 'fruit') { if (!P.opens(st) || st.beat || st.les || st.ask || dist(p, ...P.TREE) > 4.6) return false; EV(st, 'did', { w: id, id: p.id }); st.les = { n: ++st.bn, w: id, g: 'fruit', id: p.id, free: 1 }; return true; }
     if (P.ROOMS[id]) { const d = P.ROOMS[id].in; if (!P.opens(st) || st.beat || st.les || st.ask || !p.hero && human(hero(st)) || dist(p, d[0], d[1]) > 4.6) return false; enter(st, id); return true; }
     const q = P.points(st).find(q => q[0] === id); if (!q || dist(p, q[1], q[2]) > 4.6) return false; EV(st, 'did', { w: id, id: p.id });
-    if (st.room) { if (id === 'door') { if (p.hero || !human(hero(st))) enter(st, ''); } else if (id === 'bed') play(st, 'bed', () => { st.nap = r2(150 - st.T); gather(st, 4.0, -1.0); rest(st, 9); say(st, 'en2'); }); else if (id === 'pray') { st.pr = (st.pr || 0) % 3 + 1; play(st, 'pray' + st.pr, () => { gather(st, A9(st)[0] + 1.2, A9(st)[1]); rest(st, 2); }); } else if (id === 'book') st.les = { n: ++st.bn, w: id, g: 'book', id: p.id, free: 1 }; else if (id === 'scope') st.les = { n: ++st.bn, w: id, g: 'planets', id: p.id, free: 1 }; else if (id === 'slippers') st.les = { n: ++st.bn, w: id, g: 'dance', id: p.id, free: 1 }; else if (id === 'mosaic') st.les = { n: ++st.bn, w: id, g: 'stars', id: p.id, free: 1 }; return true; }
+    if (st.room) { if (id === 'door') { if (p.hero || !human(hero(st))) enter(st, ''); } else if (id === 'bed') play(st, 'bed', () => { st.nap = r2(150 - st.T); gather(st, 4.0, -1.0); rest(st, 9); grow(st, 'self'); say(st, 'en2'); }); else if (id === 'pray') { st.pr = (st.pr || 0) % 3 + 1; play(st, 'pray' + st.pr, () => { gather(st, A9(st)[0] + 1.2, A9(st)[1]); rest(st, 2); grow(st, 'peace'); }); } else if (id === 'book') st.les = { n: ++st.bn, w: id, g: 'book', id: p.id, free: 1 }; else if (id === 'scope') st.les = { n: ++st.bn, w: id, g: 'planets', id: p.id, free: 1 }; else if (id === 'slippers') st.les = { n: ++st.bn, w: id, g: 'dance', id: p.id, free: 1 }; else if (id === 'mosaic') st.les = { n: ++st.bn, w: id, g: 'stars', id: p.id, free: 1 }; return true; }
     // A friend: first they say what they want, then the phone of whoever came opens their game, and at the end they say thank you.
     if (P.QUEST[id] && st.ph.startsWith('roam')) st.les = { n: ++st.bn, w: id, g: P.QUEST[id].game, id: p.id, free: 1 };
     else if (id === 'arch') go(st, 'roam'); else if (st.ph === 'roam' && id === 'gleam') play(st, 'gleam', () => go(st, 'roamwood'));
@@ -98,7 +101,7 @@
     else if (id === 'tree') go(st, 'homecut'); return true;
   };
   // The game of a friend is finished, however many tries it took.
-  const learned = st => { if (st.les.ready) return st.les.ready(); const { w, id, free } = st.les, Q = P.QUEST[w]; st.les = null; if (free) { if (w === 'book') { st.bk = (st.bk + 1) % P.BOOK.length; rest(st, 9); say(st, 'en2'); return; } pay(st, Q ? Q.coins : 3, id); if (w === 'slippers') { rest(st, 1); if (!st.own.includes('tutu')) { play(st, 'tutu', () => { gift(st, 'tutu'); }); return; } } if (w === 'scope') rest(st, 1); if (w === 'scope') { st.sk9 = 1 - (st.sk9 || 0); play(st, 'sky' + (1 + st.sk9), () => { }); } else say(st, 'yes3'); return; } st.done[w] = id; pay(st, Q.coins, id); play(st, w + '2', () => { if (w === 'unicorn') gift(st, 'stars'); next(st); }); };
+  const learned = st => { if (st.les.ready) return st.les.ready(); const { w, id, free } = st.les, Q = P.QUEST[w]; st.les = null; if (w === 'fruit') { if (st.fr.length === 9 && !st.own.includes('bloom')) play(st, 'bloom', () => gift(st, 'bloom')); return; } if (Q) grow(st, 'kindness'); if (w === 'slippers') grow(st, 'joy'); if (w === 'scope' || w === 'mosaic') grow(st, 'patience'); if (free) { if (w === 'book') { grow(st, 'faith'); st.bk = (st.bk + 1) % P.BOOK.length; rest(st, 9); say(st, 'en2'); return; } pay(st, Q ? Q.coins : 3, id); if (w === 'slippers') { rest(st, 1); if (!st.own.includes('tutu')) { play(st, 'tutu', () => { gift(st, 'tutu'); }); return; } } if (w === 'scope') rest(st, 1); if (w === 'scope') { st.sk9 = 1 - (st.sk9 || 0); play(st, 'sky' + (1 + st.sk9), () => { }); } else say(st, 'yes3'); return; } st.done[w] = id; pay(st, Q.coins, id); play(st, w + '2', () => { if (w === 'unicorn') gift(st, 'stars'); next(st); }); };
   const pick = (st, p, o) => {
     const a = st.ask, Q = a && P.ASK[a.k]; if (!Q || !Q.op.includes(o) || a.no.includes(o)) return; const h = hero(st); if (!p.hero && !p.bot && human(h)) { a.v[p.id] = o; EV(st, 'vote', { id: p.id, w: o }); return; } // helpers can only point; the princess decides
     if (o === Q.right) { const k = a.k; st.ask = null; EV(st, 'right', { w: o }); play(st, 'right' + k, () => { if (k === 'A') { const M = at(st), h = hero(st), q = M.near(M.at.queen[0] + .9, M.at.queen[1] + 1.2); st.put++; st.p.forEach((p, i) => { const z = M.near(q[0] + (p === h ? 0 : 1 + i * .5), q[1] + (p === h ? 0 : .7)); p.x = z[0]; p.z = z[1]; p.a = PI; }); knit(st, 'mom', () => { gift(st, 'courage'); go(st, 'gleam'); }); } else go(st, 'trail'); }); } else { a.no.push(o); EV(st, 'wrong', { w: o }); say(st, Q.wrong(o)); }
@@ -108,6 +111,8 @@
   P.PARTY = 34;
 
   // ---------- what the phones send ----------
+  // Another game, or a new one, with the same people. Whoever loads a saved game goes straight on with it.
+  P.reload = (st, d, name) => { const n = P.make([], { save: d, name }), keep = { p: st.p, ev: st.ev, en: st.en, run: st.run, saves: st.saves, put: st.put + 1, bn: st.bn + 9, an: st.an, t: st.t, say: st.say }; for (const k in st) if (!(k in n) && !(k in keep) && k !== 'over' && k !== 'won') delete st[k]; Object.assign(st, n, keep); const go9 = !!st.cont; st.p.forEach(p => { p.ok = p.bot || go9 ? 1 : 0; if (p.hero) p.fit = P.fit(st.fit, st.own); spot(st, p); }); if (go9) { EV(st, 'load', {}); } };
   P.msg = (st, id, m, cap) => {
     const p = st.p.find(q => q.id === id); if (!p || !m) return; p.gone = 0; p.off = 0; switch (m.k) {
       case 'hi': p.sl = p.el = 0; return;
@@ -120,9 +125,9 @@
       case 'again': if (st.ph === 'more' && (cap || p.hero)) { Object.assign(st, { ph: 'dress', done: {}, got: [], hides: [], cont: null, rd: 0, put: 0, was9: 0 }); st.p.forEach(q => { q.ok = q.bot; }); say(st, 'dress'); } return;
       case 'explore': if (st.ph === 'more' && (cap || p.hero)) go(st, 'roam'); return;
       case 'zap': if (st.ph === 'fight' && !p.hero && st.t - (p.zp || -9) > .9) { p.zp = st.t; EV(st, 'zap', { id }); } return;
-      case 'fought': if (st.ph === 'fight' && !st.beat && (p.hero || !human(hero(st)))) { pay(st, P.FIGHT, id); play(st, 'fought', () => play(st, 'honest', () => { gift(st, 'honest'); go(st, 'seek'); })); } return; // the princess always lands the last sparkle
+      case 'fought': if (st.ph === 'fight' && !st.beat && (p.hero || !human(hero(st)))) { pay(st, P.FIGHT, id); grow(st, 'gentleness'); play(st, 'fought', () => play(st, 'honest', () => { gift(st, 'honest'); go(st, 'seek'); })); } return; // the princess always lands the last sparkle
       // A hug from Mom or Dad, with a verse. Dad swings her round or throws her up as well. Never the same verse twice in a row.
-      case 'hug': { const w = m.w === 'king' ? 'king' : 'queen', L = ((st.hn = (st.hn || 0) + 1) % 2 ? P.TELL : P.SAYS)[w].filter(k => k !== st.lv), h = hero(st), n9 = P.LOOKS[w], q = people(st).find(x => !x.hero && x.look === n9), z = q ? [q.x, q.z] : spotOf(st, w); if (st.beat || st.les || st.ask || !P.HUGS.includes(st.ph) || st.t - (st.hugT || -99) < 1.5 || !z || !p.hero && p !== q || dist(h, z[0], z[1]) > 4.6 || P.where(st) === 'wood' && !q && !P.past(st, 'fight')) return; st.lv = L[Math.random() * L.length | 0]; const K = w === 'king' ? ['hug', 'swing', 'toss'] : ['hug']; st.hk = ((st.hk ?? -1) + 1) % 3; play(st, ['duo', w, K[st.hk % K.length], st.lv].join('_'), () => { st.hugT = st.t; rest(st, 1); }); st.beat.at = [r2(z[0]), r2(z[1])]; return; }
+      case 'hug': { const w = m.w === 'king' ? 'king' : 'queen', L = ((st.hn = (st.hn || 0) + 1) % 2 ? P.TELL : P.SAYS)[w].filter(k => k !== st.lv), h = hero(st), n9 = P.LOOKS[w], q = people(st).find(x => !x.hero && x.look === n9), z = q ? [q.x, q.z] : spotOf(st, w); if (st.beat || st.les || st.ask || !P.HUGS.includes(st.ph) || st.t - (st.hugT || -99) < 1.5 || !z || !p.hero && p !== q || dist(h, z[0], z[1]) > 4.6 || P.where(st) === 'wood' && !q && !P.past(st, 'fight')) return; st.lv = L[Math.random() * L.length | 0]; const K = w === 'king' ? ['hug', 'swing', 'toss'] : ['hug']; st.hk = ((st.hk ?? -1) + 1) % 3; play(st, ['duo', w, K[st.hk % K.length], st.lv].join('_'), () => { st.hugT = st.t; rest(st, 1); grow(st, 'love'); }); st.beat.at = [r2(z[0]), r2(z[1])]; return; }
       // Up on Mom's or Dad's back, and down again. She still says where to go, unless somebody plays that parent.
       case 'pig': { const w = m.w === 'king' ? 'king' : 'queen', h = hero(st); if (st.pig) { if (p.hero || st.pid === id) down(st); return; } const q = people(st).find(x => !x.hero && x.look === P.LOOKS[w]), z = q ? [q.x, q.z] : spotOf(st, w); if (st.beat || st.les || st.ask || !P.HUGS.includes(st.ph) || !z || !p.hero && p !== q || dist(h, z[0], z[1]) > 4.6 || P.where(st) === 'wood' && !q && !P.past(st, 'fight')) return; st.pig = w; st.pid = q ? q.id : ''; st.pgT = st.t; EV(st, 'pig', { w }); say(st, w === 'king' ? 'pig1' : 'pig2'); return; }
       case 'movie': if ((cap || p.hero) && !st.beat && !st.les && !st.ask && (st.ph === 'more' || P.opens(st))) play(st, 'movie', () => { }); return;
@@ -131,8 +136,10 @@
       case 'spin': if (st.t - (p.sp7 || -9) > .4) { p.sp7 = st.t; EV(st, 'spin', { id }); } return;
       case 'learn': if (st.t - (p.lt9 || -9) > 6) { p.lt9 = st.t; pay(st, 3, id); } return;
       case 'stars': if (st.star && !st.star[id] && (st.ph === 'ride' || st.ph === 'back' || st.beat)) { st.star[id] = 1; const n = C(m.n / 4 | 0, 1, 3); pay(st, n, id); } return;
+      // The four places to keep a game. Only the princess, or whoever leads the room.
+      case 'slot': { const V = st.saves, i = C(m.i | 0, 0, 3); if (!V || !(cap || p.hero)) return; V.keep(P.saveOf(st)); if (m.do === 'save') { V.put(i, P.saveOf(st)); st.sl9 = (st.sl9 || 0) + 1; } else if (m.do === 'load') { V.use(i); P.reload(st, V.save, P.clean(m.n)); } else if (m.do === 'new') { V.clear(i); V.use(i); P.reload(st, null, ''); } return; }
       case 'be': if (st.ph === 'dress' && !p.hero) { crown(st, p); p.ok = 0; } return;
-      case 'toy': if (st.t - (p.toy || -9) > .25) { p.toy = st.t; EV(st, 'toy', { w: String(m.w).slice(0, 12), id }); } return;
+      case 'toy': if (st.t - (p.toy || -9) > .25) { p.toy = st.t; if (p.hero && ['pup', 'freddy', 'pickle'].includes(m.w)) grow(st, 'gentleness'); EV(st, 'toy', { w: String(m.w).slice(0, 12), id }); } return;
       case 'jump': EV(st, 'jump', { id, x: r2(num(m.x)), z: r2(num(m.z)) }); return;
       case 'name': if (cap || p.hero) { const n = P.clean(m.n); if (n) { st.name = n; st.named = 1; } } return;
       case 'skip': if ((cap || p.hero) && st.beat) st.beat.i = 99; else if ((cap || p.hero) && st.ph === 'party') st.T = P.PARTY; return;
@@ -160,7 +167,7 @@
 
   // ---------- what a screen gets ----------
   // The slow part goes out only when something in it changed, until the phone says that it has it.
-  P.slow = st => ({ ph: st.ph, room: st.room, pig: st.pig, pid: st.pig ? st.pid : '', nap: st.nap, en8: st.en8, bk: st.bk, spots: st.spots || {}, run: st.run, cast: st.p.map(q => [q.id, q.n, q.i, q.hero, q.bot, q.gone && !q.bot ? 1 : 0, q.look, q.hero ? [q.fit.o, q.fit.c, q.fit.h, q.fit.hat, q.fit.back, q.fit.heart, q.fit.scarf, q.fit.pin, q.fit.ride] : 0, 0, q.ok, q.kid]), pts: P.points(st).map(q => [q[0], r2(q[1]), r2(q[2])]), done: Object.keys(st.done), got: st.got, hides: st.hides, lead: st.lead, it: (at(st).ITEMS || []).map((_, i) => i).filter(i => st.it[at(st).k + i] > st.t), coins: st.coins, own: st.own, seen: st.seen ? 1 : 0, les: st.les ? { n: st.les.n, w: st.les.w, g: st.les.g, id: st.les.id } : 0, cont: st.cont ? 1 : 0, wins: st.wins, ask: st.ask ? { k: st.ask.k, n: st.ask.n, op: st.ask.op, no: st.ask.no, v: st.ask.v } : 0, say: st.say, beat: st.beat ? { n: st.beat.n, k: st.beat.k, at: st.beat.at } : 0, put: [st.put, ...st.p.map(q => [r2(q.px ?? q.x), r2(q.pz ?? q.z), r2(q.a)])], name: st.name, named: st.named });
+  P.slow = st => ({ ph: st.ph, room: st.room, pig: st.pig, pid: st.pig ? st.pid : '', nap: st.nap, en8: st.en8, bk: st.bk, fr: st.fr, spots: st.spots || {}, run: st.run, cast: st.p.map(q => [q.id, q.n, q.i, q.hero, q.bot, q.gone && !q.bot ? 1 : 0, q.look, q.hero ? [q.fit.o, q.fit.c, q.fit.h, q.fit.hat, q.fit.back, q.fit.heart, q.fit.scarf, q.fit.pin, q.fit.ride] : 0, 0, q.ok, q.kid]), pts: P.points(st).map(q => [q[0], r2(q[1]), r2(q[2])]), done: Object.keys(st.done), got: st.got, hides: st.hides, lead: st.lead, it: (at(st).ITEMS || []).map((_, i) => i).filter(i => st.it[at(st).k + i] > st.t), coins: st.coins, own: st.own, seen: st.seen ? 1 : 0, les: st.les ? { n: st.les.n, w: st.les.w, g: st.les.g, id: st.les.id } : 0, cont: st.cont ? 1 : 0, wins: st.wins, ask: st.ask ? { k: st.ask.k, n: st.ask.n, op: st.ask.op, no: st.ask.no, v: st.ask.v } : 0, say: st.say, beat: st.beat ? { n: st.beat.n, k: st.beat.k, at: st.beat.at } : 0, put: [st.put, ...st.p.map(q => [r2(q.px ?? q.x), r2(q.pz ?? q.z), r2(q.a)])], name: st.name, named: st.named, slots: st.saves ? st.saves.list() : [] });
   const quick = st => ({ T: r2(st.T), b: st.beat ? [st.beat.n, st.beat.i, Math.round(st.beat.t * 10) / 10] : 0, ps: st.p.map(q => [r2(q.x), r2(q.z), r2(q.a), (q.gone ? 1 : 0) | (q.b ? 2 : 0), q.j | 0]) });
   // Positions change all the time; the ones in `put` only count at the moment when everybody is moved.
   const frozen = st => { if (st.pz !== st.put) { st.pz = st.put; st.pp = st.p.map(q => [r2(q.x), r2(q.z), r2(q.a)]); } while (st.pp.length < st.p.length) { const q = st.p[st.pp.length]; st.pp.push([r2(q.x), r2(q.z), r2(q.a)]); } return st.pp; };
