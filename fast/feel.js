@@ -17,7 +17,7 @@
   // Set-ups: 0 balanced, 1 for speed (long straights), 2 for grip (many bends). [top speed, steering, grip]
   G.TUNE = [[1, 1, 1], [1.022, .93, .86], [.978, 1.09, 1.2]];
   // Which one suits a level: how much of it is bends.
-  G.bendy = T => T.bendy9 ??= T.kr.reduce((a, k) => a + (abs(k) > .0055 ? 1 : 0), 0) / T.n;
+  G.bendy = T => T.bendy9 != null ? T.bendy9 : (T.bendy9 = T.kr.reduce((a, k) => a + (abs(k) > .0055 ? 1 : 0), 0) / T.n);
 
   // Slipstream: close behind somebody the air pulls you along, more and more. Full, and then you pull out: a slingshot.
   G.tow = (s, p, dt) => {

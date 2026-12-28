@@ -197,7 +197,7 @@
     if (this.arms2) this.arms2(s, dt);
     for (const k in Q.P) { const m = Q.P[k]; m.count = Q.n[k]; if (m.count) m.instanceMatrix.needsUpdate = true; Q.n[k] = 0; } for (let i = Q.gn; i < Q.goo.length; i++) Q.goo[i].visible = false; for (let i = Q.sn; i < Q.shad.length; i++) Q.shad[i].visible = false; Q.gn = Q.sn = 0;
   };
-  const kit = (v, f) => { if (!v.AK) v.armKit(); return v.AK; };
+  const kit = (v, f) => { if (!v.K) v.kit(); if (!v.AK) v.armKit(); return v.AK; };
   Object.assign(DRAW, {
     twister(s, a, dt) { kit(this); const now = this.t, k = min(1, a.t * 3, (a.end - a.t) * 2) * 6.8, q = this.pose(this.O, a.s, a.d, .62 * k, -now * 11, sin(now * 3) * .06, cos(now * 2.6) * .06); this.arm('twister', null, k); if (dt > 0) { for (let i = 0; i < 2; i++) { const r = R() * 6.3, w = rnd(1, 3); this.smoke.put({ x: q.p[0] + cos(r) * w, y: q.p[1] - .6 * k + .3, z: q.p[2] + sin(r) * w, vx: q.t[0] * a.v * .8 - sin(r) * 12, vy: rnd(3, 9), vz: q.t[2] * a.v * .8 + cos(r) * 12, l: rnd(.4, .9), s: .5, e: rnd(1.4, 2.4), c: [.62, .6, .6], a: .4, dr: 1, fade: 1 }); } } },
     bees(s, a) { kit(this); const now = this.t; for (let i = 0; i < 14; i++) { const w = now * (6 + i % 4) + i * 1.9, r = .5 + (i % 5) * .22; this.pose(this.O, a.s + cos(w) * r * 1.5, a.d + sin(w) * r, a.h + sin(w * 1.3 + i) * .7, Math.atan2(a.vd || 0, a.v || 1), sin(now * 13 + i) * .3); this.arm('bee', null, .6); } },

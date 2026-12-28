@@ -38,7 +38,7 @@
   };
   const FILM0 = { env: .8, expo: 1, bloom: .42, cut: 1.5, rays: .24, ao: .8, halo: .22, disc: 9, gl: .4, low: 1, con: .22, sat: 1.08, edge: .3 };
   // What a level looks like on this screen: full 1 is everything, 0 only the light and the colors.
-  G.filmFor = (def, mode) => { const f = mode && G.FILMS[def.id]; if (!f) return null; const L = G.lands[def.theme], o = { ...FILM0, ...f, ...(typeof mode === 'object' ? mode : { full: mode > 1 ? 1 : 0 }) }; o.full ??= 1; if (o.land) { const l = o.land = { ...o.land }; if (L.sky2) l.sky2 = { ...L.sky2, ...l.sky2 }; o.sun = l.sun || L.sun; o.sunColor = l.sunColor || L.sunColor; } o.warm = o.warm || (o.sky ? o.sky.warm : o.sunColor); return o; };
+  G.filmFor = (def, mode) => { const f = mode && G.FILMS[def.id]; if (!f) return null; const L = G.lands[def.theme], o = { ...FILM0, ...f, ...(typeof mode === 'object' ? mode : { full: mode > 1 ? 1 : 0 }) }; if (o.full == null) o.full = 1; if (o.land) { const l = o.land = { ...o.land }; if (L.sky2) l.sky2 = { ...L.sky2, ...l.sky2 }; o.sun = l.sun || L.sun; o.sunColor = l.sunColor || L.sunColor; } o.warm = o.warm || (o.sky ? o.sky.warm : o.sunColor); return o; };
   G.CINEMA = 1;
 
   const QUAD = 'varying vec2 u; void main() { u = uv; gl_Position = vec4(position.xy, 0., 1.); }', tri = () => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); g.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2)); return g; };

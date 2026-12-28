@@ -26,6 +26,7 @@ GC.startHost = (opt = {}) => {
     let m; try { m = JSON.parse(body); } catch (e) { return; } if (k === 'J') return join(cid, m); const p = S.players.find(p => p.cid === cid); if (p) hear(p, m);
   };
   const say = (p, m, drop) => p.cid && net.raw((drop ? '~' : 'D') + p.cid + '|' + JSON.stringify(m));
+  const talk = GC.talkHost(S, { say, cap, root, phones: opt.phones, free: () => !!(st && st.menu) /* in the garage */ });
   const free = i => !S.players.some(p => p.i === i);
   const colour = w => w >= 0 && w < 8 && free(w) ? w : [0, 4, 1, 3, 6, 2, 5, 7].find(free) ?? 0;
   const uname = (n, me) => { n = GC.clean(n, 12) || 'Player'; let k = 2, b = n; while (S.players.some(p => p !== me && p.name.toLowerCase() === n.toLowerCase())) n = b.slice(0, 10) + ' ' + k++; return n; };
@@ -36,7 +37,7 @@ GC.startHost = (opt = {}) => {
     if (p.cid && p.cid !== cid) net.raw('D' + p.cid + '|' + JSON.stringify({ moved: 1 }));
     if (S.spk === p.id) S.speaker(null); /* it asks again by itself if it still wants to */ p.v = m.v ? String(m.v).slice(0, 20) : ''; if (opt.phones && p.v && p.v !== document.documentElement.dataset.v && S.phase === 'lobby') { const c = cap(); if (c && c !== p) tell(c, { toast: 'Some phones have a newer version. Open this page again before you race.' }); }
     p.cid = cid; p.on = true; p.spec = ''; p.watch = !!opt.phones && m.watch !== false; // with a big screen, phones are controllers only
-     say(p, { you: { id: p.id, i: p.i, name: p.name, kid: p.kid }, watch: p.watch, v: GC.VERSION, pic: pics }); refresh();
+     say(p, { you: { id: p.id, i: p.i, name: p.name, kid: p.kid }, watch: p.watch, v: GC.VERSION, pic: pics }); refresh(); talk.hello(p);
   }
   // A gamepad or a part of the keyboard at this screen: a player without a phone (see seats.js).
   S.local = (loc, name) => { let p = S.players.find(p => p.loc === loc); if (p) { p.on = true; } else { if (S.players.length >= 8) { const b = S.phase === 'lobby' && S.players.find(p => p.bot || !p.on); if (!b) return null; S.players.splice(S.players.indexOf(b), 1); } p = { id: 'l' + Math.random().toString(36).slice(2, 8), loc, tok: 'loc-' + loc, cid: 0, on: true, i: colour(-1), kid: 0, bot: 0, watch: false }; p.name = uname(name); S.players.push(p); snd.play('join'); if (S.phase === 'lobby') hopIn(p); } if (st && game && game.late && S.phase !== 'results') game.late(st, { id: p.id, i: p.i, n: p.name, kid: 0, bot: 0 }); refresh(); return p; };
@@ -51,6 +52,7 @@ GC.startHost = (opt = {}) => {
   S.inputs = () => inp; S.capId = () => (cap() || {}).id; S.isHere = id => S.players.some(p => p.id === id && p.loc);
   const refresh = () => { for (const p of S.players) if (p.cid) { const s = JSON.stringify(spec(p)); if (s !== p.spec) { p.spec = s; say(p, { ui: JSON.parse(s) }); } } if (S.phase === 'lobby') drawLobby(); };
   function hear(p, m) {
+    if (m.k === 'talk' || m.k === 'talkset') return talk.hear(p, m);
     if (m.k === 'spk') { m.on ? S.speaker(p) : S.spk === p.id && S.speaker(null); return; }
     if (m.i) { const q = inp[p.id] = inp[p.id] || {}; q.x = GC.clamp(+m.i[0] || 0, -1, 1); q.y = GC.clamp(+m.i[1] || 0, -1, 1); q.a = !!m.i[2]; q.b = !!m.i[3]; if (m.i[4] !== q.na) { if (q.na != null || m.i[4]) q.ap = true; q.na = m.i[4]; } if (m.i[5] !== q.nb) { if (q.nb != null || m.i[5]) q.bp = true; q.nb = m.i[5]; } return; }
     if (m.r != null) { const q = inp[p.id] = inp[p.id] || {}, r = m.r & 0xFFFFF, nw = r & ~(q.r | 0); if (nw) { q.rl = q.rl | nw; q.rn = 3; } q.r = r; if (Array.isArray(m.s)) q.s = [0, 1, 2, 3].map(k => GC.clamp(+m.s[k] || 0, -1, 1)); q.t = Array.isArray(m.t) ? [GC.clamp(+m.t[0] || 0, 0, 1), GC.clamp(+m.t[1] || 0, 0, 1)] : null; return; }

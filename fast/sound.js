@@ -322,7 +322,7 @@
     }
     // What just happened, each thing with its own sound.
     what(s, evs, own, here, share) {
-      for (const p of here) if (p.war > 0 && p.wfi > 0 && !(p.wdn > 0) && s.t - ((this.lz9 = this.lz9 || {})[p.id] ?? -9) > .19) { this.lz9[p.id] = s.t; this.play('las9', .17 * share, .92 + R() * .16, (R() - .5) * .3, .2); }
+      /* everybody's lasers: a phone that plays its own engine does not play these */ for (const p of own) if (p.war > 0 && p.wfi > 0 && !(p.wdn > 0) && s.t - ((this.lz9 = this.lz9 || {})[p.id] ?? -9) > .19) { this.lz9[p.id] = s.t; this.play('las9', .17 * share, .92 + R() * .16, (R() - .5) * .3, .2); }
       for (const p of s.p) if (p.mf && p.mf < 3 && !(this.gt9 && this.gt9[p.id] > s.t && this.gt9[p.id] < s.t + 1)) { let b = 0; for (const o of own) b = o === p ? 1 : Math.max(b, .5 * cl(1 - abs(s.T.gapTo(o.s, p.s)) / 60, 0, 1) ** 2); (this.gt9 = this.gt9 || {})[p.id] = s.t + (p.mf === 1 ? .1 : .13); if (b > .03) this.play(p.mf === 1 ? 'beam' : 'fire', (p.mf === 1 ? .16 : .3) * b * share ** .5, .94 + R() * .12, 0, b * .5); }
       const T = s.T, ids = own.map(p => p.id), get = id => s.p.find(p => p.id === id), mine = id => ids.includes(id), spot = (x, d, far = 130) => { let b = 0, pan = 0; for (const p of own) { const g = T.gapTo(p.s, x), z = 1 - Math.hypot(g, p.d - (d || 0)) / far; if (z > b) { b = z; pan = ((d || 0) - p.d) / (6 + abs(g) * .6); } } return [b * b, pan]; };
       // from a place, or from a racer: yours is loud and in the middle, others by how near they are
