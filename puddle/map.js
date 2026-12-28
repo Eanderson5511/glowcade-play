@@ -1,0 +1,43 @@
+// Puddle Lane: the two places as plain numbers. Where things stand, what is in the way, and how to walk round it.
+// x goes right, z comes towards you, metres. Tall things stand at the back, low things in front.
+'use strict';
+(() => {
+  const P = globalThis.PL = globalThis.PL || {}, PI = Math.PI, S = .5;
+  const make = M => {
+    const { X0, X1, Z0, Z1, WATER } = M, NX = Math.round((X1 - X0) / S), NZ = Math.round((Z1 - Z0) / S), inPond = M.inPond = (x, z, k = 1) => WATER.some(w => ((x - w[0]) / (w[2] * k)) ** 2 + ((z - w[1]) / (w[3] * k)) ** 2 < 1);
+    M.free = (x, z, r = .3) => { if (x < X0 + r || x > X1 - r || z < Z0 + 1.0 + r || z > Z1 - r) return false; for (const c of M.round) if (Math.hypot(x - c[0], z - c[1]) < c[2] + r) return false; for (const b of M.box) if (x > b[0] - r && x < b[2] + r && z > b[1] - r && z < b[3] + r) return false; return !inPond(x, z, 1 + r * .22); };
+    let G = null; const grid = () => { if (G) return G; G = new Uint8Array(NX * NZ); for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) G[j * NX + i] = M.free(X0 + (i + .5) * S, Z0 + (j + .5) * S, .27) ? 1 : 0; return G; };
+    const cell = (x, z) => [Math.max(0, Math.min(NX - 1, Math.floor((x - X0) / S))), Math.max(0, Math.min(NZ - 1, Math.floor((z - Z0) / S)))], mid = (i, j) => [X0 + (i + .5) * S, Z0 + (j + .5) * S];
+    // The closest place where somebody can stand.
+    M.near = (x, z) => { if (M.free(x, z, .27)) return [x, z]; const g = grid(); let best = null, d9 = 1e9; for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) if (g[j * NX + i]) { const [a, b] = mid(i, j), d = Math.hypot(a - x, b - z); if (d < d9) { d9 = d; best = [a, b]; } } return best || [x, z]; };
+    const clear = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(d / .2); for (let i = 1; i < n; i++) if (!M.free(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, .25)) return false; return true; };
+    // A way there as a list of points, never null: if there is none, straight to the closest place.
+    M.path = (x, z, tx, tz) => {
+      const from = M.near(x, z), to = M.near(tx, tz); if (clear(from, to)) return [to]; const g = grid(), [si, sj] = cell(...from), [ti, tj] = cell(...to), N = NX * NZ, cost = new Float32Array(N).fill(1e9), prev = new Int32Array(N).fill(-1), start = sj * NX + si, end = tj * NX + ti, open = [[0, start]]; cost[start] = 0; let guard = 0;
+      while (open.length && guard++ < 9000) { let b = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[b][0]) b = i; const [, c] = open.splice(b, 1)[0]; if (c === end) break; const i = c % NX, j = (c - i) / NX; for (const [di, dj, w] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.42], [1, -1, 1.42], [-1, 1, 1.42], [-1, -1, 1.42]]) { const a = i + di, q = j + dj; if (a < 0 || q < 0 || a >= NX || q >= NZ) continue; const n = q * NX + a; if (!g[n] || di && dj && (!g[j * NX + a] || !g[q * NX + i])) continue; const k = cost[c] + w; if (k < cost[n]) { cost[n] = k; prev[n] = c; open.push([k + Math.hypot(a - ti, q - tj), n]); } } }
+      if (prev[end] < 0 && end !== start) return [to]; const L = [to]; for (let c = end; c !== start && c >= 0; c = prev[c]) L.push(mid(c % NX, (c - c % NX) / NX)); L.push(from); L.reverse(); const O = []; let a = 0; while (a < L.length - 1) { let b = L.length - 1; while (b > a + 1 && !clear(L[a], L[b])) b--; O.push(L[b]); a = b; } return O;
+    };
+    // Where to stand to do something with a thing at x, z: on the camera's side of it if there is room.
+    M.stand = (x, z, fx, fz, r = 1.05) => { let best = null, d9 = 1e9; for (let i = 0; i < 16; i++) for (const q of [r, r + .4, r + .9, r + 1.6]) { const a = i / 16 * PI * 2, X = x + Math.sin(a) * q, Z = z + Math.cos(a) * q; if (!M.free(X, Z, .27)) continue; const d = Math.hypot(X - fx, Z - fz) * .6 + q * 2.2 - Math.cos(a) * 1.1; if (d < d9) { d9 = d; best = [X, Z]; } } return best || M.near(x, z); }; return M;
+  };
+  const lane = make({
+    k: 'lane', X0: -23, X1: 23, Z0: -5.6, Z1: 13.4, WATER: [[13.2, 8.4, 3.9, 2.7]],
+    // Places with a name: [x, z, which way somebody there looks]
+    at: { porch: [-18.5, -3.4, PI], start: [-16.6, -1.2, PI], baker: [-9.2, -3.1, PI], garden: [14.2, -2.2, PI], mail: [6.6, -2.7, PI], queen: [-12.9, -2.5, PI], king: [-21.0, -1.7, PI], gleam: [1.2, 8.4], duck: [12.6, 8.2, PI] },
+    PUDDLES: [[-13.4, .6, 1.25], [-7.6, 1.2, .95], [-1.6, .3, 1.35], [4.2, 1.7, .9], [10.6, .2, 1.15], [17.4, 1.4, 1.0], [-10.4, 8.6, 1.1], [1.2, 8.4, 1.3], [-17.6, 9.6, .85], [7.8, 7.4, .9]], HIDE: [],
+    TOYS: { bell: [-2.4, -4.2], cat: [-4.7, 6.1], frog: [9.9, 9.9], snail: [-1.2, -3.4], swing: [-18.4, 7.6], lamp: [-5.6, -2.9], lamp2: [10.2, -3.0], tree: [-.4, 6.0], hopper: [-11.4, 5.2], flowers: [17.2, -3.2], duck: [12.6, 8.2], pot: [-14.2, -3.6], box: [3.6, -1.5], barrow: [18.6, -1.6], slide: [-13.7, 7.8], basket: [-7.2, -2.4], bush: [-3.2, 9.6], drum: [-19.6, 4.6], log: [6.6, 10] },
+    round: [[-12.9, -2.5, .35], [-21.0, -1.7, .35], [-14.2, -3.6, .42], [3.6, -1.5, .38], [18.6, -1.6, .62], [-7.2, -2.4, .42], [-3.2, 9.6, .85], [-19.6, 4.6, .55], [6.6, 10, .7], [-.4, 6.0, .75], [-5.6, -2.9, .22], [10.2, -3.0, .22], [-9.2, -3.1, .4], [14.2, -2.2, .4], [6.6, -2.7, .4], [-11.4, 5.2, .5], [-21.8, 1, .7], [21.8, 3.4, .8], [-21.6, 11.6, .9]],
+    box: [[-20.3, 7.1, -16.5, 8.1], [-15.6, 6.4, -13.6, 9.6], [-11.2, -4.6, -7.6, -3.7], [7.6, -4.4, 9.4, -2.6], [15.4, -4.6, 19.4, -2.5], [-12.2, -4.6, -11.4, -3.9]], TRAIL: []
+  });
+  const wood = make({
+    k: 'wood', X0: -20, X1: 20, Z0: -6, Z1: 13, WATER: [[-9.6, 8.6, 3.6, 2.4]],
+    at: { start: [-14.6, .2, PI], arch: [-15.4, -3.0], unicorn: [-6.6, -2.4, PI], tree: [1.6, -5.2], nest: [1.6, -2.1, PI], stand: [.1, -.8] },
+    TRAIL: [],
+    // Where a little star can hide: x, z, how high it peeps out
+    HIDE: [['shrooms', -12.6, 3.9, 1.1], ['crystal', 6.2, 1.3, .95], ['hollow', -4.2, 9.4, .85], ['fern', 16.6, .2, .8], ['berry', 9.4, 9.9, 1.0], ['stump', -17.2, 7.4, .75]],
+    PUDDLES: [[-3.2, 3.4, 1.0], [12.4, .9, 1.05], [6.8, 11.2, 1.0]],
+    TOYS: { owl: [7.6, -3.4], drum1: [-10.8, 2.0], drum2: [-9.6, 2.9], drum3: [-11.0, 3.3], chime1: [12.4, -3.4], chime2: [13.4, -3.0], chime3: [14.3, -3.4], sheep: [7.4, 4.8], sheep2: [-6.4, 5.2], lily: [-9.0, 8.8], shrooms: [-12.6, 3.9], crystal: [6.2, 1.3], hollow: [-4.2, 9.4], fern: [16.6, .2], berry: [9.4, 9.9], stump: [-17.2, 7.4], tree: [1.6, -4.2] },
+    round: [[-15.4, -3.0, 1.0], [-6.6, -2.6, .75], [1.6, -4.9, 1.9], [1.6, -2.1, .85], [-12.6, 3.9, .7], [6.2, 1.3, .6], [-4.2, 9.4, .85], [16.6, .2, .6], [9.4, 9.9, .8], [-17.2, 7.4, .6], [7.6, -3.4, .4], [12.4, -3.4, .3], [13.4, -3.0, .3], [14.3, -3.4, .3], [18.6, 7.4, .9], [-18.8, 2.4, .8], [18.8, -3, .9], [13.8, 11.6, .9], [-14.6, 11.8, .9]], box: []
+  });
+  P.places = { lane, wood }; P.map = lane;
+})();

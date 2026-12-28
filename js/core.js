@@ -1,6 +1,6 @@
 // Shared by the big screen and the phones: the game list, the score strip and the connection.
 'use strict';
-GC.VERSION = '0.6.0'; GC.games = [];
+GC.VERSION = '0.6.0'; GC.games = []; GC.only = document.documentElement.hasAttribute('data-only'); // a page with a few chosen games on it: no game maker, and made games wait in this browser
 (() => {
   const A = GC.art, H = GC.hud = {};
   H.chip = (g, t, hot) => { if (H.off) return; g.save(); A.text(g, t, -999, -999, 27); const w = Math.max(120, g.measureText(t).width + 44); g.fillStyle = hot ? '#ff5a4e' : 'rgba(10,14,24,.72)'; A.rr(g, 24, 16, w, 56, 28); g.fill(); A.text(g, t, 24 + w / 2, 46, 27); H.cw = w; g.restore(); };

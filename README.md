@@ -1,5 +1,5 @@
 # Glowcade
-A game console that runs in a web page. Open it on a big screen, join with phones as controllers, and play. It has its own games, a game maker, and a shelf for old games that you own.
+A game console that runs in a web page. Open it on a big screen, join with phones as controllers, and play. Two games are on it now, Princess Adventure and Gotta Go Fast, and it has a shelf for old games that you own.
 
 ## Your games stay with you
 This page comes with no old game and no console startup file. You add your own game files, and they are kept in your browser on that device. They are never sent anywhere. Phones that join send button presses and get small messages back, or a small picture of the game if they ask for one.

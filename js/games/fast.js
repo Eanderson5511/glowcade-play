@@ -14,7 +14,7 @@
   // A cup that was started goes on by itself, also after the big screen was opened again: its next level is the level.
   const CUP = GC.fastCup, STORY = GC.fastStory, cupOn = st => { const c = st.cup = CUP.now(); if (c && c.n >= 5) { CUP.pick(''); st.cup = null; } else if (c) st.lv = CUP.level(c); };
   GC.games.push({
-    id: 'fast', name: NAME, tag: 'Race around the world with rockets, ramps and dinosaurs', how: 'Steer with your left thumb. Boost, drift and shoot with your right. Shoot the round targets to change the track.', min: 1, max: 6, mood: 'none', c1: '#ff8a1f', c2: '#8a1020', solo: 1, fill: 1, pad: { k: 'race' }, snapHz: 30, shot: 1, early: 1, free: 1, raw: 1, unit: '',
+    id: 'fast', name: NAME, poster: THUMB + 'poster.webp', tag: 'Race around the world with rockets, ramps and dinosaurs', how: 'Steer with your left thumb. Boost, drift and shoot with your right. Shoot the round targets to change the track.', min: 1, max: 6, mood: 'none', c1: '#ff8a1f', c2: '#8a1020', solo: 1, fill: 1, pad: { k: 'race' }, snapHz: 30, shot: 1, early: 1, free: 1, raw: 1, unit: '',
     init(ps) {
       if (ps.some(p => /^d\d$/.test(p.id))) return { demo: 1, p: ps, over: 0 }; const st = { p: ps.map(p => ({ ...p })), race: null, over: 0, inp: {}, ack: {}, me: {}, ok: {}, ready: {}, lv: '', want: 0, menu: 0, evs: [], send: [], t0: Date.now() }; st.p.forEach(p => st.inp[p.id] = NONE()); return st;
     },

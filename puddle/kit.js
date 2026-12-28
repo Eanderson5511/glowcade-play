@@ -1,0 +1,42 @@
+// Puddle Lane: small tools for making things out of soft round shapes. Everything in the game is drawn here, nothing is loaded.
+'use strict';
+(() => {
+  const P = globalThis.PL = globalThis.PL || {}, T = THREE, col = new T.Color(), v3 = new T.Vector3(), n3 = new T.Matrix3();
+  P.seed = s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  // A lump of shapes that becomes one mesh. at: { x, y, z, rx, ry, rz, s or sx, sy, sz }
+  const M4 = (o = {}) => new T.Matrix4().compose(new T.Vector3(o.x || 0, o.y || 0, o.z || 0), new T.Quaternion().setFromEuler(new T.Euler(o.rx || 0, o.ry || 0, o.rz || 0, o.or || 'XYZ')), new T.Vector3(o.sx ?? o.s ?? 1, o.sy ?? o.s ?? 1, o.sz ?? o.s ?? 1));
+  P.m4 = M4;
+  P.Lump = class {
+    constructor() { this.p = []; this.n = []; this.c = []; this.i = []; this.w = []; this.base = null; }
+    // c: a colour, or (x, y, z in the shape's own space) => colour. bone: [bone, other bone, share of the other]
+    add(g, c, o, bone) {
+      const m = o instanceof T.Matrix4 ? o.clone() : M4(o); if (this.base) m.premultiply(this.base); n3.getNormalMatrix(m); if (g.index) g = g.toNonIndexed(); const p = g.attributes.position, n = g.attributes.normal, f = typeof c === 'function', b = bone || [0, 0, 0], flip = m.determinant() < 0;
+      if (!f) col.set(c); for (let j = 0; j < p.count; j++) { const k = flip ? j - j % 3 + [0, 2, 1][j % 3] : j; v3.fromBufferAttribute(p, k); if (f) col.set(c(v3.x, v3.y, v3.z)); v3.applyMatrix4(m); this.p.push(v3.x, v3.y, v3.z); this.c.push(col.r, col.g, col.b); v3.fromBufferAttribute(n, k).applyMatrix3(n3).normalize(); this.n.push(v3.x, v3.y, v3.z); this.i.push(b[0], b[1] ?? b[0], 0, 0); this.w.push(1 - (b[2] || 0), b[2] || 0, 0, 0); } return this;
+    }
+    at(o, fn) { const was = this.base; this.base = was ? was.clone().multiply(M4(o)) : M4(o); fn(this); this.base = was; return this; }
+    geo(skin) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); if (skin) { g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(this.i), 4)); g.setAttribute('skinWeight', new T.Float32BufferAttribute(this.w, 4)); } return g; }
+    mesh(o = {}) { const m = new T.Mesh(this.geo(), o.mat || P.mat()); m.castShadow = o.cast !== false; m.receiveShadow = o.get !== false; return m; }
+  };
+  let mat = null; P.mat = () => mat = mat || new T.MeshLambertMaterial({ vertexColors: true });
+  const kept = {}, keep = (k, f) => kept[k] = kept[k] || f();
+  P.ball = (a = 20, b = 14) => keep('b' + a + '.' + b, () => new T.SphereGeometry(1, a, b));
+  P.cyl = (t = 1, b = 1, n = 18, open) => keep(['c', t, b, n, open ? 1 : 0].join(), () => new T.CylinderGeometry(t, b, 1, n, 1, !!open));
+  P.ring = (tube = .2, a = 10, b = 26, arc = Math.PI * 2) => keep(['r', tube, a, b, arc].join(), () => new T.TorusGeometry(1, tube, a, b, arc));
+  P.disc = (n = 28) => keep('d' + n, () => { const g = new T.CircleGeometry(1, n); g.rotateX(-Math.PI / 2); return g; });
+  // A box with round edges, w by h by d, r is how round.
+  P.box = (w, h, d, r = .08, n = r > .11 ? 2 : 1) => keep(['x', w, h, d, r, n].join(), () => {
+    r = Math.min(r, w / 2, h / 2, d / 2); const k = n * 2 + 1, g = new T.BoxGeometry(1, 1, 1, k, k, k).toNonIndexed(), p = g.attributes.position, q = g.attributes.normal, e = [w / 2 - r, h / 2 - r, d / 2 - r];
+    const grid = v => { const i = Math.round((v + .5) * k); return i <= n ? [-1, i / n - 1] : [1, (i - n - 1) / n]; }; // the middle cell stretches, the outer ones make the round edge
+    for (let j = 0; j < p.count; j++) { const s = [p.getX(j), p.getY(j), p.getZ(j)].map(grid), a = s.map(x => x[1] * Math.PI / 4).map(Math.tan), l = Math.hypot(...a) || 1, u = a.map(x => x / l); p.setXYZ(j, ...s.map((x, i) => x[0] * e[i] + u[i] * r)); q.setXYZ(j, ...u); } return g;
+  });
+  // A shape turned around its middle: [[radius, height], ...]
+  P.turn = (L, n = 24) => { const g = new T.LatheGeometry(L.map(q => new T.Vector2(q[0], q[1])), n); g.computeVertexNormals(); return g; };
+  // A tube along a curve. pts: [[x, y, z], ...], r: number or t => number
+  P.pipe = (pts, r = .05, n = 24, k = 8) => {
+    const C = new T.CatmullRomCurve3(pts.map(q => new T.Vector3(...q))), F = C.computeFrenetFrames(n, false), pos = [], nor = [], R = typeof r === 'function' ? r : () => r, at = (i, j) => { const c = C.getPointAt(i / n), a = j / k * Math.PI * 2, d = new T.Vector3().addScaledVector(F.normals[i], Math.cos(a)).addScaledVector(F.binormals[i], Math.sin(a)); pos.push(...c.addScaledVector(d, R(i / n)).toArray()); nor.push(d.x, d.y, d.z); };
+    for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) for (const [a, b] of [[0, 0], [0, 1], [1, 0], [0, 1], [1, 1], [1, 0]]) at(i + a, j + b); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); return g;
+  };
+  P.pic = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
+  P.tex = (w, h, f, o = {}) => { const t = new T.CanvasTexture(P.pic(w, h, f)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; if (o.rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...o.rep); } return t; };
+  P.mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k).getHex();
+})();
