@@ -6,6 +6,8 @@
   // A lump of shapes that becomes one mesh. at: { x, y, z, rx, ry, rz, s or sx, sy, sz }
   const M4 = (o = {}) => new T.Matrix4().compose(new T.Vector3(o.x || 0, o.y || 0, o.z || 0), new T.Quaternion().setFromEuler(new T.Euler(o.rx || 0, o.ry || 0, o.rz || 0, o.or || 'XYZ')), new T.Vector3(o.sx ?? o.s ?? 1, o.sy ?? o.s ?? 1, o.sz ?? o.s ?? 1));
   P.m4 = M4;
+  // Once the graphics chip has a shape, the phone's own copy is let go: that saves a lot of memory. If the chip ever loses everything, the whole view is built again.
+  const gone = function () { this.array = new this.array.constructor(0); };
   P.Lump = class {
     constructor() { this.p = []; this.n = []; this.c = []; this.i = []; this.w = []; this.base = null; }
     // c: a colour, or (x, y, z in the shape's own space) => colour. bone: [bone, other bone, share of the other]
@@ -14,7 +16,7 @@
       if (!f) col.set(c); for (let j = 0; j < p.count; j++) { const k = flip ? j - j % 3 + [0, 2, 1][j % 3] : j; v3.fromBufferAttribute(p, k); if (f) col.set(c(v3.x, v3.y, v3.z)); v3.applyMatrix4(m); this.p.push(v3.x, v3.y, v3.z); this.c.push(col.r, col.g, col.b); v3.fromBufferAttribute(n, k).applyMatrix3(n3).normalize(); this.n.push(v3.x, v3.y, v3.z); this.i.push(b[0], b[1] ?? b[0], 0, 0); this.w.push(1 - (b[2] || 0), b[2] || 0, 0, 0); } return this;
     }
     at(o, fn) { const was = this.base; this.base = was ? was.clone().multiply(M4(o)) : M4(o); fn(this); this.base = was; return this; }
-    geo(skin) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); if (skin) { g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(this.i), 4)); g.setAttribute('skinWeight', new T.Float32BufferAttribute(this.w, 4)); } return g; }
+    geo(skin) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); if (skin) { g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(this.i), 4)); g.setAttribute('skinWeight', new T.Float32BufferAttribute(this.w, 4)); } for (const k of "pnciw") this[k] = []; g.computeBoundingSphere(); for (const k in g.attributes) g.attributes[k].onUpload(gone); return g; }
     mesh(o = {}) { const m = new T.Mesh(this.geo(), o.mat || P.mat()); m.castShadow = o.cast !== false; m.receiveShadow = o.get !== false; return m; }
   };
   let mat = null; P.mat = () => mat = mat || new T.MeshLambertMaterial({ vertexColors: true });

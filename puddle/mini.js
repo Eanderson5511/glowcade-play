@@ -150,5 +150,35 @@
     // Little V stitches, only where the heart already is.
     knit9(g, x, y, r, k, m) { if (!this.st9) { this.st9 = P.pic(300, 300, q => { heart(q, 150, 150, 95, '#ff5f8f'); q.globalCompositeOperation = 'source-atop'; q.strokeStyle = '#ffa3c2'; q.lineWidth = 5; q.lineCap = 'round'; for (let a = 0; a < 15; a++) for (let b = 0; b < 15; b++) { const u = a * 21, v = b * 21; q.beginPath(); q.moveTo(u, v); q.lineTo(u + 9, v + 10); q.lineTo(u + 18, v); q.stroke(); } }); } const s = r / 95 * 300, top = y + m * .23 - m * .46 * k, f = Math.max(0, Math.min(1, (top - (y - s / 2)) / s)); if (f < 1) g.drawImage(this.st9, 0, 300 * f, 300, 300 * (1 - f), x - s / 2, y - s / 2 + s * f, s, s * (1 - f)); }
   }
-  P.mini = (k, box, o) => k === 'yarn' ? new Yarn(box, o) : k === 'fight' ? new Fight(box, o) : k === 'spell' ? new Spell(box, o) : k === 'stars' ? new Stars(box, o) : k === 'ride' ? new Ride(box, o) : new Count(box, { ...o, kind: k });
+  // The planets, big enough for small fingers. Tap one and it comes close, and Mom or Dad says what it is. After a few of them: can you find the right one?
+  const SPOTS = { sun: [50, 85, 44], mercury: [17, 73, 15], venus: [80, 70, 20], earth: [28, 57, 22], moon: [47, 50, 11], mars: [78, 52, 19], jupiter: [27, 35, 34], saturn: [74, 34, 36], uranus: [24, 15, 24], neptune: [72, 15, 23] };
+  class Planets extends Mini {
+    constructor(box, o) {
+      super(box, o, 'planets'); this.seen = {}; this.r = 0; this.qs = mixup(['mars', 'saturn', 'earth', 'jupiter', 'moon', 'sun']).slice(0, 3); const sk = P.pic(720, 1280, g => { const r = P.seed(31); for (let i = 0; i < 420; i++) { const b = r(); g.fillStyle = `rgba(255,255,255,${.25 + r() * .7})`; g.beginPath(); g.arc(r() * 720, r() * 1280, .7 + b * b * 2.4, 0, 7); g.fill(); } }); this.E.append(sk); this.F = el('div', 'pl-sys'); this.E.append(this.F); this.bs = {}; for (const n in SPOTS) { const [x, y, s] = SPOTS[n], b = btn('', 'pl-pla', () => this.tap(n)); b.dataset.p = n; b.style.cssText = `--x:${x};--y:${y};--s:${s}`; b.setAttribute('aria-label', n); b.append(o.W.pic('pl_' + n)); this.F.append(b); this.bs[n] = b; } this.say(['i3']);
+    }
+    big(n) { for (const k in this.bs) this.bs[k].classList.toggle('big', k === n); this.E.classList.toggle('one', !!n); clearTimeout(this.bt); }
+    tap(n) {
+      if (this.won) return; const b = this.bs[n]; if (this.q) { if (n === this.q) { this.won = 1; this.big(n); this.party(); this.r++; this.dots(3, this.r); this.say(['yes' + (1 + this.r % 3)], () => { this.big(''); this.won = 0; if (this.r >= 3) this.finish(); else this.next(); }); } else { this.snd('tap'); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); this.say(['pno', 'n' + n, 'pf' + this.q]); this.miss = (this.miss || 0) + 1; if (this.miss > 1) this.bs[this.q].classList.add('glow'); } return; }
+      this.snd('twink'); this.snd('note' + Object.keys(SPOTS).indexOf(n), .6); this.big(n); this.seen[n] = 1; b.classList.add('had'); const c = Object.keys(this.seen).length; this.say(['p' + n], () => { if (this.now9 !== n) return; this.big(''); if (c >= 4 && !this.q) this.next(); }); this.now9 = n;
+    }
+    next() { this.miss = 0; this.q = this.qs[this.r]; this.big(''); for (const k in this.bs) this.bs[k].classList.remove('glow', 'no'); this.dots(3, this.r); this.say(['pf' + this.q]); }
+    tick() { if (this.won || this.idle < 9) return; this.idle = 0; if (this.q) { this.bs[this.q].classList.add('glow'); this.say(['pf' + this.q]); } else { const n = Object.keys(SPOTS).find(k => !this.seen[k]); if (n) { this.bs[n].classList.remove('no'); this.bs[n].classList.add('glow'); this.after(2, () => this.bs[n].classList.remove('glow')); } this.say(['i3']); } }
+  }
+  // The Good Book. One page: a picture, a few big words, each said slowly and then the way it is spoken, and then the real verse, read by Mom or Dad.
+  class Book extends Mini {
+    constructor(box, o) { super(box, o, 'book'); this.i = o.page % P.BOOK.length; this.B9 = el('div', 'pl-bk'); this.E.append(this.B9); this.page(1); }
+    page(first) {
+      const Q = this.Q = P.BOOK[this.i], v = P.VERSE[Q.v], R = this.B9; R.textContent = ''; this.st = 0; this.done9 = 0; this.pic = el('div', 'pl-bkp'); const px = Q.pic === 'hearts2' ? 'hearts' : Q.pic; this.pic.append(['hearts', 'sun', 'star', 'flower'].includes(px) ? P.draw2(px, 320) : this.o.W.pic(px)); this.wr = el('div', 'pl-bkw n' + Q.w.length);
+      this.ws = Q.w.map((w, i) => { const b = btn('', 'pl-wd', () => this.tap(i)); b.setAttribute('aria-label', w.replace(/\|/g, '')); for (const c of w.split('|')) b.append(el('span', '', c)); this.wr.append(b); return b; }); this.vs = el('div', 'pl-bkv', el('p', '', '“' + v[1] + '”'), el('em', '', v[2])); R.append(this.pic, this.wr, this.vs); R.classList.add('turn'); this.snd('whoosh', .4);
+      this.busy = 1; this.say([...(first ? ['bk0'] : []), 'g' + this.i + 'b'], () => { this.busy = 0; this.glow(); }); this.sweep(first ? P.len('bk0') + .16 : 0);
+    }
+    // the words light up as the line is read
+    sweep(t0) { const n = this.ws.length, d = P.len('g' + this.i + 'b') / n; this.ws.forEach((b, i) => { this.after(t0 + i * d, () => b.classList.add('lit')); this.after(t0 + (i + 1) * d, () => b.classList.remove('lit')); }); }
+    glow() { this.ws.forEach((b, i) => b.classList.toggle('glow', i === this.st)); }
+    tap(i) { if (this.busy || this.done9) return; this.busy = 1; const b = this.ws[i], k = P.wordId(this.Q.w[i]), L = P.len('x_' + k), S9 = [...b.children]; this.snd('note' + i * 2, .6); b.classList.remove('glow'); S9.forEach((s, j) => { this.after(j * L / S9.length, () => s.classList.add('lit')); this.after((j + 1) * L / S9.length, () => s.classList.remove('lit')); }); this.after(L + .1, () => b.classList.add('lit')); this.say(['x_' + k, 'y_' + k], () => { b.classList.remove('lit'); b.classList.add('had'); this.busy = 0; while (this.st < this.ws.length && this.ws[this.st].classList.contains('had')) this.st++; if (this.st >= this.ws.length) this.read(); else this.glow(); }); }
+    read() { this.done9 = 1; this.party(); this.B9.classList.add('vv'); const v = 'v_' + this.Q.v; this.after(.8, () => { this.sweep(0); this.say(['g' + this.i + 'b', 'bk2', v, v + '2'], () => { this.party(); const go = btn('', 'pl-go bkgo', () => this.finish()); go.setAttribute('aria-label', 'Done'); go.append(P.draw2('hearts', 120)); this.E.append(go); this.idle = 0; this.end9 = 1; }); }); }
+    // nobody has to read: a word that waits for a while says itself
+    tick() { if (this.end9) { if (this.idle > 9) this.finish(); return; } if (this.busy || this.done9 || this.idle < 8) return; this.idle = 0; if (!this.nag) { this.nag = 1; this.say(['bk1']); } else this.tap(this.st); }
+  }
+  P.Mini = Mini; const D9 = {}; P.mini = (k, box, o) => k === 'dance' ? new (D9.c = D9.c || P.Dance(Mini))(box, o) : k === 'book' ? new Book(box, o) : k === 'planets' ? new Planets(box, o) : k === 'yarn' ? new Yarn(box, o) : k === 'fight' ? new Fight(box, o) : k === 'spell' ? new Spell(box, o) : k === 'stars' ? new Stars(box, o) : k === 'ride' ? new Ride(box, o) : new Count(box, { ...o, kind: k });
 })();
