@@ -9,7 +9,7 @@
     let G = null; const grid = () => { if (G) return G; G = new Uint8Array(NX * NZ); for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) G[j * NX + i] = M.free(X0 + (i + .5) * S, Z0 + (j + .5) * S, .27) ? 1 : 0; return G; };
     const cell = (x, z) => [Math.max(0, Math.min(NX - 1, Math.floor((x - X0) / S))), Math.max(0, Math.min(NZ - 1, Math.floor((z - Z0) / S)))], mid = (i, j) => [X0 + (i + .5) * S, Z0 + (j + .5) * S];
     // The closest place where somebody can stand.
-    M.near = (x, z) => { if (M.free(x, z, .27)) return [x, z]; const g = grid(); let best = null, d9 = 1e9; for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) if (g[j * NX + i]) { const [a, b] = mid(i, j), d = Math.hypot(a - x, b - z); if (d < d9) { d9 = d; best = [a, b]; } } return best || [x, z]; };
+    M.sky = (x, z) => x > X0 + .4 && x < X1 - .4 && z > Z0 + 1.7 && z < Z1 - .4; M.near = (x, z) => { if (M.free(x, z, .27)) return [x, z]; const g = grid(); let best = null, d9 = 1e9; for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) if (g[j * NX + i]) { const [a, b] = mid(i, j), d = Math.hypot(a - x, b - z); if (d < d9) { d9 = d; best = [a, b]; } } return best || [x, z]; };
     const clear = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(d / .2); for (let i = 1; i < n; i++) if (!M.free(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, .25)) return false; return true; };
     // A way there as a list of points, never null: if there is none, straight to the closest place.
     M.path = (x, z, tx, tz) => {
@@ -31,13 +31,13 @@
   });
   const wood = make({
     k: 'wood', X0: -20, X1: 20, Z0: -6, Z1: 13, WATER: [[-9.6, 8.6, 3.6, 2.4]],
-    at: { start: [-14.6, .2, PI], arch: [-15.4, -3.0], unicorn: [-6.6, -2.4, PI], tree: [1.6, -5.2], nest: [1.6, -2.1, PI], stand: [.1, -.8], queen: [-2.5, -1.5, PI], king: [4.1, -.9, PI] },
+    at: { start: [-14.6, .2, PI], arch: [-15.4, -3.0], unicorn: [-6.6, -2.4, PI], tree: [1.6, -5.2], nest: [1.6, -2.1, PI], stand: [.1, -.8], queen: [-2.5, -1.5, PI], king: [4.1, -.9, PI], glade: [14.6, 6.2], mossy: [10.0, -3.2], pip: [8.2, -2.1] },
     TRAIL: [],
     // Where a little star can hide: x, z, how high it peeps out
     HIDE: [['shrooms', -12.6, 3.9, 1.1], ['crystal', 6.2, 1.3, .95], ['hollow', -4.2, 9.4, .85], ['fern', 16.6, .2, .8], ['berry', 9.4, 9.9, 1.0], ['stump', -17.2, 7.4, .75]],
     PUDDLES: [[-3.2, 3.4, 1.0], [12.4, .9, 1.05], [6.8, 11.2, 1.0]],
     TOYS: { owl: [7.6, -3.4], drum1: [-10.8, 2.0], drum2: [-9.6, 2.9], drum3: [-11.0, 3.3], chime1: [12.4, -3.4], chime2: [13.4, -3.0], chime3: [14.3, -3.4], sheep: [7.4, 4.8], sheep2: [-6.4, 5.2], lily: [-9.0, 8.8], shrooms: [-12.6, 3.9], crystal: [6.2, 1.3], hollow: [-4.2, 9.4], fern: [16.6, .2], berry: [9.4, 9.9], stump: [-17.2, 7.4], tree: [1.6, -4.2] },
-    round: [[-2.5, -1.5, .35], [4.1, -.9, .35], [-15.4, -3.0, 1.0], [-6.6, -2.6, .75], [1.6, -4.9, 1.9], [1.6, -2.1, .85], [-12.6, 3.9, .7], [6.2, 1.3, .6], [-4.2, 9.4, .85], [16.6, .2, .6], [9.4, 9.9, .8], [-17.2, 7.4, .6], [7.6, -3.4, .4], [12.4, -3.4, .3], [13.4, -3.0, .3], [14.3, -3.4, .3], [18.6, 7.4, .9], [-18.8, 2.4, .8], [18.8, -3, .9], [13.8, 11.6, .9], [-14.6, 11.8, .9]], box: []
+    round: [[10.0, -3.4, 1.15], [8.2, -2.1, .28], [-2.5, -1.5, .35], [4.1, -.9, .35], [-15.4, -3.0, 1.0], [-6.6, -2.6, .75], [1.6, -4.9, 1.9], [1.6, -2.1, .85], [-12.6, 3.9, .7], [6.2, 1.3, .6], [-4.2, 9.4, .85], [16.6, .2, .6], [9.4, 9.9, .8], [-17.2, 7.4, .6], [7.6, -3.4, .4], [12.4, -3.4, .3], [13.4, -3.0, .3], [14.3, -3.4, .3], [18.6, 7.4, .9], [-18.8, 2.4, .8], [18.8, -3, .9], [13.8, 11.6, .9], [-14.6, 11.8, .9]], box: []
   });
   // Inside her castle, and inside the planetarium. The way out is always on the left.
   const castle = make({ k: 'castle', X0: -7.6, X1: 7.6, Z0: -5.2, Z1: 5.4, WATER: [], PUDDLES: [], HIDE: [], TRAIL: [], at: { start: [-5.2, -2.4, PI], door: [-5.6, -4.3], queen: [-1.55, -2.5, PI], king: [1.55, -2.5, PI], bed: [5.3, -2.7], mirror: [-3.6, -3.9], pray: [-5.6, 2.6], book: [3.15, -2.5], gleam: [0, 0] },
@@ -49,5 +49,9 @@
   // Boxes to pop, bubbles, and star coins up in the air: [what, x, z]
   lane.ITEMS = [['box', -14.4, 3.2], ['box', -13.2, 3.5], ['coin', -11.6, .4], ['bub', -9.0, 4.2], ['box', -5.8, 2.9], ['coin', -4.3, .9], ['bub', -1.8, 3.4], ['box', 1.6, 3.6], ['box', 2.7, 3.9], ['coin', 2.2, 1.4], ['bub', 5.6, 4.8], ['box', 8.4, 3.0], ['coin', 8.8, .5], ['bub', 11.6, 4.0], ['box', 13.2, 3.0], ['coin', 15.2, .9], ['box', 16.6, 4.6], ['bub', -19.4, 2.9]];
   wood.ITEMS = [['box', -13.0, 1.6], ['coin', -11.6, -.2], ['bub', -8.6, -1.0], ['box', -7.4, 2.2], ['coin', -5.0, .3], ['bub', -4.6, 6.2], ['box', -.6, 2.6], ['box', .6, 2.9], ['coin', 2.8, 1.6], ['bub', 4.2, 4.4], ['box', 8.2, 5.8], ['coin', 8.6, 2.2], ['box', 10.4, 3.9], ['bub', 13.6, 5.2], ['box', 15.2, 2.0], ['coin', 14.4, 2.9], ['box', -14.8, 6.0], ['bub', 1.4, 9.4]];
+  // Bouncy mushrooms, and the magic sparkles: a trail through the air from each mushroom, and a few on the ground. [x, how high, z]
+  const trail = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); return [[1.8, 2.95], [3.4, 2.9], [5, 2.6], [6.6, 2.3], [8.2, 2.0]].map(([q, y]) => [a[0] + (b[0] - a[0]) * q / d, y, a[1] + (b[1] - a[1]) * q / d]); };
+  lane.PADS = [[-10.6, 3.6], [8.6, 5.6], [-5.0, 8.4]]; lane.GEMS = [...trail(lane.PADS[0], [0, 3.2]), ...trail(lane.PADS[1], [18.6, 8.2]), ...trail(lane.PADS[2], [-14, 10.6]), [-20.2, .6, 1.6], [-2.6, .6, -1.6], [16.4, .6, -.6], [3.2, .6, 11.2], [-19.2, .6, 11.4]];
+  wood.PADS = [[-10.8, 5.4], [3.4, 7.4], [11.0, 3.6]]; wood.GEMS = [...trail(wood.PADS[0], [0, 5.6]), ...trail(wood.PADS[1], [13, 8.4]), ...trail(wood.PADS[2], [1, 3.0]), [-17.2, .6, .4], [-1.2, .6, 11.4], [9.6, .6, -.8], [17.2, .6, 4.6], [-7.4, .6, 11.8]];
   P.places = { lane, wood, castle, dome, ballet }; P.map = lane;
 })();

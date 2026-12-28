@@ -41,4 +41,6 @@
   P.pic = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
   P.tex = (w, h, f, o = {}) => { const t = new T.CanvasTexture(P.pic(w, h, f)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; if (o.rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...o.rep); } return t; };
   P.mix = (a, b, k) => new T.Color(a).lerp(new T.Color(b), k).getHex();
+  // A tree near the camera turns see-through while somebody stands behind it, so that she is never hidden.
+  P.fader = (g, x, z, r) => { const L = []; g.traverse(o => { if (o.material) { o.material = o.material.clone(); L.push(o.material); } }); let k = 1; return { x, z, step(f, dt) { const hid = f.z < z - .1 && z - f.z < 6.5 && Math.abs(f.x - x) < r + .35 && f.jy < 1.6, to = hid ? .3 : 1; if (k === to) return; k += (to - k) * Math.min(1, dt * 6); if (Math.abs(k - to) < .01) k = to; for (const m of L) { m.transparent = k < 1; m.opacity = k; m.depthWrite = k > .95; } } }; };
 })();
