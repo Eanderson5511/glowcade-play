@@ -2,7 +2,7 @@ Princess Adventure: what it is made with
 
 Pictures, people, creatures, places and clothes: drawn by the game itself from its own code. Nothing was loaded from anywhere else.
 
-Music (music/): twenty tunes written for this game (tools/puddle/music.py) and played by FluidSynth with the MuseScore_General
+Music (music/): twenty-one tunes written for this game (tools/puddle/music.py) and played by FluidSynth with the MuseScore_General
   sound font by S. Christian Collins, based on FluidR3 by Frank Wen. The sound font is under the MIT licence.
 Voices (voice/): made with the open speech model Kokoro 82M (model and voices: Apache License 2.0) through kokoro-onnx (MIT licence).
   They are made-up voices. No real person is imitated. The lines and settings are in story.js and tools/puddle/voices.py.
@@ -10,3 +10,6 @@ Voices (voice/): made with the open speech model Kokoro 82M (model and voices: A
 
 Magic mirror in the ballet school (pose/): MediaPipe Tasks Vision 0.10.21 and the Pose Landmarker (lite) model, both by Google, Apache License 2.0 (pose/LICENSE.txt).
 They run on the phone itself. The picture from the camera is never saved and never sent.
+
+Listening in the word meadow (ear/): PocketSphinx 5.1.1 by Carnegie Mellon University (BSD licence), its US English sound model by Alpha Cephei (BSD licence) and words from the CMU Pronouncing Dictionary (ear/LICENSE.txt).
+It runs on the phone itself, and only after a grown-up turns it on. What is said is never saved and never sent.

@@ -6,7 +6,15 @@
   const len = R.sayLen = l => { const q = R.LINES[l]; return q ? .85 + q[1].length * .068 : 2; }, kind = l => l.slice(l.indexOf('-') + 1), add = Array.prototype.push;
   const make0 = R.make; R.make = ps => { const st = make0(ps), k = st.tk = { q: [], till: -9, c: 0 }; st.ev.push = function (e) { if (e.k !== 'say') return add.call(this, e); const c = kind(e.l); if (CUT.has(c)) { k.q = k.q.filter(o => o.e.i < 0); k.till = k.c + len(e.l) + 1.5; return add.call(this, e); } if (CHAT.has(c) && (k.q.length || k.c < k.till - 1)) return this.length; if (k.q.some(o => o.e.l === e.l)) return this.length; k.q.push({ e, w: 0, ph: st.ph }); return this.length; }; return st; };
   const step0 = R.step; R.step = (st, dt) => {
-    const r = step0(st, dt), k = st.tk; if (k) k.c += dt; if (!k || !k.q.length || st.over) return r; const film = FILM[st.ph];
+    const r = step0(st, dt), k = st.tk; if (k) k.c += dt; if (!k || st.over) return r; const c = st.cn;
+    if (!k.q.length && WAIT[st.ph] && k.c >= k.till - .2) {
+      const L = st.q.filter(q => q[2] === st.ph || q[2] === undefined), n = L.length ? L.reduce((a, b) => b[0] < a[0] ? b : a) : null;
+      // while everybody watches one person's moment, the next line of the story is already spoken
+      if (c) { if (c.k === 'me' && !c.pl && c.id !== 'photo' && c.t > 3.8 && c.t < 6.4 && n) { const f = L.filter(q => q[1].s9 === 2 && q[0] - st.t < 60).sort((a, b) => a[0] - b[0])[0] || (n[1].s9 && n[0] - st.t < 16 ? n : null); if (f) { c.pl = 1; st.q.splice(st.q.indexOf(f), 1); f[1](st); } } }
+      // nobody talks and nobody has anything to do: the clock runs quicker until the next thing happens
+      else if (n && !st.vote && (!st.jb || st.jb.all) && !st.man && !st.mo && (!st.g[0] || st.g[0].id === 'snack' || st.g[0].id === 'cop') && !(st.ph === 'cop' && st.T < 15.5) && !(st.ph === 'ask' && st.T > 56)) { const x = Math.min(dt * 1.8, n[0] - st.t - .1); if (x > 0) { for (const q of L) q[0] -= x; st.T += x; } }
+    }
+    if (!k.q.length) return r; const film = FILM[st.ph];
     // left over from another place, or small talk that waited too long
     k.q = k.q.filter(o => { o.w += dt; const mate = o.e.i >= 0; return o.ph === st.ph ? !(mate && o.w > (film ? 1.6 : WAIT[st.ph] ? 40 : 9)) : !mate && o.w < 6; }); if (!k.q.length) return r;
     if (k.c >= k.till) { const o = k.q.shift(); o.e.n = ++st.en; add.call(st.ev, o.e); if (st.ev.length > 40) st.ev.shift(); k.till = k.c + len(o.e.l) + (film ? SHORT : GAP); return r; }
