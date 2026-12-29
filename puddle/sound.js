@@ -4,7 +4,7 @@
 (() => {
   const P = globalThis.PL, N = n => 440 * 2 ** ((n - 69) / 12);
   // Recorded music for a part of the game, if there is any: { lane: 'music/lane.mp3', ... }. Without it the tunes below play.
-  P.MUSIC = P.MUSIC || Object.fromEntries(['title', 'lane', 'wood', 'seek', 'tender', 'parade', 'portal', 'glow', 'castle', 'dome', 'night', 'battle', 'movie', 'ballet', 'cloud', 'race', 'space', 'dive', 'bakery', 'paper', 'plot', 'farm', 'snake', 'sling', 'arcade', 'sea1', 'sea2', 'sea3'].map(k => [k, 'music/' + k + '.mp3']));
+  P.MUSIC = P.MUSIC || Object.fromEntries(['title', 'lane', 'wood', 'seek', 'tender', 'parade', 'portal', 'glow', 'castle', 'dome', 'night', 'battle', 'movie', 'ballet', 'cloud', 'race', 'space', 'dive', 'bakery', 'paper', 'plot', 'farm', 'snake', 'sling', 'arcade', 'sea1', 'sea2', 'sea3', 'sea4', 'sea5', 'sea6', 'sea7'].map(k => [k, 'music/' + k + '.mp3']));
   // Tunes: chords as scale steps, a melody that is made up as it goes from the notes of the chord, and how fast.
   const TUNES = {
     title: { bpm: 104, key: 60, ch: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14], [0, 4, 7]], lead: .62, bass: 1, shake: .5, v: .9 },

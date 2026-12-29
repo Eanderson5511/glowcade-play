@@ -10,6 +10,10 @@ Famous old music, printed long ago and free for everybody (tools/puddle/classic.
   music/sea1.mp3: Franz Schubert, The Trout (Die Forelle). Notes from the Mutopia Project, set by Maurizio Tomasi, CC0.
   music/sea2.mp3: Wolfgang Amadeus Mozart, theme of the Sonata in A major (K. 331). Notes from the Mutopia Project, set by Stelios Samelis, CC0.
   music/sea3.mp3: Felix Mendelssohn, Venetian Boat Song (opus 30 no. 6). Notes from the Mutopia Project, set by Ryan Prince, CC0.
+  music/sea4.mp3: Pyotr Tchaikovsky, January from The Seasons (opus 37a no. 1). Notes from the Mutopia Project, set by Till Rettig, CC0.
+  music/sea5.mp3: Wolfgang Amadeus Mozart, Rondo alla Turca (K. 331). Notes from the Mutopia Project, set by Rune Zedeler and Chris Sawer, CC0.
+  music/sea6.mp3: Erik Satie, Gymnopedie no. 2. Notes from the Mutopia Project, set by Evin Robertson, CC0.
+  music/sea7.mp3: Franz Schubert, An den Mond (D 296). Notes from the Mutopia Project, set by Ph. Raynaud, CC0.
   music/arcade.mp3: Scott Joplin, Something Doing. Notes from the Mutopia Project, set by Benjamin Bloomfield, CC0.
   music/dome.mp3: Claude Debussy, Clair de Lune. Notes from the Mutopia Project, set by Keith OHara, CC0.
   music/ballet.mp3: Frederic Chopin, Grande Valse Brillante (opus 18). Notes from the Mutopia Project, set by Michael Tyznik, CC0.
