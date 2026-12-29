@@ -74,11 +74,11 @@
   };
   // things you do in a place; o.auto: a computer friend did it
   const act = R.act = (st, p, s) => {
-    const D = st.done; if (D[s]) return; if (st.ph === 'walk' && s === 'booth' && st.f.ring) { D.booth = 1; st.f.ring = 0; EV(st, 'did', { s, i: st.p.indexOf(p) }); say(st, 'phone', 'p1'); later(st, 6.6, () => { EV(st, 'scare', { i: st.p.indexOf(p), at: 'booth' }); goal(st, 'walk', 'Walk to the gas station', 'stay together'); }); later(st, 9.4, () => say(st, next(st, []), 'man')); return; }
+    const D = st.done; if (D[s]) return; if (st.ph === 'walk' && s === 'booth' && st.f.ring) { D.booth = 1; st.f.ring = 0; EV(st, 'did', { s, i: st.p.indexOf(p) }); say(st, 'phone', 'p1'); later(st, 4.2 + Math.random() * 5.6, () => { EV(st, 'scare', { i: st.p.indexOf(p), at: 'booth' }); goal(st, 'walk', 'Walk to the gas station', 'stay together'); }); later(st, 9.4, () => say(st, next(st, []), 'man')); return; }
     if (st.ph !== 'gas') return; const g = st.g[0] && st.g[0].id; if (s === 'coffee') { D.coffee = 1; EV(st, 'did', { s, i: st.p.indexOf(p) }); return; } if (s !== g) return; D[s] = 1; st.idle = 0; EV(st, 'did', { s, i: st.p.indexOf(p) });
     if (s === 'bell') { later(st, 1.4, () => say(st, next(st, []), 'none')); later(st, 4.4, () => goal(st, 'tire', 'Find a tire', 'try the back room', 'tire')); goal(st); }
     if (s === 'tire') { goal(st); later(st, 1.3, () => { st.f.power = 0; st.f.sign = 0; EV(st, 'dark'); }); later(st, 3.2, () => say(st, next(st, []), 'out')); later(st, 4.5, () => goal(st, 'power', 'Turn the power back on', 'the breaker is in the back room', 'power')); later(st, 7, () => { const m = mark('man1'); st.man = { on: 1, x: m[0], z: m[1], a: 1.57, still: 1 }; EV(st, 'glass'); }); later(st, 13, () => say(st, next(st, []), 'dark')); }
-    if (s === 'power') { goal(st); st.man = null; later(st, 1.1, () => { st.f.power = 1; EV(st, 'power'); }); later(st, 2.3, () => { EV(st, 'scare', { i: st.p.indexOf(p), at: 'store' }); }); later(st, 6, () => { goal(st, 'wall', 'What is on that wall?', 'behind you', 'wall'); }); }
+    if (s === 'power') { goal(st); st.man = null; later(st, 1.1, () => { st.f.power = 1; EV(st, 'power'); }); later(st, 1.7 + Math.random() * 2.6, () => { EV(st, 'scare', { i: st.p.indexOf(p), at: 'store' }); }); later(st, 6, () => { goal(st, 'wall', 'What is on that wall?', 'behind you', 'wall'); }); }
     if (s === 'wall') { goal(st); later(st, 1.5, () => say(st, next(st, []), 'wall')); later(st, 6.5, () => say(st, next(st, []), 'wall')); later(st, 12, () => { st.f.cop = 1; st.f.sign = 1; EV(st, 'siren2'); goal(st, 'out', 'Go outside', 'somebody is here'); }); later(st, 15, () => say(st, next(st, []), 'go')); }
   };
 

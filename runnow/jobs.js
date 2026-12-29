@@ -28,7 +28,7 @@
   const finish = (st, p, id, help) => {
     const J = st.jb, j = J && !J.all && J.L.find(q => q.id === id && !q.n); if (!j) return false; j.n = 1; const i = st.p.indexOf(p); st.done[id] = 1; st.idle = 0; if (p) { p.jd = (p.jd || 0) + 1; } EV(st, 'job', { s: id, i, j: J.k, o: j.i }); const n = J.L.filter(q => q.n).length; if (DO[id]) DO[id](st, p, n); if (st.jo.each) st.jo.each(st, p, n, id);
     if (help && p) say(st, p, 'jhl'); else if (p && !p.bot ? n % 2 : n === 2 || n === 4) { if (st.t - (st.jsay || -9) > 6 && !st.jo.hush) { st.jsay = st.t; S(st, .7, () => say(st, p, Math.random() < .5 ? 'jba' : 'jbb')); } }
-    if (n === J.L.length) { J.all = 1; J.t1 = st.t; if (!st.jo.hush && !st.jo.quiet) S(st, 1.3, () => say(st, next(st, [p]), 'jal')); const f = st.jo.done; if (f) S(st, st.jo.quiet || st.jo.hush ? .3 : 1.0, () => f(st)); st.p.forEach(q => { q.bz = 0; }); } return true;
+    if (n === J.L.length) { J.all = 1; J.t1 = st.t; if (!st.jo.hush && !st.jo.quiet) S(st, 1.3, () => say(st, next(st, [p]), 'jal')); const f = st.jo.done, k7 = J.k; S(st, .9, () => R.scene7 ? R.scene7(st, k7, f) : f && f(st)); st.p.forEach(q => { q.bz = 0; }); } return true;
   };
   R.job = finish; const left = st => st.jb ? st.jb.L.filter(j => !j.n) : [];
   // ends a stage early: what is left gets done at once
