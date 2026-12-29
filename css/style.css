@@ -79,7 +79,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .host .crewbar{pointer-events:none}
 
 /* An upright phone: the game sits above the controller instead of beside it. */
-@media (max-aspect-ratio:1/1){.host.side{--u:calc(100vw/160)}.side .stage,.side .ui{right:0;bottom:auto;width:100%;height:56.25vw}.sidepad{left:0;right:0;top:56.25vw;width:100%;height:calc(100% - 56.25vw)}.side .row,.side .gm,.side .crewbar,.side .acts>:not(.here){display:none}.host.side .acts .here{font-size:13px;padding:8px 14px}}
+@media (max-aspect-ratio:1/1){.host.side{--u:calc(100vw/160)}.side .stage,.side .ui{right:0;bottom:auto;width:100%;height:56.25vw}.sidepad{left:0;right:0;top:56.25vw;width:100%;height:calc(100% - 56.25vw)}.side .row,.side .gm,.side .crewbar,.side .pick .acts>:not(.here){display:none}.host.side .acts .here{font-size:13px;padding:8px 14px}}
 .gt,.howto h1,.pad h2{overflow-wrap:anywhere}
 
 /* An invitation: the code is already in the link, so it stays out of sight. */
@@ -111,3 +111,35 @@ body.watch .tvs{display:none}/* no big screen, so no sound of its own to bring o
 @media (max-height:480px){.tlist{height:26vh}.talkp .card{padding-top:9px;gap:6px}.talkp .tt h2{font-size:17px}.talkp:not(.small) .mini{min-height:32px;padding:6px 12px}}
 /* ---------- the games on the first screen ---------- */
 .h2t .hg{padding:0;overflow:hidden;gap:0;background:#22384c;box-shadow:0 8px 22px rgba(0,0,0,.3)}.hg i{display:block;aspect-ratio:1;width:100%}.h2t .hg b{color:#fff6e3;font-size:17px;line-height:1.15;padding:12px 14px 15px;min-height:66px}
+
+/* How to play */
+.how{position:fixed;inset:0;z-index:60;background:rgba(8,12,22,.8);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));color:#fff6e3;touch-action:pan-y;--k:clamp(15px,min(2.1vw,3.4vh),40px)}
+.how-c{position:relative;width:100%;max-width:calc(var(--k)*29);max-height:100%;background:#1c2f45;border-radius:calc(var(--k)*1.6);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+.how-art{flex:0 1 auto;min-height:0;background:radial-gradient(120% 100% at 50% 0,#3a6a94,#1f3a55);display:flex;justify-content:center;padding:calc(var(--k)*2.9) calc(var(--k)*.6) calc(var(--k)*.8)}
+.how-art svg{width:100%;max-height:44vh;font-family:"Unbounded",sans-serif;font-weight:800}
+.how-b{flex:0 0 auto;display:flex;flex-direction:column;padding:calc(var(--k)*1.1) calc(var(--k)*1.3) calc(var(--k)*1.1);gap:calc(var(--k)*.6)}
+.how h2{font-family:"Unbounded";font-weight:800;font-size:calc(var(--k)*1.4);letter-spacing:-.02em;line-height:1.15;margin:0;color:var(--honey)}
+.how-t{display:flex;flex-direction:column;gap:calc(var(--k)*.45);overflow-y:auto}
+.how-t p{margin:0;font-size:calc(var(--k)*1.07);line-height:1.36;font-weight:500}.how-t b{font-weight:800}
+.how-n{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.how .how-n button,.how .how-x{font-size:calc(var(--k)*1.05);font-weight:800;border-radius:99px;padding:calc(var(--k)*.75) calc(var(--k)*1.1);white-space:nowrap;min-height:44px;color:#fff6e3;background:rgba(255,246,227,.14);margin:0;flex:none;width:auto}
+.how .how-n .go{background:var(--honey);color:#241705}.how button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.how .how-c .how-x{position:absolute;right:calc(var(--k)*.6);top:calc(var(--k)*.5);min-height:40px;padding:calc(var(--k)*.4) calc(var(--k)*1);background:rgba(8,14,24,.6);font-size:calc(var(--k)*.95)}
+.how-dots{display:flex;gap:calc(var(--k)*.3)}.how-dots i{width:calc(var(--k)*.5);height:calc(var(--k)*.5);border-radius:9px;background:rgba(255,246,227,.28)}.how-dots .on{background:var(--honey)}
+@media (orientation:landscape) and (max-height:560px){.how-c{flex-direction:row;max-width:860px;height:100%;max-height:400px}.how-art{flex:1 1 46%;align-items:center;padding:12px}.how-art svg{max-height:100%}.how-b{flex:1 1 54%;min-height:0;padding:50px 18px 14px}.how-t{flex:1;min-height:0!important}.how{--k:14px}}
+.how-o{display:flex;justify-content:center}.how-o .mini{align-self:center}
+.how-o.new{flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px;background:rgba(127,214,255,.16);border:2px solid rgba(127,214,255,.6);border-radius:22px;padding:14px 16px}.how-o.new span{flex:1 1 100%;font-size:15.5px;line-height:1.35}.how-o.new b{display:block;font-size:18px;font-weight:800}.how-o.new .go{padding:12px 22px;font-size:16px}
+.hwb{align-self:center;margin:10px auto 0;padding:11px 18px;border-radius:99px;background:rgba(255,246,227,.14);font-weight:700}.jf .hwb{grid-column:1/-1;margin:0 auto}
+.how-tap{animation:howTap 1.8s ease-in-out infinite}.how-two{animation:howTwo 4s ease-in-out infinite}.how-ring{animation:howRing 1.8s ease-out infinite}
+.how-fly{animation:howFly 3.2s ease-in-out infinite}.how-far{animation-name:howFar;animation-delay:.5s}.how-hop{animation:howHop 1.4s ease-in-out infinite}.how-beat{animation:howBeat 1.4s ease-in-out infinite}.how-steer{animation:howSteer 2.2s ease-in-out infinite}.how-turn{animation:howTurn 3s linear infinite}
+@keyframes howTap{0%,100%{transform:translateY(6px)}50%{transform:translateY(0)}}
+@keyframes howTwo{0%,40%{transform:translateX(0)}50%,90%{transform:translateX(128px)}100%{transform:translateX(0)}}
+@keyframes howRing{0%,40%{opacity:0;transform:scale(.5)}55%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
+@keyframes howFly{0%{transform:translate(60px,46px);opacity:0}15%{opacity:1}70%{transform:translate(178px,42px);opacity:1}90%,100%{transform:translate(178px,42px);opacity:0}}
+@keyframes howFar{0%{transform:translate(60px,46px);opacity:0}15%{opacity:1}70%{transform:translate(286px,42px);opacity:1}90%,100%{transform:translate(286px,42px);opacity:0}}
+@keyframes howHop{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}
+@keyframes howBeat{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes howSteer{0%,100%{transform:translateX(-7px)}50%{transform:translateX(7px)}}
+@keyframes howTurn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.how *{animation:none!important}.how-fly{transform:translate(118px,46px)}.how-far{transform:translate(230px,46px)}}
+@media (max-width:345px) and (orientation:portrait){.how{--k:13.3px}}

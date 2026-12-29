@@ -31,8 +31,8 @@
 
     // ---------- spoken lines ----------
     // Only the last lines and the last two tunes stay unpacked: together they would take hundreds of megabytes of a phone's memory. The files themselves stay in the browser's own store.
-    // One spoken line as a file. A page can also bring all the lines in one file, with a list of where each one starts (P.PACK).
-    line(id) { const get = f => fetch(this.o.base + f + (this.o.ver || '')).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); if (!P.PACK) return get('voice/' + id + '.mp3'); const q = P.PACK[id]; if (!q) return Promise.reject(0); P.pk9 = P.pk9 || get('voice/all.mp3').catch(e => { P.pk9 = null; throw e; }); return P.pk9.then(b => b.slice(q[0], q[0] + q[1])); }
+    // One spoken line as a file. A page can also bring the lines in a few bigger files, with a list of where each one starts (P.PACK).
+    line(id) { const get = f => fetch(this.o.base + f + (this.o.ver || '')).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); if (!P.PACK) return get('voice/' + id + '.mp3'); const q = P.PACK[id]; if (!q) return Promise.reject(0); const K = P.pk9 = P.pk9 || {}, n = q.length > 2 ? 'all' + q[2] : 'all'; K[n] = K[n] || get('voice/' + n + '.mp3').catch(e => { K[n] = null; throw e; }); return K[n].then(b => b.slice(q[0], q[0] + q[1])); }
     need(L) { const q = this.kq = (this.kq || []).filter(id => !L.includes(id)).concat(L.filter(id => P.LINES[id])); while (q.length > 90) delete this.v[q.shift()]; for (const id of L) if (P.LINES[id] && !this.v[id] && this.on) this.v[id] = this.line(id).then(b => this.ac.decodeAudioData(b)).catch(() => { setTimeout(() => { delete this.v[id]; }, 4000); return null; }); }
     hush() { if (this.sp) try { this.sp.stop(); } catch (e) { } this.sp = null; this.sn = (this.sn || 0) + 1; try { if (this.own) speechSynthesis.cancel(); } catch (e) { } this.own = 0; if (this.duck) this.duck.gain.setTargetAtTime(1, this.ac.currentTime, .3); }
     async speak(id) {
