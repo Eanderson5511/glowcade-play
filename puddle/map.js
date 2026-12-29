@@ -31,7 +31,7 @@
   });
   const wood = make({
     k: 'wood', X0: -20, X1: 20, Z0: -6, Z1: 13, WATER: [[-9.6, 8.6, 3.6, 2.4]],
-    at: { start: [-14.6, .2, PI], arch: [-15.4, -3.0], unicorn: [-6.6, -2.4, PI], tree: [1.6, -5.2], nest: [1.6, -2.1, PI], stand: [.1, -.8], queen: [-2.5, -1.5, PI], king: [4.1, -.9, PI], glade: [14.6, 6.2], mossy: [10.0, -3.2], pip: [8.2, -2.1], magice: [-1.2, 4.6], scales: [7.8, 6.8], bugs: [.3, 7.9], wordsw: [2.8, 3.1] },
+    at: { start: [-14.6, .2, PI], arch: [-15.4, -3.0], unicorn: [-6.6, -2.4, PI], tree: [1.6, -5.2], nest: [1.6, -2.1, PI], stand: [.1, -.8], queen: [-2.5, -1.5, PI], king: [4.1, -.9, PI], glade: [14.6, 6.2], mossy: [10.0, -3.2], pip: [8.2, -2.1], magice: [-1.2, 4.6], scales: [7.8, 6.8], bugs: [.3, 7.9], frogs: [-5.6, 5.6], wordsw: [2.8, 3.1] },
     TRAIL: [],
     // Where a little star can hide: x, z, how high it peeps out
     HIDE: [['shrooms', -12.6, 3.9, 1.1], ['crystal', 6.2, 1.3, .95], ['hollow', -4.2, 9.4, .85], ['fern', 16.6, .2, .8], ['berry', 9.4, 9.9, 1.0], ['stump', -17.2, 7.4, .75]],

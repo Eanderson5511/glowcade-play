@@ -13,6 +13,16 @@ Famous old music, printed long ago and free for everybody (tools/puddle/classic.
   music/race.mp3: Johann Strauss, Thunder and Lightning. Notes from the Mutopia Project, set by Stan Sanderson, CC0.
   music/cloud.mp3: Gabriel Faure, Berceuse from Dolly. Notes from the Mutopia Project, set by Mike Blackstock, CC0.
   music/farm.mp3: Friedrich Burgmuller, La Pastorale (opus 100 no. 3). Notes from the Mutopia Project, set by Bas Wassink, CC0.
+  music/bakery.mp3: Johannes Brahms, Waltz (opus 39 no. 15). Notes from the Mutopia Project, set by Brian D. Rude, CC0.
+  music/paper.mp3: Robert Schumann, Of Foreign Lands and People. Notes from the Mutopia Project, set by Ying-Chun Liu, CC0.
+  music/seek.mp3: Muzio Clementi, Sonatina (opus 36 no. 1). Notes from the Mutopia Project, set by Brian D. Rude, CC0.
+  music/tender.mp3: Johann Sebastian Bach, Air (BWV 1068). Notes from the Mutopia Project, set by Mike Blackstock, CC0.
+  music/space.mp3: Frederic Chopin, Etude (opus 25 no. 1). Notes from the Mutopia Project, set by Roland Goretzki, CC0.
+  music/night.mp3: Erik Satie, Gymnopedie no. 1. Notes from the Mutopia Project, set by Evin Robertson, CC0.
+  music/battle.mp3: Edvard Grieg, In the Hall of the Mountain King. Notes from the Mutopia Project, set by Coyau, CC0.
+  music/dive.mp3: Edvard Grieg, Wedding Day at Troldhaugen. Notes from the Mutopia Project, set by David Whipple, CC0.
+  music/parade.mp3: Pyotr Tchaikovsky, March of the Wooden Soldiers. Notes from the Mutopia Project, CC0.
+  music/plot.mp3: Christian Petzold, Minuet in G. Notes from the Mutopia Project, set by Moulun Stephane, CC0.
 Voices (voice/): made with the open speech model Kokoro 82M (model and voices: Apache License 2.0) through kokoro-onnx (MIT licence).
   They are made-up voices. No real person is imitated. The lines and settings are in story.js and tools/puddle/voices.py.
 3D drawing: three.js, MIT licence. Lettering: Unbounded and Figtree, SIL Open Font License.
