@@ -54,6 +54,7 @@
   const CAST = { growl: ['Hey, {n}!', .3, 1, .6], minion: ['{n}!', 1.8, 1.15, 1.5], vamp: ['Ah, {n}!', .8, .9, .85], yeti: ['Hmph, {n}.', .4, .9, .55], snoot: ['Oh, {n}!', 1.2, .95, 1.15], surf: ['Yo, {n}!', .9, .9, .95], robot: ['Hello, {n}.', 1.6, .9, 1.35], giant: ['{n}!', .1, .75, .42], squid: ['My dear {n}!', .7, .9, .8], knight: ['Sir {n}!', .6, .95, .7], boss: ['{n}!', .3, .85, .5], gang: ['Hey, {n}!', 1.6, 1.15, 1.3], me0: ['', .9, 1, .8], me1: ['', 1.2, 1, 1.2], me2: ['', 1.4, 1, 1.35], me3: ['', 1.8, 1, 1.6] };
   // Every racer keeps the same character from race to race. It goes by the robot's name, never by what its driver looks like. TWIN: a level whose boss is that same kind of creature.
   const PART = { Bolt: 'surf', Gizmo: 'robot', Turbo: 'snoot', Widget: 'minion', Sprocket: 'squid', Nitro: 'yeti', Zippy: 'minion', Pogo: 'knight', Dash: 'vamp', Rocky: 'giant', Fizz: 'robot', Ziggy: 'surf', Grim: 'growl', Snarl: 'growl', Vex: 'vamp', Fang: 'vamp', Creep: 'squid', Rusty: 'knight', Scowl: 'yeti', Bash: 'giant' }, TWIN = { jingle: 'yeti', siege: 'squid', tower: 'knight', coral: 'squid' };
+  G.partOf = n => PART[n] || 'growl';
   // The packs of recordings there are (snd/voice): the cast, and one for each level.
   const PACKS = ['general', 'me', ...Object.keys(LINES).filter(k => LINES[k].boss)];
   // A line travels as a short key, like "growl.pass:2" or "zoo.boss:3", with a + when the name is called first, so a phone can look it up and put its own player's name in.
@@ -65,7 +66,7 @@
   class Watch {
     constructor() { this.side = {}; this.next = {}; this.owe = {}; this.mine = {}; this.fell = {}; this.gab = 0; this.duo = null; this.seen = 0; }
     say(s, evs, p, q, kind) {
-      if (s.t < 5 || s.t < (this.next[p.id] || 0) || p.fin || p.bot) return; const D = s.T && s.T.def, lv = D ? D.id : s.tr, mean = kind === 'pass' || kind === 'hit' || kind === 'wreck'; let who = q.boss ? 'boss' : q.gang || q.bad && !(D && D.crew) && LINES[lv] ? 'gang' : ''; // where a level has no helpers of its own, the bad racers are the gang
+      if (s.t < 5 || s.t < (this.next[p.id] || 0) - (p.rv && p.rv === q.id ? 6 : 0) || p.fin || p.bot) return; const D = s.T && s.T.def, lv = D ? D.id : s.tr, mean = kind === 'pass' || kind === 'hit' || kind === 'wreck'; let who = q.boss ? 'boss' : q.gang || q.bad && !(D && D.crew) && LINES[lv] ? 'gang' : ''; // where a level has no helpers of its own, the bad racers are the gang
       if (who) who = lv + '.' + (mean ? who : who === 'boss' ? 'lost' : 'oops'); else { who = PART[q.n] || Object.keys(CAST)[Math.max(0, s.p.indexOf(q)) % 10]; if (TWIN[lv] === who) who = q.bad ? 'growl' : 'snoot'; who += '.' + kind; }
       const l = choose(who, named(p.n)); if (!l) return;
       this.next[p.id] = s.t + 10 + R() * 6; evs.push({ k: 'tease', p: p.id, q: q.id, l, c: q.boss ? 2 : q.i9 ?? Math.max(0, s.p.indexOf(q)), n: named(p.n), w: q.boss || q.gang ? q.n : '' }); if (mean) this.owe[p.id + q.id] = 1; else delete this.owe[p.id + q.id];
@@ -90,7 +91,7 @@
       for (const id of ids) { const p = get(id); if (!p || p.fin) continue; const S = this.side[id] = this.side[id] || {}; if (p.dead > 0 || p.hid) { if (p.hid) this.fell[id] = 1; this.side[id] = {}; continue; }
         // which side of the player somebody is on now: 1 or -1 when they have just gone past
         const past = (k, g, off) => { if (off || abs(g) > 60) { delete S[k]; return 0; } const now = g > 3 ? 1 : g < -3 ? -1 : 0, was = S[k]; if (!now) return 0; S[k] = now; return was && was !== now && abs(g) <= 25 ? now : 0; };
-        for (const q of s.p) { if (q === p || !q.bot) continue; const k = past(q.id, q.s - p.s, q.dead > 0 || q.fin); if (k > 0) { if (q.bad || R() < .7) this.say(s, evs, p, q, 'pass'); } else if (k && (this.owe[id + q.id] || R() < .3)) this.say(s, evs, p, q, 'back'); }
+        for (const q of s.p) { if (q === p || !q.bot) continue; const k = past(q.id, q.s - p.s, q.dead > 0 || q.fin); if (k > 0) { if (q.bad || R() < .7) this.say(s, evs, p, q, 'pass'); } else if (k && (this.owe[id + q.id] || p.rv === q.id || R() < .3)) this.say(s, evs, p, q, 'back'); }
         for (const a of s.acts) { if (a.k !== 'mob') continue; const k = past('m' + a.id, T.gapTo(p.s, a.s), a.down); if (k && R() < (k > 0 ? .5 : .2)) this.say(s, evs, p, { id: 'm' + a.id, gang: 1, i9: (a.i | 0) % 20, n: C.mob ? C.mob.name : '' }, k > 0 ? 'pass' : 'back'); } }
       this.chat(s, evs, ids);
     }
