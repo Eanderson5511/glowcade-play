@@ -8,6 +8,8 @@ Famous old music, printed long ago and free for everybody (tools/puddle/classic.
   music/snake.mp3: Edvard Grieg, Anitra's Dance (opus 46 no. 3). Notes from the Mutopia Project, set by Deborah Lowrey, CC0.
   music/sling.mp3: Claude Debussy, First Arabesque. Notes from the Mutopia Project, CC0.
   music/sea1.mp3: Franz Schubert, The Trout (Die Forelle). Notes from the Mutopia Project, set by Maurizio Tomasi, CC0.
+  music/sea2.mp3: Wolfgang Amadeus Mozart, theme of the Sonata in A major (K. 331). Notes from the Mutopia Project, set by Stelios Samelis, CC0.
+  music/sea3.mp3: Felix Mendelssohn, Venetian Boat Song (opus 30 no. 6). Notes from the Mutopia Project, set by Ryan Prince, CC0.
   music/arcade.mp3: Scott Joplin, Something Doing. Notes from the Mutopia Project, set by Benjamin Bloomfield, CC0.
   music/dome.mp3: Claude Debussy, Clair de Lune. Notes from the Mutopia Project, set by Keith OHara, CC0.
   music/ballet.mp3: Frederic Chopin, Grande Valse Brillante (opus 18). Notes from the Mutopia Project, set by Michael Tyznik, CC0.
