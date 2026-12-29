@@ -21,8 +21,10 @@
   // In the lobby and on the results a gamepad picks and starts the game.
   function steer(r, was) { const n = r & ~was; if (S.phase === 'lobby') { if (n & 4) A.act({ k: 'step', d: -1 }); else if (n & 8) A.act({ k: 'step', d: 1 }); else if (n & (32 | 16 | 128)) A.act({ k: 'play' }); } else if (S.phase === 'results') { if (n & (32 | 128)) A.act({ k: 'again' }); else if (n & 16) A.act({ k: 'lobby' }); } }
 
+  // Once for every picture, and by the clock when pictures are slow to come: a quick press must not fall between two of them.
+  let pollT = 0; const pollR = () => { requestAnimationFrame(pollR); poll(); }, pollS = () => { if (performance.now() - pollT > 24) poll(); };
   function poll() {
-    requestAnimationFrame(poll); let l = []; try { l = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (e) { } const now = new Set();
+    pollT = performance.now(); let l = []; try { l = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (e) { } const now = new Set();
     for (const p of l) { if (!p || !p.connected) continue; const id = 'g' + p.index; now.add(id); let q = pads.get(id); const g = A.game(), sys = g && g.retro && S.phase === 'play' ? g.sys : '', r = bitsOf(p, sys), ax = [0, 1, 2, 3].map(k => dead(p.axes[k])); if (!q) { if (!r) continue; q = { was: r, p: S.local(id, 'Gamepad ' + (p.index + 1)), hold: 0 }; if (!q.p) continue; pads.set(id, q); list(); continue; }
       if (S.phase === 'play' || S.phase === 'intro') give(q.p, r, ax); else { const v = r | (ax[0] < -.6 ? 4 : 0) | (ax[0] > .6 ? 8 : 0); steer(v, q.was); q.was = v; continue; }
       if ((r & 192) === 192 && g && g.retro) { if (!q.hold) q.hold = performance.now(); else if (performance.now() - q.hold > 900) { q.hold = Infinity; bar(1); } } else q.hold = 0; q.was = r; }
@@ -41,10 +43,12 @@
       el('p', 'sf', 'These play old games and the moving games. Drawing, quiz and board games need a phone each, or Play here.'), btn('Done', 'ghost', () => box.remove()))); A.root.append(box); return box;
   }
   G.open = open;
+  // The gamepad of one player at this screen, for a shake in the hands, and whether a player here holds one.
+  G.padOf = pid => { for (const [id, q] of pads) if (q.p && q.p.id === pid) { let l = []; try { l = [...navigator.getGamepads()]; } catch (e) { } return l.find(p => p && p.connected && 'g' + p.index === id) || null; } return null; };
 
   // ---------- Save, discs and End game for old games ----------
   let b = null, bt = 0; const lone = () => { const s = A.live(); return s && s.seat && s.seat[0]; };
   function bar(stay) { const g = A.game(); if (!g || !g.retro || S.phase !== 'play') { if (b) b.remove(); b = null; return; } clearTimeout(bt); if (!b || !b.isConnected) { const v = g.view(A.live(), lone()) || {}, go = (t, m) => btn(t, 'mini', () => g.msg(A.live(), lone(), m)); b = el('div', 'rbar', go('Save', { k: 'save' }), go('Go back to my save', { k: 'load' }), v.discs > 1 ? go('Next disc', { k: 'disc' }) : null, g.sys === 'psx' ? go('Stick on or off', { k: 'stick' }) : null, v.taps ? go(v.tap ? 'Back to 2 controllers' : 'Use more controllers', { k: 'tap' }) : null, document.fullscreenEnabled ? btn('Full screen', 'mini', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { })) : null, btn('End game', 'mini', e => { if (e.target.dataset.s) { b.remove(); b = null; A.act({ k: 'lobby' }); } else { e.target.dataset.s = 1; e.target.textContent = 'Sure?'; } })); A.root.append(b); } bt = setTimeout(() => { if (b) b.remove(); b = null; }, stay ? 9000 : 3500); }
 
-  G.start = (s, a) => { S = s; A = a; addEventListener('keydown', e => press(e, 1), true); addEventListener('keyup', e => press(e, 0), true); addEventListener('blur', () => { for (const k of ['k1', 'k2']) if (keys[k]) { held[k].clear(); if (S.phase === 'play') give(keys[k], 0, null); } }); addEventListener('pointermove', e => { if (e.movementX || e.movementY) bar(); }); addEventListener('pointerdown', () => bar()); poll(); };
+  G.start = (s, a) => { S = s; A = a; addEventListener('keydown', e => press(e, 1), true); addEventListener('keyup', e => press(e, 0), true); addEventListener('blur', () => { for (const k of ['k1', 'k2']) if (keys[k]) { held[k].clear(); if (S.phase === 'play') give(keys[k], 0, null); } }); addEventListener('pointermove', e => { if (e.movementX || e.movementY) bar(); }); addEventListener('pointerdown', () => bar()); pollR(); setInterval(pollS, 12); };
 })();

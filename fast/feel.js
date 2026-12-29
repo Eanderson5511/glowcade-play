@@ -51,7 +51,7 @@
 // ---------- how it looks ----------
 (() => {
   const T = window.THREE, G = window.GGF; if (!T || !G.View) return; const V = G.View.prototype, ON = G.ON, { clamp: cl } = G, { sin, cos, PI, min, max, floor, abs } = Math, H = G.highH, D = G.highD;
-  const pic = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const pic = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d', { willReadFrequently: true }), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
   const word = (w, h, t, px) => pic(w, h, g => { g.fillStyle = '#ffb81e'; g.font = `italic 900 ${px}px "Unbounded", "Arial Black", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w / 2, h / 2 + px * .04, w * .94); });
   // Everything of one kind goes into one mesh.
   const bag = () => { const P = [], U = [], I = []; return { quad(a, b, c, d, u = [0, 0, 1, 0, 0, 1, 1, 1]) { const v = P.length / 3; P.push(...a, ...b, ...c, ...d); U.push(...u); I.push(v, v + 1, v + 2, v + 2, v + 1, v + 3); }, mesh(m) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); g.computeBoundingSphere(); return new T.Mesh(g, m); } }; };
