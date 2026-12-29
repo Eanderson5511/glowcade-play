@@ -1,0 +1,7 @@
+Run Now: what it is made with
+
+People (body shapes, clothes and hair): MakeHuman assets, CC0
+Voices: made with Kokoro (Apache 2.0) through kokoro-onnx (MIT)
+3D drawing: three.js, MIT, copyright three.js authors
+Lettering: Overpass, SIL Open Font License 1.1, copyright Red Hat
+Everything else (places, cars, signs, sounds, music, story code): made for this game
