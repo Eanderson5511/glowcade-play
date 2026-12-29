@@ -21,8 +21,8 @@
   const VS = `
 precision highp float;
 #ifdef BONES
-uniform vec4 bones[84];
-attribute vec4 bi, bw; attribute float mt; varying float vm;
+uniform vec4 bones[84], hw, hc4;
+attribute vec4 bi, bw; attribute float mt; varying float vm, vh;
 #endif
 #ifdef MORPH
 uniform vec3 mo; attribute vec3 m0, m1, m2; 
@@ -44,6 +44,9 @@ void main(){
   M = M * instanceMatrix;
   #endif
   vec4 w = M * vec4(p, 1.);
+  #ifdef BONES
+  vh = 0.; if (mt > 1.4 && mt < 2.2) { vh = clamp((hw.w - position.y) / .26, 0., 1.); if (mt > 1.9) { float h = vh * vh * (1.6 - .6 * vh), a = hc4.w * h; vec2 r = w.xz - hc4.xy; w.xz += vec2(r.x * (cos(a) - 1.) + r.y * sin(a), r.y * (cos(a) - 1.) - r.x * sin(a)); w.xyz += hw.xyz * h; w.y += dot(hw.xyz, hw.xyz) * 6. * h; } } // hair comes a little later than the head
+  #endif
   if (sway > 0.) { float s = sway * max(0., position.y) ; w.x += sin(t * 1.1 + w.x * .3 + w.z * .2) * s; w.z += cos(t * .9 + w.x * .25) * s * .6; }
   vp = w.xyz; vn = normalize(mat3(M) * n); vu = uv * us + uo; vc = col; vk = km * w; vf = fm * w; vec4 v = viewMatrix * w; vd = -v.z; gl_Position = projectionMatrix * v;
 }`;
@@ -56,14 +59,14 @@ float dep(sampler2D s, vec2 u){ vec4 c = texture2D(s, u); return c.r + c.g / 255
 float shade(sampler2D s, vec4 c, float b){ vec3 q = c.xyz / c.w * .5 + .5; if (c.w < 0. || q.x < .001 || q.x > .999 || q.y < .001 || q.y > .999) return 1.; float z = c.w / 60. - b, k = 0., a = hash(gl_FragCoord.xy + fract(t) * 17.) * 6.28; for (int i = 0; i < 6; i++) { float r = sqrt((float(i) + .5) / 6.) / 620.; k += step(z, dep(s, q.xy + vec2(cos(a), sin(a)) * r)); a += 2.4; } return k / 6.; }
 uniform float fine, bump;
 #ifdef BONES
-varying float vm;
+varying float vm, vh;
 #endif
-vec3 L, S, N, E, wr, hc; float sp, ga, hs;
+vec3 L, S, N, E, wr, hc, hb; float sp, ga, hs;
 // one light: soft and a little red at its edge on skin, a band of light along hair, a small hard glint on eyes
 void lite(vec3 d, vec3 c){ float w = dot(N, d); L += c * clamp((w + wr) / (1. + wr), 0., 1.); if (sp > 0.) { vec3 h = normalize(d + E + vec3(.0004, .0007, .0003)); float nh = max(0., dot(N, h));
   #ifdef BONES
-  if (vm > 1.5 && vm < 2.5) { vec3 T = normalize(vec3(.0006, 1., .0004) - N * N.y + N * hs); float th = dot(T, h); S += c * hc * pow(max(0., 1. - th * th), 34.) * clamp(w + .4, 0., 1.); return; }
-  if (vm > .5 && vm < 1.5) { float fr = .35 + .65 * pow(1. - max(0., dot(E, h)), 4.); S += c * fr * (pow(nh, 9.) * .30 + pow(nh, 38.) * .55) * max(0., w); return; }
+  if (vm > 1.4 && vm < 2.5) { vec3 T = normalize(vec3(.0006, 1., .0004) - N * N.y + N * hs); float th = dot(T, h), t2 = dot(normalize(T + N * .22), h), sd = clamp(w + .4, 0., 1.); S += c * (hc * pow(max(0., 1. - th * th), 60.) * .85 + hb * pow(max(0., 1. - t2 * t2), 16.) * 1.1) * sd; S += c * hb * pow(max(0., -dot(E, d)), 5.) * 1.4; return; }
+  if (vm > .5 && vm < 1.4) { float fr = .35 + .65 * pow(1. - max(0., dot(E, h)), 4.); S += c * fr * (pow(nh, 9.) * .30 + pow(nh, 38.) * .55) * max(0., w); return; }
   #endif
   S += c * pow(nh, ga) * step(0., w); } }
 void main(){
@@ -74,6 +77,7 @@ void main(){
   #ifndef BLEND
   float cu = cut > 0. ? cut : .02 + .96 * hash(gl_FragCoord.xy + 3.1);
   #ifdef BONES
+  if (vm > 1.4 && vm < 2.2 && cut <= 0.) cu = .16 + .62 * hash(gl_FragCoord.xy + 3.1); // the ends of hair thin out
   if (vm > 2.2 && vm < 2.5) cu = mix(.40, cu, clamp(vd * .45 - .35, .12, 1.)); // brows stay clean lines up close
   #endif
   if (al < cu) discard;
@@ -82,7 +86,7 @@ void main(){
   vec3 b = a.rgb; b *= b; b *= vc.rgb * tint; vec3 n = normalize(vn); if (!gl_FrontFacing) n = -n; vec3 e = normalize(cameraPosition - vp); float dp = bump;
   hc = vec3(.05) + sqrt(b) * .9; wr = vec3(.12); sp = shine; ga = 24.; hs = 0.;
   #ifdef BONES
-  if (vm > 2.5) { dp = 0.; sp = 2.6; ga = 220.; b *= .82; } else if (vm > 1.5) { dp *= 1.2; sp = .55; hs = (hash(floor(vu * vec2(900., 60.))) - .5) * .5; wr = vec3(.3); } else if (vm > .5) { dp *= .16; sp = 1.; b *= vec3(.74, .75, .77); wr = vec3(.34, .22, .16); } else { sp = .10; ga = 10.; wr = vec3(.2); }
+  if (vm > 2.5) { dp = 0.; sp = 2.6; ga = 220.; b *= .82; } else if (vm > 1.4) { float sk = hash(floor(vu * vec2(900., 14.))), s2 = hash(floor(vu * vec2(260., 5.)) + 7.); dp *= 1.2; sp = .55; hs = (sk - .5) * .42 + (s2 - .5) * .28; wr = vec3(.3); if (vm < 2.2) b *= (.66 + .34 * sk + .30 * s2) * mix(.80, 1.12, vh); hb = sqrt(b) * .55; } else if (vm > .5) { dp *= .16; sp = 1.; b *= vec3(.74, .75, .77); wr = vec3(.34, .22, .16); } else { sp = .10; ga = 10.; wr = vec3(.2); }
   #endif
   if (dp > 0. && fine > 0.) { vec2 ux = dFdx(vu), uy = dFdy(vu); const vec3 y = vec3(.3, .59, .11); float h0 = dot(a.rgb, y), hx = dot(texture2D(map, vu + ux).rgb, y) - h0, hy = dot(texture2D(map, vu + uy).rgb, y) - h0; vec3 sx = dFdx(vp), sy = dFdy(vp), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1); vec3 g = sign(det) * (hx * r1 + hy * r2) * dp; n = normalize(abs(det) * n - g + n * 1e-9); }
   N = n; E = e; L = mix(gnd, amb, n.y * .5 + .5); S = vec3(0.);
@@ -110,7 +114,7 @@ void main(){
 }`;
   const white = (() => { const t = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; })(); R.white = white;
   // o: map, tint, glow, cut (0: see-through parts are speckled), shine, side, sway, bones, morph, rep
-  R.paint = (li, o = {}) => { const u = { ...li.u, map: { value: o.map || white }, tint: { value: new T.Color(...(o.tint || [1, 1, 1])) }, glow: { value: new T.Color(...(o.glow || [0, 0, 0])) }, cut: { value: o.cut ?? .5 }, shine: { value: o.shine || 0 }, us: { value: new T.Vector2(...(o.rep || [1, 1])) }, uo: { value: new T.Vector2(0, 0) }, sway: { value: o.sway || 0 }, rim: { value: o.rim || 0 }, bump: { value: o.bump ?? .012 }, alpha: { value: o.alpha ?? 1 } }; if (o.bones) u.bones = { value: Array.from({ length: 84 }, () => new T.Vector4()) }; if (o.morph) u.mo = { value: new T.Vector3() }; const d = {}; if (o.bones) d.BONES = 1; if (o.morph) d.MORPH = 1; if (o.blend) d.BLEND = 1; if (o.soft) d.SOFT = 1; const m = new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: FS, defines: d, side: o.side === 2 ? T.DoubleSide : T.FrontSide, transparent: !!o.blend, depthWrite: !o.blend }); m.o = o; return m; };
+  R.paint = (li, o = {}) => { const u = { ...li.u, map: { value: o.map || white }, tint: { value: new T.Color(...(o.tint || [1, 1, 1])) }, glow: { value: new T.Color(...(o.glow || [0, 0, 0])) }, cut: { value: o.cut ?? .5 }, shine: { value: o.shine || 0 }, us: { value: new T.Vector2(...(o.rep || [1, 1])) }, uo: { value: new T.Vector2(0, 0) }, sway: { value: o.sway || 0 }, rim: { value: o.rim || 0 }, bump: { value: o.bump ?? .012 }, alpha: { value: o.alpha ?? 1 } }; if (o.bones) { u.hw = { value: new T.Vector4(0, 0, 0, -9) }; u.hc4 = { value: new T.Vector4() }; } if (o.bones) u.bones = { value: Array.from({ length: 84 }, () => new T.Vector4()) }; if (o.morph) u.mo = { value: new T.Vector3() }; const d = {}; if (o.bones) d.BONES = 1; if (o.morph) d.MORPH = 1; if (o.blend) d.BLEND = 1; if (o.soft) d.SOFT = 1; const m = new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: FS, defines: d, side: o.side === 2 ? T.DoubleSide : T.FrontSide, transparent: !!o.blend, depthWrite: !o.blend }); m.o = o; return m; };
   // the same corners, but writing how far away they are
   const shadowOf = m => { if (m.sh9) return m.sh9; const s = new T.ShaderMaterial({ uniforms: m.uniforms, vertexShader: VS.replace('gl_Position =', 'vd = v.z; gl_Position ='), fragmentShader: 'precision highp float; varying vec2 vu; varying vec4 vc; varying float vd; uniform sampler2D map; uniform float cut; void main(){ if (texture2D(map, vu).a * vc.a < max(cut, .4)) discard; float z = clamp(-vd / 60., 0., .9999); float h = floor(z * 255.) / 255.; gl_FragColor = vec4(h, (z - h) * 255., 0., 1.); }', defines: m.defines, side: T.DoubleSide }); return m.sh9 = s; };
   R.shadowOf = shadowOf;
