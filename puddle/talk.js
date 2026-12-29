@@ -2,7 +2,7 @@
 // What she says is understood on this phone by ear/hear.js and forgotten at once. Tapping always works too, and a word that isn't caught never counts as wrong.
 'use strict';
 (() => {
-  const P = globalThis.PL = globalThis.PL || {}, store = () => GC.store, low = w => w.toLowerCase().replace(/[.!?,]/g, '');
+  const P = globalThis.PL = globalThis.PL || {}, store = () => GC.store, low = w => w.toLowerCase().replace(/[.!?,]/g, '').replace(/’/g, "'");
   const MIC = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="5" width="14" height="24" rx="7" fill="currentColor"/><path d="M10 22c0 8 6 14 14 14s14-6 14-14M24 36v7M17 43h14"/></svg>';
   P.Ear = class {
     static get can() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && globalThis.WebAssembly && globalThis.DecompressionStream && globalThis.Worker && GC.audio); }

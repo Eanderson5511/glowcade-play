@@ -2,8 +2,17 @@ Princess Adventure: what it is made with
 
 Pictures, people, creatures, places and clothes: drawn by the game itself from its own code. Nothing was loaded from anywhere else.
 
-Music (music/): twenty-one tunes written for this game (tools/puddle/music.py) and played by FluidSynth with the MuseScore_General
+Music (music/): the other tunes were written for this game (tools/puddle/music.py) and played by FluidSynth with the MuseScore_General
   sound font by S. Christian Collins, based on FluidR3 by Frank Wen. The sound font is under the MIT licence.
+Famous old music, printed long ago and free for everybody (tools/puddle/classic.py), played by the same orchestra:
+  music/snake.mp3: Edvard Grieg, Anitra's Dance (opus 46 no. 3). Notes from the Mutopia Project, set by Deborah Lowrey, CC0.
+  music/sling.mp3: Claude Debussy, First Arabesque. Notes from the Mutopia Project, CC0.
+  music/arcade.mp3: Scott Joplin, Something Doing. Notes from the Mutopia Project, set by Benjamin Bloomfield, CC0.
+  music/dome.mp3: Claude Debussy, Clair de Lune. Notes from the Mutopia Project, set by Keith OHara, CC0.
+  music/ballet.mp3: Frederic Chopin, Grande Valse Brillante (opus 18). Notes from the Mutopia Project, set by Michael Tyznik, CC0.
+  music/race.mp3: Johann Strauss, Thunder and Lightning. Notes from the Mutopia Project, set by Stan Sanderson, CC0.
+  music/cloud.mp3: Gabriel Faure, Berceuse from Dolly. Notes from the Mutopia Project, set by Mike Blackstock, CC0.
+  music/farm.mp3: Friedrich Burgmuller, La Pastorale (opus 100 no. 3). Notes from the Mutopia Project, set by Bas Wassink, CC0.
 Voices (voice/): made with the open speech model Kokoro 82M (model and voices: Apache License 2.0) through kokoro-onnx (MIT licence).
   They are made-up voices. No real person is imitated. The lines and settings are in story.js and tools/puddle/voices.py.
 3D drawing: three.js, MIT licence. Lettering: Unbounded and Figtree, SIL Open Font License.

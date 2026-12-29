@@ -54,8 +54,9 @@ GC.startHost = (opt = {}) => {
   function hear(p, m) {
     if (m.k === 'talk' || m.k === 'talkset') return talk.hear(p, m);
     if (m.k === 'spk') { m.on ? S.speaker(p) : S.spk === p.id && S.speaker(null); return; }
-    if (m.i) { const q = inp[p.id] = inp[p.id] || {}; q.x = GC.clamp(+m.i[0] || 0, -1, 1); q.y = GC.clamp(+m.i[1] || 0, -1, 1); q.a = !!m.i[2]; q.b = !!m.i[3]; if (m.i[4] !== q.na) { if (q.na != null || m.i[4]) q.ap = true; q.na = m.i[4]; } if (m.i[5] !== q.nb) { if (q.nb != null || m.i[5]) q.bp = true; q.nb = m.i[5]; } return; }
-    if (m.r != null) { const q = inp[p.id] = inp[p.id] || {}, r = m.r & 0xFFFFF, nw = r & ~(q.r | 0); if (nw) { q.rl = q.rl | nw; q.rn = 3; } q.r = r; if (Array.isArray(m.s)) q.s = [0, 1, 2, 3].map(k => GC.clamp(+m.s[k] || 0, -1, 1)); q.t = Array.isArray(m.t) ? [GC.clamp(+m.t[0] || 0, 0, 1), GC.clamp(+m.t[1] || 0, 0, 1)] : null; return; }
+    // Only a message without a name (k) is the stick and the buttons. A game's own messages may have an i or an r in them.
+    if (m.i && !m.k) { const q = inp[p.id] = inp[p.id] || {}; q.x = GC.clamp(+m.i[0] || 0, -1, 1); q.y = GC.clamp(+m.i[1] || 0, -1, 1); q.a = !!m.i[2]; q.b = !!m.i[3]; if (m.i[4] !== q.na) { if (q.na != null || m.i[4]) q.ap = true; q.na = m.i[4]; } if (m.i[5] !== q.nb) { if (q.nb != null || m.i[5]) q.bp = true; q.nb = m.i[5]; } return; }
+    if (m.r != null && !m.k) { const q = inp[p.id] = inp[p.id] || {}, r = m.r & 0xFFFFF, nw = r & ~(q.r | 0); if (nw) { q.rl = q.rl | nw; q.rn = 3; } q.r = r; if (Array.isArray(m.s)) q.s = [0, 1, 2, 3].map(k => GC.clamp(+m.s[k] || 0, -1, 1)); q.t = Array.isArray(m.t) ? [GC.clamp(+m.t[0] || 0, 0, 1), GC.clamp(+m.t[1] || 0, 0, 1)] : null; return; }
     const c = cap() === p; switch (m.k) {
       case 'me': { p.name = uname(m.name, p); p.kid = m.kid ? 1 : 0; if (m.i !== p.i && m.i >= 0 && m.i < 8) { const o = S.players.find(q => q.i === m.i); if (!o) p.i = m.i; else if (o.bot) { o.i = p.i; p.i = m.i; } } say(p, { you: { id: p.id, i: p.i, name: p.name, kid: p.kid } }); refresh(); return; }
       case 'watch': p.watch = !!opt.phones; return; case 'shelf': shelf(m.sel); return; case 'bye': if (S.spk === p.id) S.speaker(null); if (st && game && game.gone && S.phase !== 'results') game.gone(st, p.id); S.players.splice(S.players.indexOf(p), 1); net.raw('X' + p.cid); refresh(); return;
