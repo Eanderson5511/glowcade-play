@@ -5,7 +5,7 @@
 (() => {
   const { el } = GC, $$ = (q, r = document) => [...r.querySelectorAll(q)], now = () => performance.now(), body = document.body;
   // A phone page that sits inside another page only listens when that page is one phone that plays by itself: next to a big screen the controllers belong to the big screen.
-  let up = null; try { up = parent !== window && parent.document ? parent : null; } catch (e) { } const mine = () => !body.classList.contains('host') && (!up || up.document.body.classList.contains('phones'));
+  let up = null; try { up = parent !== window && parent.document ? parent : null; } catch (e) { } const mine = () => !(GC.title && GC.title.mine()) && !body.classList.contains('host') && (!up || up.document.body.classList.contains('phones'));
   const all = () => { let L = []; try { L = navigator.getGamepads ? [...navigator.getGamepads()] : []; if (up && !L.some(Boolean)) L = [...up.navigator.getGamepads()]; } catch (e) { } return L.filter(p => p && p.connected && p.buttons.length > 7); };
   const D = .13, soft = v => { const a = Math.abs(v || 0); return a < D ? 0 : Math.sign(v) * Math.min(1, (a - D) / (.95 - D)); };
   // Everything that is connected here, as one controller: sticks x, y, and which of the 16 buttons are down.

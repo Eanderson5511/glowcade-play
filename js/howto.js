@@ -1,7 +1,7 @@
-// "How to play": six short cards with moving pictures. Offered once on the first page, and always behind a button there, in the lobby and on the join page.
+// "How to play": six short cards with moving pictures. Behind Tutorial on the title screen, and How to play in the lobby, on the join page and in the options of the games.
 'use strict';
 (() => {
-  const { el, btn, store } = GC, H = GC.howto = {}; let box = null, off = null;
+  const { el, btn } = GC, H = GC.howto = {}; let box = null, off = null;
   const touch = () => matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 700;
   const poster = n => { const g = GC.games.find(g => g.name === n); return g && g.poster || ''; }, P = 'Princess Adventure', F = 'Gotta Go Fast';
   // Pieces for the drawings, 360 by 200.
@@ -15,17 +15,17 @@
   const qr = (x, y, s) => { let o = r(x, y, s, s, 4, C.cream); const n = 9, u = (s - 6) / n; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { const c = (a < 3 && b < 3) || (a < 3 && b > 5) || (a > 5 && b < 3); if (c ? !((a === 1 || a === 7) && (b === 1 || b === 7)) : (a * 7 + b * 5 + a * b) % 3 === 0) o += `<rect x="${x + 3 + b * u}" y="${y + 3 + a * u}" width="${u + .2}" height="${u + .2}" fill="${C.ink}"/>`; } return o; };
   const pad = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M-30-16h60c14 0 20 38 12 44s-16-12-22-12h-40c-6 0-14 18-22 12s-2-44 12-44z" fill="${c}"/><path d="M-26-3h14M-19-10v14" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/><circle cx="16" cy="-3" r="4" fill="${C.ink}"/><circle cx="26" cy="-9" r="4" fill="${C.ink}" class="how-beat"/></g>`;
   const steps = () => { const ph = touch(); return [
-    { h: 'Pick a game', p: ['Tap a picture on the first page.', [P, 'a gentle adventure for little ones.'], [F, 'racing for everybody.']],
+    { h: 'Pick a game', p: ['Press Start and tap a picture.', [P, 'a gentle adventure for little ones.'], [F, 'racing for everybody.']],
       s: pic(P, 28, 18, 144, 160, 1) + pic(F, 188, 18, 144, 160, 2) + hand(136, 128, 'how-tap how-two') },
     { h: 'Play by yourself', p: ph ? ['Pick a game, type your name and press Join. Then press Play.', 'Your phone shows the whole game, so you need no TV.'] : ['Pick a game, press Play here, then Play. Use the mouse and the arrow keys.', 'On a phone, pick a game, type your name and press Join, then Play.'],
       s: phone(138, 8, 84, 184, pic(P, 148, 22, 64, 84, 3) + r(150, 120, 60, 26, 13, C.red) + t(180, 138, 14, C.ink, 'Play')) + hand(186, 136) },
     { h: 'Play with friends on phones', p: ['Pick a game, then tap Invite a friend and send the link. Your friends open it and join.', 'Up to 6 can play, and everyone sees the game on their own phone.'],
       s: phone(30, 14, 78, 170, r(40, 40, 58, 30, 8, '#ffcf6b') + t(69, 60, 12, C.ink, 'Invite') + dot(69, 118, C.red, 17)) + phone(156, 14, 78, 170, dot(195, 99, C.teal, 20)) + phone(264, 14, 78, 170, dot(303, 99, C.sky, 20)) + `<g class="how-fly">${r(0, 0, 34, 22, 5, C.cream)}<path d="M2 3l15 10 15-10" fill="none" stroke="${C.ink}" stroke-width="2.4"/></g><g class="how-fly how-far">${r(0, 0, 34, 22, 5, C.cream)}<path d="M2 3l15 10 15-10" fill="none" stroke="${C.ink}" stroke-width="2.4"/></g>` },
-    { h: 'Play on a big screen', p: ['1. Open this page on the TV’s browser or on a computer, and pick Play on this screen.', '2. Point your phone’s camera at the square, or type the 5 letters.', '3. Press Play. The phones are the controllers.'],
+    { h: 'Play on a big screen', p: ['1. Open this page on the TV’s browser or on a computer, press Start and pick Play on this screen.', '2. Point your phone’s camera at the square, or type the 5 letters.', '3. Press Play. The phones are the controllers.'],
       s: r(74, 6, 212, 126, 10, '#0b121c') + pic(F, 81, 13, 198, 112, 4) + r(212, 20, 60, 78, 7, C.cream) + qr(219, 26, 46) + t(242, 90, 11.5, '#c8410b', 'ABCDE') + r(150, 132, 60, 8, 3, '#0b121c') + [[86, C.red], [156, C.teal], [226, C.sky]].map(([x, c], i) => `<g class="how-hop" style="animation-delay:${i * .25}s">${phone(x, 148, 48, 50, dot(x + 24, 173, c, 12))}</g>`).join('') },
     { h: 'Your controls', p: [[P, 'tap where you want to go. The game talks, so nobody has to read.'], [F, 'steer with your left thumb and hold Gas with your right.'], ['Game controller', 'connect it to your phone, or press any button on it at the big screen.']],
       s: phone(14, 14, 74, 150, pic(P, 24, 26, 54, 126, 5)) + hand(60, 128) + `${r(106, 36, 156, 84, 13, '#0b121c')}${pic(F, 111, 41, 146, 74, 6)}<circle cx="134" cy="92" r="17" fill="rgba(10,16,26,.65)"/><circle cx="134" cy="92" r="8" fill="${C.cream}" class="how-steer"/>${r(212, 78, 38, 28, 9, C.honey, 'class="how-beat"')}${t(231, 96.5, 11.5, C.ink, 'Gas')}` + pad(312, 82, C.teal) },
-    { h: 'Good to know', p: [['No sound?', 'tap the screen once and turn it up.'], ['Dropped out?', 'open the same page again. Your place is saved.'], ['Old version?', 'press Get the newest version at the bottom of the first page.']],
+    { h: 'Good to know', p: [['No sound?', 'tap the screen once and turn it up.'], ['Dropped out?', 'open the same page again. Your place is saved.'], ['Old version?', 'open Options and press Get the newest version.']],
       s: `<g transform="translate(76 96)"><circle r="42" fill="${C.honey}"/><path d="M-20-8h10l14-12v40L-10 8h-10z" fill="${C.ink}"/><path d="M12-10q8 10 0 20M19-17q14 17 0 34" fill="none" stroke="${C.ink}" stroke-width="4.5" stroke-linecap="round" class="how-beat"/></g><g transform="translate(180 96)"><circle r="42" fill="${C.sky}"/><path d="M-20 2l13 13 27-29" fill="none" stroke="${C.ink}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(284 96)"><circle r="42" fill="${C.teal}"/><g class="how-turn"><path d="M17-11a21 21 0 1 0 4 14" fill="none" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/><path d="M24-24v18h-18z" fill="${C.ink}"/></g></g>` }]; };
   // People are busy once a game has begun: then this gets out of the way by itself.
   const playing = () => { const u = GC.pad && GC.pad.ui; return !!(GC.host && GC.host.phase && GC.host.phase !== 'lobby') || !!(u && u.k && u.k !== 'menu'); };
@@ -40,7 +40,7 @@
   H.close = () => { if (!box) return; box.remove(); box = null; off(); };
   // o.in: opened from the options of a game, so it stays for as long as that screen does.
   H.open = (o = {}) => {
-    if (box) return; store.set('how', 1); const S = steps(); let i = 0; const was = document.activeElement;
+    if (box) return; const S = steps(); let i = 0; const was = document.activeElement;
     const art = el('div', 'how-art'), h = el('h2'), x = el('div', 'how-t'), dots = el('div', 'how-dots', S.map(() => el('i'))), prev = btn('Back', 'ghost', () => go(-1)), next = btn('Next', 'go', () => go(1)), close = btn('Close', 'mini how-x', () => H.close());
     const card = el('div', 'how-c', art, el('div', 'how-b', h, x, el('div', 'how-n', prev, dots, next)), close); box = el('div', 'how', card); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'How to play'); h.setAttribute('aria-live', 'polite');
     const draw = () => { const s = S[i]; art.innerHTML = `<svg viewBox="0 0 360 200" aria-hidden="true">${s.s}</svg>`; h.textContent = s.h; x.textContent = ''; s.p.forEach(l => x.append(Array.isArray(l) ? el('p', '', el('b', '', l[0] + (/\?$/.test(l[0]) ? ' ' : ': ')), l[1][0].toUpperCase() + l[1].slice(1)) : el('p', '', l))); x.scrollTop = 0; [...dots.children].forEach((d, k) => d.className = k === i ? 'on' : ''); prev.style.visibility = i ? '' : 'hidden'; next.textContent = i === S.length - 1 ? 'Let’s play' : 'Next'; if (H.fit) H.fit(); };
@@ -52,6 +52,4 @@
     document.body.append(box); /* the buttons stay in one place: every card is as tall as the tallest */ const same = () => { const k = i; let m = 0; H.fit = null; x.style.minHeight = '0'; for (i = 0; i < S.length; i++) { draw(); m = Math.max(m, h.offsetHeight + x.offsetHeight); } i = k; draw(); const fit = () => x.style.minHeight = m - h.offsetHeight + 'px'; H.fit = fit; fit(); }; same(); addEventListener('resize', same); draw(); next.focus({ preventScroll: true });
   };
   H.button = (cls, o) => btn('How to play', cls, () => H.open(o && { in: o() }));
-  // On the first page: a bright card until somebody has seen it or said no, then a small button in the same place.
-  H.offer = () => { const w = el('div', 'how-o'), small = () => { w.textContent = ''; w.className = 'how-o'; w.append(H.button('mini')); }; if (store.get('how', 0)) { small(); return w; } w.className = 'how-o new'; w.append(el('span', '', el('b', '', 'New here?'), 'See how it works in six quick cards.'), btn('Show me', 'go', () => { H.open(); small(); }), btn('No thanks', 'mini', () => { store.set('how', 1); small(); })); return w; };
 })();
