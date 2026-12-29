@@ -4,13 +4,13 @@
 (() => {
   const R = globalThis.RN, GAP = 3, SHORT = 1.1, CUT = new Set(['hit', 'pop', 'trip', 'air', 'edg', 'saw']), CHAT = new Set(['jba', 'jbb', 'jhl', 'jal', 'ct7', 'pho', 'none']), WAIT = { car: 1, cop: 1, pop: 1, take: 1, ask: 1, wake: 1, cave: 1, pie: 1 }, FILM = { open: 1, crash: 1, smash: 1, fall: 1, out: 1, leap: 1, home: 1 };
   const len = R.sayLen = l => { const q = R.LINES[l]; return q ? .85 + q[1].length * .068 : 2; }, kind = l => l.slice(l.indexOf('-') + 1), add = Array.prototype.push;
-  const make0 = R.make; R.make = ps => { const st = make0(ps), k = st.tk = { q: [], till: -9 }; st.ev.push = function (e) { if (e.k !== 'say') return add.call(this, e); const c = kind(e.l); if (CUT.has(c)) { k.q = k.q.filter(o => o.e.i < 0); k.till = st.t + len(e.l) + 1.5; return add.call(this, e); } if (CHAT.has(c) && (k.q.length || st.t < k.till - 1)) return this.length; if (k.q.some(o => o.e.l === e.l)) return this.length; k.q.push({ e, t: st.t, w: 0, ph: st.ph }); return this.length; }; return st; };
+  const make0 = R.make; R.make = ps => { const st = make0(ps), k = st.tk = { q: [], till: -9, c: 0 }; st.ev.push = function (e) { if (e.k !== 'say') return add.call(this, e); const c = kind(e.l); if (CUT.has(c)) { k.q = k.q.filter(o => o.e.i < 0); k.till = k.c + len(e.l) + 1.5; return add.call(this, e); } if (CHAT.has(c) && (k.q.length || k.c < k.till - 1)) return this.length; if (k.q.some(o => o.e.l === e.l)) return this.length; k.q.push({ e, w: 0, ph: st.ph }); return this.length; }; return st; };
   const step0 = R.step; R.step = (st, dt) => {
-    const r = step0(st, dt), k = st.tk; if (!k || !k.q.length || st.cn || st.over) return r; const film = FILM[st.ph];
+    const r = step0(st, dt), k = st.tk; if (k) k.c += dt; if (!k || !k.q.length || st.over) return r; const film = FILM[st.ph];
     // left over from another place, or small talk that waited too long
     k.q = k.q.filter(o => { o.w += dt; const mate = o.e.i >= 0; return o.ph === st.ph ? !(mate && o.w > (film ? 1.6 : WAIT[st.ph] ? 40 : 9)) : !mate && o.w < 6; }); if (!k.q.length) return r;
-    if (st.t >= k.till) { const o = k.q.shift(); o.e.n = ++st.en; add.call(st.ev, o.e); if (st.ev.length > 40) st.ev.shift(); k.till = st.t + len(o.e.l) + (film ? SHORT : GAP); return r; }
+    if (k.c >= k.till) { const o = k.q.shift(); o.e.n = ++st.en; add.call(st.ev, o.e); if (st.ev.length > 40) st.ev.shift(); k.till = k.c + len(o.e.l) + (film ? SHORT : GAP); return r; }
     // sitting and talking: the clock of the story stands still until this line had its turn
-    if (WAIT[st.ph]) { for (const q of st.q) if (q[2] === st.ph || q[2] === undefined) q[0] += dt; st.T -= dt; } return r;
+    if (WAIT[st.ph] && !st.cn) { for (const q of st.q) if (q[2] === st.ph || q[2] === undefined) q[0] += dt; st.T -= dt; } return r;
   };
 })();
