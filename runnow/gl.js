@@ -72,7 +72,11 @@ void main(){
   gl_FragColor = vec4(glow, al); return;
   #endif
   #ifndef BLEND
-  if (al < (cut > 0. ? cut : .02 + .96 * hash(gl_FragCoord.xy + 3.1))) discard;
+  float cu = cut > 0. ? cut : .02 + .96 * hash(gl_FragCoord.xy + 3.1);
+  #ifdef BONES
+  if (vm > 2.2 && vm < 2.5) cu = mix(.40, cu, clamp(vd * .45 - .35, .12, 1.)); // brows stay clean lines up close
+  #endif
+  if (al < cu) discard;
   #endif
 
   vec3 b = a.rgb; b *= b; b *= vc.rgb * tint; vec3 n = normalize(vn); if (!gl_FrontFacing) n = -n; vec3 e = normalize(cameraPosition - vp); float dp = bump;
@@ -113,7 +117,7 @@ void main(){
 
   // ---------- the picture ----------
   const quad = (fs, u) => { const s = new T.Scene(), m = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: u, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: fs }), q = new T.Mesh(new T.PlaneGeometry(2, 2), m); q.frustumCulled = false; s.add(q); return { s, u }; };
-  R.GRADES = { drive: [[.000, .012, .030], [1.08, 1.0, .88], 1.08, .34], cop: [[.004, .004, .034], [1.02, 1, 1], 1.06, .42], station: [[.000, .020, .020], [1.03, 1.04, .92], 1.02, .36], prison: [[.006, .020, .004], [1.02, 1.05, .84], .82, .40], woods: [[.000, .010, .036], [.92, 1.0, 1.10], 1.12, .42], mine: [[.022, .008, .000], [1.12, .98, .78], 0.92, .40], mansion: [[.020, .000, .012], [1.10, .96, .82], 0.94, .44], rescue: [[.000, .014, .034], [1.10, .98, .86], 0.92, .46], funeral: [[.012, .014, .018], [.98, .99, 1.02], .45, .20], pick: [[.004, .010, .026], [1.07, 1.0, .90], 0.80, .32] };
+  R.GRADES = { drive: [[.000, .012, .030], [1.08, 1.0, .88], .94, .34], cop: [[.004, .004, .034], [1.02, 1, 1], .94, .42], station: [[.000, .020, .020], [1.03, 1.04, .92], .90, .36], prison: [[.006, .020, .004], [1.02, 1.05, .84], .82, .40], woods: [[.000, .010, .036], [.92, 1.0, 1.10], .98, .42], mine: [[.022, .008, .000], [1.12, .98, .78], .84, .40], mansion: [[.020, .000, .012], [1.10, .96, .82], .82, .44], rescue: [[.000, .014, .034], [1.10, .98, .86], .85, .46], funeral: [[.012, .014, .018], [.98, .99, 1.02], .45, .20], pick: [[.004, .010, .026], [1.07, 1.0, .90], 0.80, .32] };
   R.Look = class {
     constructor(box, o = {}) {
       this.o = o; const tst = globalThis.RN_TEST || {}, c = this.c = document.createElement('canvas'); c.className = 'rn-pic'; box.prepend(c); this.lines = o.lines || 300; this.q = 1; this.ms = 16; this.slow = this.fast = 0; this.cam = new T.PerspectiveCamera(66, 1, .05, 260); this.pc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.kcam = new T.PerspectiveCamera(80, 1, .2, 60); this.fcam = new T.PerspectiveCamera(50, 1, .12, 60); this.shadows = tst.shadows ?? 1; this.test = tst; this.make();

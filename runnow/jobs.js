@@ -42,7 +42,7 @@
   const walkTo = (st, p, id, dt) => {
     const P = plan(st), s = P.spots[id]; if (!s) return true; const d = dist(p.x, p.z, s.x, s.z); let tx, tz; if (P === R.pl2) { const [c, w] = at[id] && at[id].tile || (id === 'levA' ? MZ.A : id === 'levB' ? MZ.B : MZ.G), [a, b] = MZ.tile(p.x, p.z); if (a === c && b === w || !MZ.open(a, b)) { const m = MZ.at(c, w); tx = m[0] + (s.x - m[0]) * .5; tz = m[1] + (s.z - m[1]) * .5; if (dist(p.x, p.z, tx, tz) < .25) { turnTo(p, Math.atan2(-(s.x - p.x), -(s.z - p.z)), Math.min(1, dt * 6)); p.mv = 0; return true; } } else [tx, tz] = MZ.next(p.x, p.z, c, w); }
     else { const [G, F] = field(P, id), N = G.N, i = C((p.x - G.x) / CELL | 0, 0, N - 1), j = C((p.z - G.z) / CELL | 0, 0, N - 1); let b = 1e9, q = null; const here = F[j * N + i]; if (here === 0 || d < .8) { turnTo(p, Math.atan2(-(s.x - p.x), -(s.z - p.z)), Math.min(1, dt * 6)); p.mv = 0; return true; } for (let r = 1; r < 4 && !q; r++) for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const X = i + x, Z = j + y; if (X < 0 || Z < 0 || X >= N || Z >= N) continue; const f = F[Z * N + X]; if (f >= 0 && (here < 0 || f < here) && f + Math.hypot(x, y) * .3 < b) { b = f + Math.hypot(x, y) * .3; q = [X, Z]; } } if (!q) { tx = s.x; tz = s.z; } else { tx = G.x + (q[0] + .5) * CELL; tz = G.z + (q[1] + .5) * CELL; } }
-    const l = Math.hypot(tx - p.x, tz - p.z) || 1, v = 2.1, m = Math.min(l, v * dt); p.x += (tx - p.x) / l * m; p.z += (tz - p.z) / l * m; turnTo(p, Math.atan2(-(tx - p.x), -(tz - p.z)), Math.min(1, dt * 7)); p.mv = v; if (st.ph === 'walk' || st.ph === 'gas') p.d = R.chain9.of(p.x, p.z); return false;
+    const l = Math.hypot(tx - p.x, tz - p.z) || 1, v = 2.7, m = Math.min(l, v * dt); p.x += (tx - p.x) / l * m; p.z += (tz - p.z) / l * m; turnTo(p, Math.atan2(-(tx - p.x), -(tz - p.z)), Math.min(1, dt * 7)); p.mv = v; if (st.ph === 'walk' || st.ph === 'gas') p.d = R.chain9.of(p.x, p.z); return false;
   };
   R.walk5 = walkTo; const step0 = R.step; R.step = (st, dt) => {
     const J = st.jb, on = J && !J.all, W9 = on && walks(st), busy = W9 ? st.p.filter(p => !human(p)).map(p => [p, p.x, p.z, p.a]) : [], free = !W9 && walks(st) ? st.p.filter(p => p.j5 && !human(p)).map(p => [p, p.x, p.z]) : []; step0(st, dt); if (st.over) return; dt = Math.min(dt, .25);
@@ -60,22 +60,22 @@
   const ADD = {
 
     // ---------- chapter one ----------
-    car(st) { S(st, Math.max(.8, 23 - st.T), () => jobs(st, 'car', { drv: 1, till: 58, bot: [4, 7], quiet: 1, done: s => { s.cg = 1; } })); },
+    car(st) { S(st, Math.max(.8, 23 - (st.T ? st.T + 7 : 0)), () => jobs(st, 'car', { drv: 1, till: 50, bot: [4, 7], quiet: 1, done: s => { s.cg = 1; } })); },
     cop(st) { S(st, 1.4, () => jobs(st, 'cop', { drv: 1, till: 12.5, bot: [1.2, 1.7], hush: 1, done: s => { s.nice = 1; } })); S(st, 68.3, () => { if (st.nice && !st.rude) say(st, 'cop', 'j1'); }); },
     pop(st) { st.pj = 0; S(st, 17.7, () => jobs(st, 'pop', { drv: 1, till: 6.2, bot: [.5, .7], hush: 1, each: s => { s.pj++; } })); },
     walk(st) { jgoal(st, 'Change the tire', 'everybody has a job'); S(st, 2.2, () => say(st, next(st), 'fix')); jobs(st, 'tire', { quiet: 1, help: 55, done: s => { let a; S(s, .8, () => { a = next(s); say(s, a, 'fl2'); }); S(s, 5.2, () => say(s, next(s, [a]), 'foot')); S(s, 5.6, () => { s.done.tire5 = 1; goal(s, 'walk', 'Walk to the gas station', 'stay together'); }); } }); },
     take(st) { S(st, 4.4, () => jobs(st, 'hide', { till: 17, bot: [1.5, 2], hush: 1, each: (s, p) => { if (p) p.hid = 1; } })); },
 
     // ---------- chapter two ----------
-    ask(st) { st.clue5 = 0; S(st, 9.5, () => jobs(st, 'look', { till: 48, bot: [3, 6], hush: 1, done: s => { s.clue5 = 1; } })); },
+    ask(st) { st.clue5 = 0; S(st, 9.5, () => jobs(st, 'look', { till: 40, bot: [3, 6], hush: 1, done: s => { s.clue5 = 1; } })); },
     wake(st) { S(st, 8.6, () => jobs(st, 'up', { same: 1, till: 6, bot: [.8, .7], hush: 1 })); },
     maze(st) { st.q = st.q.filter(q => q[0] - st.t < 20); jgoal(st, 'Open the way out', 'everybody has a job'); jobs(st, 'jail', { help: 75, bot: [12, 7], quiet: 1, each: (s, p, n, id) => { s.done.recipe5 = 1; if (n === 2 || n === 4) { S(s, 1.2, () => EV(s, 'howl', { far: n < 3 ? 1 : 0 })); S(s, 4, () => say(s, next(s), 'how')); } }, done: s => { goal(s); S(s, 1.2, () => { s.f.power = 0; s.f.alarm = 1; s.wt = s.done.jear ? 9 : 5; if (s.clue5) s.wt += 4; EV(s, 'alarm'); goal(s, 'gate', 'Get to the gate', 'something heard that', 'gate'); s.idle = 0; }); S(s, 3.6, () => EV(s, 'howl')); S(s, 6, () => say(s, next(s), 'run')); } }); },
     woods(st) { S(st, 6, () => jobs(st, 'slow', { help: 34, bot: [5, 7], quiet: 1, each: s => { s.wf -= 3.4; }, done: s => { s.wf -= 9; say(s, next(s), 'jal'); } })); },
-    cave(st) { S(st, .9, () => jobs(st, 'cover', { till: 7.6, bot: [1, 1.1], hush: 1 })); },
+    cave(st) { S(st, .9, () => jobs(st, 'cover', { till: 6.4, bot: [1, 1.1], hush: 1 })); },
 
     // ---------- chapter three ----------
     cart(st) { S(st, 9, () => jobs(st, 'cart', { help: 32, bot: [6, 6], quiet: 1, each: (s, p, n, id) => { if (id === 'k_brake') s.ct.v *= .72; } })); },
-    pie(st) { st.head = 0; S(st, 9, () => jobs(st, 'secret', { till: 47, bot: [6, 6], hush: 1, watch: s => R.stare(s.T), each: (s, p, n, id) => { s.head = n; if (id === 'p_talk') say(s, 'cop', 'j2'); if (id === 'p_wall') EV(s, 'rumble'); } })); },
+    pie(st) { st.head = 0; S(st, 9, () => jobs(st, 'secret', { till: 40, bot: [6, 6], hush: 1, watch: s => R.stare(s.T), each: (s, p, n, id) => { s.head = n; if (id === 'p_talk') say(s, 'cop', 'j2'); if (id === 'p_wall') EV(s, 'rumble'); } })); },
 
     // ---------- the last chapter ----------
     bank(st) { st.q = st.q.filter(q => q[0] - st.t < 6); S(st, 6.4, () => { jgoal(st, 'Build a radio', 'look through what washed up'); jobs(st, 'radio', { help: 60, bot: [8, 5], quiet: 1, done: s => { goal(s); s.done.walkie = 1; const p = next(s), i = s.wi = s.p.indexOf(p); EV(s, 'walkie', { i }); let b; S(s, 1.4, () => say(s, p, 'wal')); S(s, 6, () => say(s, 'pilot', 'p1')); S(s, 9.4, () => say(s, 'pilot', 'p2')); S(s, 13.4, () => { b = next(s, [p]); say(s, b, 'mil'); }); S(s, 16.6, () => say(s, 'pilot', 'p3')); S(s, 20.4, () => say(s, 'pilot', 'p4')); S(s, 24.6, () => { EV(s, 'howl'); s.done.eyes = 1; }); S(s, 26, () => { goal(s, 'tarp', 'What is under that tarp?', 'they found us, hurry', 'tarp'); s.idle = 0; }); } }); }); },

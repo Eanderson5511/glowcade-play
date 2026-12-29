@@ -10,8 +10,10 @@
   { const e = A[N], ca = Math.cos(-e), sa = Math.sin(-e), x9 = X[N], y9 = Y[N], z9 = Z[N], ex = MX - 5.2, ez = MZ + 12; for (let i = 0; i <= N; i++) { const x = X[i] - x9, z = Z[i] - z9; X[i] = ex + x * ca + z * sa; Z[i] = ez - x * sa + z * ca; Y[i] += .30 - y9; A[i] -= e; } }
   const val = (L, s) => { s = C(s, 0, N - .001); const i = s | 0, f = s - i; return L[i] + (L[i + 1] - L[i]) * f; }, RL = R.rail = { L: N, mark, a: s => val(A, s), g: s => Math.atan(val(G, s)), k: s => val(K, s), gap: [mark.gap, mark.gap + 13], cav: mark.land + 14, at(s, o = 0, h = 0) { const e = Math.max(0, s - N), a = RL.a(s); return [val(X, s) + Math.cos(a) * o - Math.sin(a) * (e + Math.min(0, s)), val(Y, s) + h, val(Z, s) - Math.sin(a) * o - Math.cos(a) * (e + Math.min(0, s))]; } };
   RL.hop = s => { const [a0, b0] = RL.gap, u = (s - a0 + .5) / (b0 - a0 + 4); return u > 0 && u < 1 ? 4 * 1.25 * u * (1 - u) : 0; };
+  // beams across the track, low enough to hit your head
+  RL.low = [117, 227, 283, 398, 503, 634];
   // how hard the next metres pull to the side: -1 is a hard left turn
-  RL.pull = (s, v) => C(RL.k(s) * v * v / 6.4, -1.35, 1.35);
+  RL.pull = (s, v) => C(RL.k(s) * v * v / 13, -1.35, 1.35);
   R.CSEATS = [[-.37, -.02], [.37, -.02], [-.37, -1.02], [.37, -1.02], [-.37, .98], [.37, .98]];
 
   // ---------- the house ----------
