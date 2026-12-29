@@ -48,6 +48,9 @@
     TOYS: { oven: [5.0, -4.3], jar: [-6.5, .9], ginger: [-6.2, 3.6], sacks: [6.9, -.9], till: [-.6, -3.45], cups: [6.6, 2.2] }, round: [[-6.5, .9, .6], [6.9, -.9, .6], [6.6, 2.2, .7], [-.9, -1.5, .35], [4.1, -1.3, .35], [1.6, -.65, 1.0]], box: [[3.6, -5.2, 6.4, -3.1], [-3.3, -5.2, 1.9, -2.9], [-7.2, 3.2, -5.2, 4.0]] });
   const dome = make({ k: 'dome', X0: -7, X1: 7, Z0: -5.4, Z1: 5.6, WATER: [], PUDDLES: [], HIDE: [], TRAIL: [], at: { start: [-4.3, -1.6, PI], door: [-4.9, -3.5], queen: [-2.3, -.9, PI], king: [2.5, -.9, PI], scope: [4.4, .9], mosaic: [-3.2, 2.7], rocket: [-5.6, .9], gleam: [0, 0] },
     TOYS: { alien: [5.6, -1.9], globe: [.2, 3.9] }, round: [[0, -2.2, 1.0], [4.6, .4, .6], [-5.6, .9, .55], [5.6, -1.9, .4], [.2, 3.9, .4], [-2.3, -.9, .35], [2.5, -.9, .35], [-6.2, -4.4, 1.6], [6.2, -4.4, 1.6], [-6.4, 5.0, 1.2], [6.4, 5.0, 1.2]], box: [] });
+  // Inside the giant storybook: a page of paper with a path along it.
+  const paper = make({ k: 'paper', X0: -13, X1: 13, Z0: -3.6, Z1: 6.6, WATER: [], PUDDLES: [], HIDE: [], TRAIL: [], at: { start: [-10.6, .4, PI], door: [-12.0, -2.6], queen: [-8.6, -1.4, PI], king: [7.2, -1.3, PI], pc_tree: [1.8, -2.3], pc_house: [-5.6, -2.9], pc_sea: [10.4, -2.4], pc_flower: [-3.4, 4.6], pc_grass: [4.6, 4.0], pc_balloon: [10.4, 3.6], pc_sun: [-1.6, -2.7], gleam: [0, 0] },
+    TOYS: {}, round: [[-8.6, -1.4, .35], [7.2, -1.3, .35], [1.6, -3.8, .5], [-12.2, 3.2, .8], [11.2, 2.4, .5], [-3.4, 3.1, .5], [4.6, 2.8, .7], [-7.0, 1.0, .6]], box: [] });
   // The Cloud Garden: portals along the back, the gate home on the left.
   const cloud = make({ k: 'cloud', X0: -14.6, X1: 14.6, Z0: -4.9, Z1: 10.6, WATER: [], PUDDLES: [], HIDE: [], TRAIL: [], at: { start: [-11.4, -1.2, PI], door: [-11.8, -4.2], to_castle: [-6.6, -4.2], to_ballet: [-2.2, -4.2], to_dome: [2.2, -4.2], to_wood: [6.6, -4.2], jump: [7.4, 8.4], queen: [10.2, -2.6, PI], king: [11.6, -2.1, PI], gleam: [0, 0] },
     TOYS: { gloom: [-6.0, 1.9], sunny: [13.2, 2.4], bunny: [-12.6, 3.4], bell1: [-3.0, 3.9], bell2: [-2.0, 4.1], bell3: [-1.0, 4.1], bell4: [0, 3.9] }, round: [[-6.0, 1.9, .75], [10.2, -2.6, .35], [11.6, -2.1, .35], [13.2, 2.4, .8], [-12.6, 3.4, .6], [-3.0, 3.9, .2], [-2.0, 4.1, .2], [-1.0, 4.1, .2], [0, 3.9, .2]], box: [] });
@@ -60,5 +63,5 @@
   wood.PADS = [[-10.8, 5.4], [3.4, 7.4], [11.0, 3.6]]; wood.GEMS = [...trail(wood.PADS[0], [0, 5.6]), ...trail(wood.PADS[1], [13, 8.4]), ...trail(wood.PADS[2], [1, 3.0]), [-17.2, .6, .4], [-1.2, .6, 11.4], [9.6, .6, -.8], [17.2, .6, 4.6], [-7.4, .6, 11.8]];
   cloud.PADS = [[-9.2, 6.4], [3.4, 6.8], [9.4, 4.4]]; cloud.GEMS = [...trail(cloud.PADS[0], [1.5, 7.6]), ...trail(cloud.PADS[1], [13.6, 8.8]), ...trail(cloud.PADS[2], [-1, 1.4]), [-13.6, .6, 9.4], [-4.4, .6, -2.4], [4.4, .6, -2.4], [13.6, .6, -3.4], [-6.4, .6, 9.8]];
   cloud.ITEMS = [['box', -12.6, 6.6], ['coin', -3.4, 1.0], ['bub', -6.0, 9.0], ['box', 4.6, 2.4], ['coin', 6.6, .6], ['bub', 11.4, 6.6], ['box', 12.4, 9.4], ['bub', .6, 9.6]];
-  P.places = { lane, wood, castle, dome, ballet, cloud, bakery }; P.map = lane;
+  P.places = { lane, wood, castle, dome, ballet, cloud, bakery, paper }; P.map = lane;
 })();
