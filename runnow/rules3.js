@@ -25,8 +25,8 @@
   R.ACT9.manor = (st, p, s) => {
     const D = st.done, g = st.g[0], who = st.p.indexOf(p); if (!g || D[s]) return; const did = () => { D[s] = 1; st.idle = 0; EV(st, 'did', { s, i: who }); };
     if (g.id === 'door' && s === 'door') { did(); doors(st); goal(st, 'in', 'Go inside', 'all of you'); st.inT = 0; }
-    if (g.id === 'desk' && s === 'desk') { did(); goal(st, 'book', 'Find the right book', R.BOOKS ? R.BOOKS[st.bk][2] : ''); btn(st, { spots: [0, 1, 2, 3, 4, 5].map(i => 'bk' + i), any: 1 }); S(st, 2, () => say(st, next(st), 'lib')); }
-    if (g.id === 'book' && /^bk\d$/.test(s)) { const i = +s[2]; did(); if (i === st.bk) { D.right = 1; goal(st); EV(st, 'open'); S(st, 1.6, () => { D.open = 1; doors(st); }); S(st, 3.4, () => say(st, next(st), 'up')); S(st, 4.2, () => goal(st, 'up', 'Go up the stairs', 'something smells good', 'stairs')); } else { st.wrong++; st.g[0].spots = st.g[0].spots.filter(q => q !== s); EV(st, 'wrong', { i: who, n: st.wrong }); S(st, 1.3, () => say(st, 'grey', 'b1')); S(st, 3, () => say(st, next(st), 'bok')); } }
+    if (g.id === 'desk' && s === 'desk') { did(); goal(st, 'book', 'Find the right book', R.BOOKS ? R.BOOKS[st.bk][2] : ''); btn(st, { spots: [0, 1, 2, 3, 4, 5].map(i => 'bk' + i), any: 1 }); if (R.clue5) R.clue5(st); S(st, 2, () => say(st, next(st), 'lib')); }
+    if (g.id === 'book' && /^bk\d$/.test(s)) { const i = +s[2]; did(); if (i === st.bk) { D.right = 1; st.jb = null; goal(st); EV(st, 'open'); S(st, 1.6, () => { D.open = 1; doors(st); }); S(st, 3.4, () => say(st, next(st), 'up')); S(st, 4.2, () => goal(st, 'up', 'Go up the stairs', 'something smells good', 'stairs')); } else { st.wrong++; st.g[0].spots = st.g[0].spots.filter(q => q !== s); if (st.bo && !st.bo.includes(i)) st.bo.push(i); EV(st, 'wrong', { i: who, n: st.wrong }); S(st, 1.3, () => say(st, 'grey', 'b1')); S(st, 3, () => say(st, next(st), 'bok')); } }
     if (g.id === 'up' && s === 'stairs') { did(); goal(st); S(st, 1.3, () => go(st, 'pie')); }
   };
   R.STEP9.manor = (st, dt) => {

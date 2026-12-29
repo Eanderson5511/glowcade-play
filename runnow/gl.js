@@ -86,9 +86,16 @@ void main(){
   { vec3 d = kp - vp; float r = length(d); d /= max(r, .001); float c = dot(-d, kd), f = smoothstep(kq.x, kq.y, c); if (f > 0. && dot(kc, kc) > 0.) { f *= max(0., 1. - r / kq.z); f *= sh > 0. ? shade(ks, vk, .0035) : 1.; lite(d, kc * f); } }
   { vec3 d = fp - vp; float r = length(d); d /= max(r, .001); float c = dot(-d, fd), f = smoothstep(fq.x, fq.y, c) * (.55 + .45 * smoothstep(fq.y, 1., c)) + .05 * smoothstep(.2, .9, c); if (f > 0. && dot(fc, fc) > 0.) { f *= max(0., 1. - r / fq.z) / (1. + r * r * .015); f *= sh > 0. ? shade(fs, vf, .0025) : 1.; lite(d, fc * f); } }
   if (rim > 0.) L += rim * pow(1. - max(0., dot(n, e)), 3.) * (amb * 3. + .02);
+  #ifdef BONES
+  // a lamp right in somebody's face lights it up, but never wipes it out
+  float mx = max(L.r, max(L.g, L.b)), ov = max(0., mx - 1.1); if (ov > 0.) L *= (1.1 + ov / (1. + ov * 1.5)) / mx; mx = max(S.r, max(S.g, S.b)); ov = max(0., mx - .7); if (ov > 0.) S *= (.7 + ov / (1. + ov * 2.)) / mx;
+  #endif
   vec3 c = b * L + S * (sp + wet * .6) * .35 + b * glow;
   #ifdef BONES
   if (vm > 2.5) c += (amb + gnd) * pow(max(0., dot(n, normalize(e + vec3(.25, .55, .1)))), 160.) * 2.2;
+  #endif
+  #ifdef BONES
+  mx = max(c.r, max(c.g, c.b)); ov = max(0., mx - .3); if (ov > 0.) c *= (.3 + ov / (1. + ov * 2.4)) / mx;
   #endif
   if (!(c.r + c.g + c.b < 900.)) c = vec3(0.); float f = 1. - exp(-pow(max(0., vd * fogd), 1.6)); c = mix(c, fogc, clamp(f, 0., 1.)); 
   #ifdef BLEND
