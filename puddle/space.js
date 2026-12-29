@@ -50,7 +50,7 @@
     end() { if (this.a) this.a.end(); this.S.traverse(o => { if (o.geometry && !o.isInstancedMesh) o.geometry.dispose(); }); }
   };
   P.SpaceGame = Paint => class extends Paint {
-    constructor(box, o) { super(box, o, 'race'); this.R9 = new P.SpaceWorld(o.W.heroK); this.t = 0; this.c9 = 6; this.steer = 1; o.W.race9 = this; (this.b9 = box.closest('.pl') || box).classList.add('racing'); this.star = P.draw2('star', 96); this.white = 0; }
+    constructor(box, o) { super(box, o, 'race'); this.tune = 'space'; this.R9 = new P.SpaceWorld(o.W.heroK); this.t = 0; this.c9 = 6; this.steer = 1; o.W.race9 = this; (this.b9 = box.closest('.pl') || box).classList.add('racing'); this.star = P.draw2('star', 96); this.white = 0; }
     down(x, y, tap) { this.idle = 0; const R = this.R9; R.tx = (x / this.w - .5) * (R.m ? 5 : 7); R.ty = (.52 - y / this.h) * 6; if (tap && R.m) R.hop(); }
     hop() { this.idle = 0; return this.R9.hop(); }
     frame(dt, asp) {

@@ -8,7 +8,7 @@
   const star = (g, x, y, r, c) => { g.fillStyle = g.strokeStyle = c; g.lineJoin = 'round'; g.lineWidth = r * .3; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * PI / 5 - PI / 2, q = i % 2 ? r * .54 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); g.stroke(); };
   P.DiveGame = Paint => class extends Paint {
     constructor(box, o) {
-      super(box, o, 'dive'); const S = k => o.W.stamp(k + o.look, 384); this.P9 = [S('dive'), S('chut')]; this.pup = o.W.stamp('pup', 160); this.t = 0; this.n = 0; this.x = this.tx = .5; this.y = this.ty = .42; this.O = []; this.fx = []; this.nx = 1.6; this.k9 = 0; const R = P.seed(9); this.air = Array.from({ length: 16 }, () => [R(), R(), .35 + R() * .9, R()]); this.steer = 1; this.say(['dv0']);
+      super(box, o, 'dive'); this.tune = 'dive'; const S = k => o.W.stamp(k + o.look, 384); this.P9 = [S('dive'), S('chut')]; this.pup = o.W.stamp('pup', 160); this.t = 0; this.n = 0; this.x = this.tx = .5; this.y = this.ty = .42; this.O = []; this.fx = []; this.nx = 1.6; this.k9 = 0; const R = P.seed(9); this.air = Array.from({ length: 16 }, () => [R(), R(), .35 + R() * .9, R()]); this.steer = 1; this.say(['dv0']);
     }
     // where the finger or the stick wants her
     down(x, y) { this.idle = 0; this.tx = C(x / this.w, .12, .88); this.ty = C(y / this.h, .22, .74); }

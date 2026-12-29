@@ -4,7 +4,7 @@
 (() => {
   const P = globalThis.PL, N = n => 440 * 2 ** ((n - 69) / 12);
   // Recorded music for a part of the game, if there is any: { lane: 'music/lane.mp3', ... }. Without it the tunes below play.
-  P.MUSIC = P.MUSIC || Object.fromEntries(['title', 'lane', 'wood', 'seek', 'tender', 'parade', 'portal', 'glow', 'castle', 'dome', 'night', 'battle', 'movie', 'ballet', 'cloud'].map(k => [k, 'music/' + k + '.mp3']));
+  P.MUSIC = P.MUSIC || Object.fromEntries(['title', 'lane', 'wood', 'seek', 'tender', 'parade', 'portal', 'glow', 'castle', 'dome', 'night', 'battle', 'movie', 'ballet', 'cloud', 'race', 'space', 'dive'].map(k => [k, 'music/' + k + '.mp3']));
   // Tunes: chords as scale steps, a melody that is made up as it goes from the notes of the chord, and how fast.
   const TUNES = {
     title: { bpm: 104, key: 60, ch: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14], [0, 4, 7]], lead: .62, bass: 1, shake: .5, v: .9 },
@@ -14,7 +14,7 @@
     tender: { bpm: 70, key: 65, ch: [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]], lead: .4, bass: 0, box: 1, v: .8 },
     parade: { bpm: 116, key: 60, ch: [[0, 4, 7], [0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7], [5, 9, 12], [7, 11, 14], [0, 4, 7]], lead: .85, bass: 1, drum: 1, shake: .8, v: 1 }
   };
-  TUNES.wood = TUNES.clues; TUNES.castle = TUNES.movie = TUNES.title; TUNES.ballet = TUNES.dome = TUNES.night = TUNES.tender; TUNES.battle = TUNES.parade; TUNES.portal = TUNES.glow = TUNES.tender;
+  TUNES.wood = TUNES.clues; TUNES.castle = TUNES.movie = TUNES.title; TUNES.ballet = TUNES.dome = TUNES.night = TUNES.tender; TUNES.battle = TUNES.parade; TUNES.portal = TUNES.glow = TUNES.tender; TUNES.race = TUNES.parade; TUNES.space = TUNES.dome; TUNES.dive = TUNES.title;
   P.tuneOf = (s, v) => s.beat && s.beat.k === 'movie' ? 'movie' : s.beat && s.beat.k === 'bed' ? 'night' : s.q2 > 0 && s.q2 < 5 && /^roam/.test(s.ph) && !(s.beat && s.beat.k === 'my5') ? 'hush' : s.room === 'castle' ? 'castle' : s.room === 'dome' ? 'dome' : s.room === 'ballet' ? 'ballet' : s.room === 'cloud' ? 'cloud' : s.ph === 'fight' ? 'battle' : s.ph === 'roam' && P.skyAt && v && P.skyAt(s, v.T)[2] > .5 ? 'night' : ({ dress: 'title', open: 'title', help: 'lane', askA: 'lane', gleam: 'lane', ride: 'portal', back: 'portal', arrive: 'wood', clue: 'wood', askB: 'wood', trail: 'wood', nest: 'tender', fight: 'parade', seek: 'seek', home: 'seek', homecut: v && v.b && v.b[1] >= 1 && v.b[1] < 3 ? 'glow' : 'tender', party: 'parade', more: 'title', roam: 'lane', roamwood: 'wood', done: v && v.b && v.b[1] ? 'title' : 'parade' }[s.ph] || 'lane');
   P.Sound = class {
     // o: { base: folder, quiet: this is a phone next to a big screen, so only small sounds that belong to this player }

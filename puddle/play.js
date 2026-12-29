@@ -253,7 +253,7 @@
       // While a game or the ride covers the page, the world behind it rests.
       const covered = this.o.tv && document.querySelector('.sidepad.plfull') || this.ride && this.ride.t > .4 || this.mini && !W.dance && this.mini.t0 < n - 500 || this.fight && this.fight.t > .5; if (this.mini && W.race9) W.draw(dt); else if (!covered) { W.set(v, s, dt, this.me ? { id: this.me, x: this.x, z: this.z, a: this.a, ward: this.ward } : null); const tgt = this.me ? W.f[this.me] : W.hero(s); W.film(v, s, dt, tgt, { me: this.me, lx: this.o.tv ? 0 : this.lx, ward: this.ward }); W.draw(dt); this.place(); } else if (this.ride && W.place !== 'wood') W.enter('wood');
       if (this.ride && !this.star9 && this.ride.t > this.ride.o.time - 2) { this.star9 = 1; this.send({ k: 'stars', n: this.ride.n }); }
-      if (!this.o.tv && (Math.abs(this.x - (this.ox || 0)) + Math.abs(this.z - (this.oz || 0)) + Math.abs(this.a - (this.oa || 0)) > .02 || n - this.sent > 900)) { this.ox = this.x; this.oz = this.z; this.oa = this.a; this.tell(); } if (this.snd.on && this.need9) { this.need9(); this.need9 = null; } this.snd.tick(P.tuneOf(s, v)); this.help(dt);
+      if (!this.o.tv && (Math.abs(this.x - (this.ox || 0)) + Math.abs(this.z - (this.oz || 0)) + Math.abs(this.a - (this.oa || 0)) > .02 || n - this.sent > 900)) { this.ox = this.x; this.oz = this.z; this.oa = this.a; this.tell(); } if (this.snd.on && this.need9) { this.need9(); this.need9 = null; } this.snd.tick(this.mini && !s.beat && this.mini.tune || P.tuneOf(s, v)); this.help(dt);
     }
     // The picture bubbles: over each thing, or in a neat column at the side where it is. Never on top of each other, and never under her buttons.
     place() {
