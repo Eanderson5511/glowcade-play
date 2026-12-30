@@ -32,7 +32,7 @@
     for (let j = 0; j < p.count; j++) { const s = [p.getX(j), p.getY(j), p.getZ(j)].map(grid), a = s.map(x => x[1] * Math.PI / 4).map(Math.tan), l = Math.hypot(...a) || 1, u = a.map(x => x / l); p.setXYZ(j, ...s.map((x, i) => x[0] * e[i] + u[i] * r)); q.setXYZ(j, ...u); } return g;
   });
   // A shape turned around its middle: [[radius, height], ...]
-  P.turn = (L, n = 24) => { const g = new T.LatheGeometry(L.map(q => new T.Vector2(q[0], q[1])), n); g.computeVertexNormals(); return g; };
+  P.turn = (L, n = 24) => { if (!L[0][0] && L[0][1] > L[L.length - 1][1]) L = [...L].reverse(); /* from the bottom up, or a dome shows its inside */ const g = new T.LatheGeometry(L.map(q => new T.Vector2(q[0], q[1])), n); g.computeVertexNormals(); return g; };
   // A tube along a curve. pts: [[x, y, z], ...], r: number or t => number
   P.pipe = (pts, r = .05, n = 24, k = 8) => {
     const C = new T.CatmullRomCurve3(pts.map(q => new T.Vector3(...q))), F = C.computeFrenetFrames(n, false), pos = [], nor = [], R = typeof r === 'function' ? r : () => r, at = (i, j) => { const c = C.getPointAt(i / n), a = j / k * Math.PI * 2, d = new T.Vector3().addScaledVector(F.normals[i], Math.cos(a)).addScaledVector(F.binormals[i], Math.sin(a)); pos.push(...c.addScaledVector(d, R(i / n)).toArray()); nor.push(d.x, d.y, d.z); };

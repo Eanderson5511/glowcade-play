@@ -27,7 +27,8 @@
     // the stands with a game in them
     for (const k of P.FAIR9) { const [x, z] = M.at[k], q = P.FAIRT[k]; put(k, x, z - .2, l => P.THING9[k](l), q.top); if (q.top > 1.4) front.push(P.fader(th[k].g, x, z - .2, 1.15)); }
     // where nobody has a stand yet: a round bed of flowers
-    M.spots.slice(P.FAIR9.length).forEach(([x, z], i) => { L.add(P.ring(.1, 8, 26), 0xffffff, { x, y: .08, z, rx: PI / 2, s: .8 }); L.add(P.disc(24), 0x8fcf7a, { x, y: .07, z, s: .78 }); for (let j = 0; j < 11; j++) { const a = j * 2.4, d = .12 + j * .055, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; L.add(P.cyl(1, 1, 5), 0x5fae4e, { x: X, y: .18, z: Z, sx: .016, sy: .26, sz: .016 }); for (let q = 0; q < 5; q++) L.add(s6, HUE[(i + j) % 6], { x: X + Math.cos(q * 1.257) * .06, y: .33, z: Z + Math.sin(q * 1.257) * .06, s: .045 }); L.add(s6, 0xfff3b0, { x: X, y: .35, z: Z, s: .035 }); } });
+    { const [x, z] = M.at.to_reef; put('to_reef', x, z - .2, l => P.THING9.reef(l), 2.9); front.push(P.fader(th.to_reef.g, x, z - .2, 1.15)); }
+    M.spots.slice(P.FAIR9.length, 12).forEach(([x, z], i) => { L.add(P.ring(.1, 8, 26), 0xffffff, { x, y: .08, z, rx: PI / 2, s: .8 }); L.add(P.disc(24), 0x8fcf7a, { x, y: .07, z, s: .78 }); for (let j = 0; j < 11; j++) { const a = j * 2.4, d = .12 + j * .055, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; L.add(P.cyl(1, 1, 5), 0x5fae4e, { x: X, y: .18, z: Z, sx: .016, sy: .26, sz: .016 }); for (let q = 0; q < 5; q++) L.add(s6, HUE[(i + j) % 6], { x: X + Math.cos(q * 1.257) * .06, y: .33, z: Z + Math.sin(q * 1.257) * .06, s: .045 }); L.add(s6, 0xfff3b0, { x: X, y: .35, z: Z, s: .035 }); } });
     // the way back: the gate with a cloud on top
     { const [x, z] = M.at.door, g = new T.Group(); g.position.set(x, 0, z - .4); g.scale.setScalar(1.25); g.add(P.roomThing('cloud').mesh()); const m = P.gateSwirl(); g.add(m); G.add(g); th.door9 = { g: new T.Group(), sw: m }; delete th.door9; var gate = m; }
     G.add(L.mesh());
