@@ -26,7 +26,7 @@
   // Little games that listen too: turn() says what she could say now ({ seq, near, pick, long, got }), or nothing when it isn't her turn. It only listens while the game is quiet.
   P.listens = (m, turn) => {
     if (!P.Ear.on) return; const e = new P.Ear(m.o.base); m.e8 = e; let on = 0, key = ''; e.off = () => clearInterval(iv); e.start().then(() => { if (m.dead) return e.stop(); m.E.append(e.E); m.E.classList.add('eared'); }, x => { clearInterval(iv); console.warn('ear', String(x && x.name), String(x && x.message)); e.stop(); });
-    const iv = setInterval(() => { if (m.dead) { clearInterval(iv); e.stop(); return; } if (!e.ready) return; const q = performance.now() > (m.qt || 0) + 120 ? turn() : null, k = q ? q.seq.join() : ''; if (on && k !== key) { on = 0; e.hush(); } if (!q || on) return; on = 1; key = k; e.hear(q.seq, q.near, n => { on = 0; if (m.dead) return; m.idle = 0; q.got(n); }, q.pick, q.long); }, 150);
+    const iv = setInterval(() => { if (m.dead) { clearInterval(iv); e.stop(); return; } if (!e.ready) return; const q = performance.now() > (m.qt || 0) + 120 ? turn() : null, k = q ? q.seq.join() : ''; if (on && k !== key) { on = 0; e.hush(); } if (!q || on) return; on = 1; key = k; e.hear(q.seq, q.near, n => { on = 0; if (m.dead) return; m.idle = 0; if (n && P.voiceHit) P.voiceHit(q.seq.length === 1 && q.seq[0].length > 2); q.got(n); }, q.pick, q.long); }, 150);
   };
   P.NUM = 'zero one two three four five six seven eight nine ten eleven twelve'.split(' ');
   // Letters whose names sound alike: when she says one of them, the others in its row are not what it is compared with.
@@ -40,6 +40,6 @@
     const top = [el('h2', '', 'Talking to the game'), el('p', '', 'She sees a word, hears it, and says it herself. The game listens, says it again, and tells what it means. It works in the word meadows, in the counting and spelling games, on the islands, in every book, and with the magic words: tap the wand while she walks, and say go, jump or spin.'), el('p', '', 'This phone understands the words by itself. What she says is never saved and never sent to anyone, and the microphone is only on while a game listens. Small voices are hard to understand, so a word it misses never counts as wrong, and tapping always works.')];
     if (!P.Ear.can) return M.card9('talk', M.back9(back), ...top, el('p', '', 'This browser can’t do it yet. Updating the phone may help.'));
     box = el('div', 'pl-try'); if (on) box.append(X('Try it', 'pl-gn', () => go())); const wait = setInterval(() => { if (!box.isConnected && box.was) { clearInterval(wait); end(); } if (box.isConnected) box.was = 1; }, 400);
-    M.card9('talk', M.back9(() => { end(); back(); }), ...top, on ? box : '', on ? X('Turn it off', 'pl-gno', () => { end(); P.Ear.on = 0; again(); }) : X('Turn it on', 'pl-gn', () => M.sum9('This lets the games she can talk to use this phone’s microphone. The phone will ask you to allow it.', () => { P.Ear.on = 1; again(); })));
+    M.card9('talk', M.back9(() => { end(); back(); }), ...top, on ? box : '', on ? X('Turn it off', 'pl-gno', () => { end(); P.Ear.on = 0; again(); }) : X('Turn it on', 'pl-gn', () => M.sum9('This lets the games she can talk to use this phone’s microphone. The phone will ask you to allow it.', () => { P.Ear.on = 1; if (P.voiceOn) P.voiceOn(); again(); })));
   };
 })();
