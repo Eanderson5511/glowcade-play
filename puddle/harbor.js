@@ -54,6 +54,8 @@
     // where nobody has a workshop yet: an old rowing boat full of flowers
     M.spots.slice(P.HAV9.length).forEach(([x, z], i) => { L.add(B, COL[i % 6], { x, y: .22, z, sx: 1.0, sy: .34, sz: .5 }); L.add(B, 0x6a4a34, { x, y: .4, z, sx: .9, sy: .18, sz: .42 }); for (let j = 0; j < 11; j++) { const a = j * 2.4, d = .1 + (j % 4) * .19, X = x + Math.cos(a) * d * 1.1, Z = z + Math.sin(a) * d * .5, h = .22 + j % 3 * .1; L.add(P.cyl(1, 1, 5), 0x5a9a5a, { x: X, y: .5 + h / 2, z: Z, sx: .02, sy: h, sz: .02 }); L.add(S, [0xffffff, 0xffc4d0, 0xffd86a, 0xf08a7a][(i + j) % 4], { x: X, y: .52 + h, z: Z, s: .09 }); } });
     { const [x, z] = M.at.door; put('door', x, z - .3, (l, g) => P.THING9.to_haven(l, g), 2.6); }
+    // the night train up to Skyline City
+    if (M.at.to_roofs) { const [x, z] = M.at.to_roofs; put('to_roofs', x, z - .2, (l, g) => P.THING9.to_roofs(l, g), 2.2); front.push(P.fader(th.to_roofs.g, x, z - .2, 1.2)); }
     // gulls over the water
     const gulls = Array.from({ length: 5 }, (_, i) => { const g = new T.Group(), l = new P.Lump(); l.add(B, 0xffffff, { sx: .11, sy: .1, sz: .26 }); l.add(S, 0xffffff, { y: .06, z: .24, s: .085 }); l.add(P.turn([[.03, 0], [0, .12]], 6), 0xf4a83a, { y: .05, z: .3, rx: PI / 2 }); g.add(l.mesh({ cast: false })); const W9 = [-1, 1].map(d => { const h = new T.Group(), q = new P.Lump(); q.add(B, 0xf4f4f8, { x: d * .26, sx: .28, sy: .025, sz: .1 }); q.add(B, 0x9aa4b8, { x: d * .5, sx: .1, sy: .024, sz: .07 }); h.add(q.mesh({ cast: false })); h.position.y = .04; g.add(h); return h; }); g.scale.setScalar(1.1); G.add(g); return [g, W9, i]; });
     G.add(L.mesh());
