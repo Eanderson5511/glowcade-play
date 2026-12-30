@@ -32,6 +32,7 @@
     storm: { land: { sunPower: 2.8 }, bloom: .58, cut: 1.15, rays: .2, dark: [.9, .98, 1.14], light: [1.08, 1.01, .9], sat: 1.14, con: .28 },
     rift: { land: { sunPower: 2.6 }, bloom: .56, dark: [.96, .94, 1.12], light: [1.06, 1.01, .92], sat: 1.12 },
     getaway: { land: { sunPower: 3.1, soft: 1.1 }, bloom: .6, dark: [.94, .9, 1.16], light: [1.1, 1, .88], sat: 1.12 },
+    kitchen: { land: { sunPower: 2.4, soft: .95 }, bloom: .42, dark: [.96, .97, 1.05], light: [1.06, 1.02, .92], sat: 1.12 },
     bath: { land: { sunPower: 2.2, soft: .95 }, bloom: .4, dark: [.94, 1, 1.07], light: [1.04, 1.02, .97], sat: 1.12 },
     picnic: { land: { sunPower: 3.35, soft: 1.2 }, bloom: .42, dark: [.95, .98, 1.06], light: [1.06, 1.03, .93], sat: 1.12 },
     parade: { land: { sunPower: 3.3, soft: 1.12 }, bloom: .5, dark: [.94, .95, 1.1], light: [1.07, 1.02, .92], sat: 1.12 },

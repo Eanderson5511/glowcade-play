@@ -36,7 +36,7 @@
     const T9 = s.T; if (this.K9 && this.K9.gone || T9.def.war != null || !s.p.some(p => !p.bot && p.fin) || s.p.length < 3) return null; const L = [...s.p].sort((a, b) => a.pl - b.pl), ok = x => { for (let q = -14; q <= 22; q += 4) { const i = T9.ix(x + q); if (T9.gap[i] || T9.stick[i] || T9.kind[i] === 'tunnel' || T9.kind[i] === 'cave') return 0; } return !T9.crates.some(c => abs(T9.gapTo(c.s, x)) < 5); };
     let x = T9.run ? T9.line(T9.laps) - 40 : T9.start + 36; for (let k = 0; k < 40 && !ok(x); k++) x -= 5; const w = T9.width(x) / 2;
     const P = L.map((p, k) => { const q = { ...p }; for (const f of G.EXTRA) if (f !== 'vm9' && typeof q[f] === 'number') q[f] = 0; for (const f of CAL) q[f] = f === 'item' ? '' : 0; q.vm9 = q.vm9 || p.vmv || 1; q.fin = 1; q.hp = max(1, q.hp); if (k < 3) { q.s = x; q.d = [0, -7, 7][k]; q.h = HI[k]; q.pod9 = k + 1; if (q.vm9 === 1) q.dnc = 1; } else { const j = k - 3, n = floor(j / 4); q.s = x - 10 - n * 7; q.d = ((j % 4) - 1.5) * min(6, w * .52); q.h = 0; } if (G.RIDES[q.ride].fly) q.h += k < 3 ? .1 : .3; return q; });
-    const me = L.filter(p => !p.bot), top = L[0]; return { pod: 1, u: 0, x, P, L, txt: top.n === 'You' ? 'You win!' : `${top.n} wins!`, me };
+    const me = L.filter(p => !p.bot), top = L[0]; return { pod: 1, u: 0, x, P, L, txt: top.tm9 ? G.teamTxt(s).replace(/ [\d].*/, '!').replace('A tie!!', 'A tie!') : top.n === 'You' ? 'You win!' : `${top.n} wins!`, me };
   };
   // One picture of the party, taken by itself on every phone that shows the race. js/games/fastcard.js puts it on the results, to save or share. It stays on the phone.
   const snap = (S, Q, s) => {
