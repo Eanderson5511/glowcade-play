@@ -27,7 +27,7 @@
     }
     // Every button that can be reached now: nothing lies on top of it, or it is further down a list that scrolls.
     all() {
-      const L = [...this.o.root.querySelectorAll('button,input,a[href]')].filter(e => !e.disabled && e.offsetWidth > 4 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).pointerEvents !== 'none'), W = innerWidth, H = innerHeight, top = L.filter(e => { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < 0 || y < 0 || x > W || y > H) return false; const h = document.elementFromPoint(x, y); return h && (e === h || e.contains(h)); });
+      const L = [...this.o.root.querySelectorAll('button,input,a[href]')].filter(e => !e.disabled && !e.matches('.pz9') && e.offsetWidth > 4 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).pointerEvents !== 'none'), W = innerWidth, H = innerHeight, top = L.filter(e => { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < 0 || y < 0 || x > W || y > H) return false; const h = document.elementFromPoint(x, y); return h && (e === h || e.contains(h)); });
       const Y = new Set(top.map(e => e.closest(this.o.layers)).filter(Boolean)); return L.filter(e => top.includes(e) || Y.has(e.closest(this.o.layers)) && this.scr(e));
     }
     scr(e) { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (/auto|scroll/.test(s.overflowY + s.overflowX) && (p.scrollHeight > p.clientHeight + 4 || p.scrollWidth > p.clientWidth + 4)) return true; } return false; }

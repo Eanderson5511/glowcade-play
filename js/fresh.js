@@ -2,6 +2,7 @@
 // and shows the version with a button that gets the newest one right now. Saves and added games are never touched: only copies of the page's own files are.
 'use strict';
 (() => {
+  const { setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame, performance, Date } = GC.raw;
   const H = document.documentElement.dataset, { el, btn } = GC, top9 = window.parent === window, SW = navigator.serviceWorker; if (!GC.page) { GC.fresh = { line: () => '' }; return; }
   const F = GC.fresh = {}; let next = null, bar = null, at = 0, going = 0;
   // People are playing here: a big screen with a game or guests on it, or a phone that is past the lobby.

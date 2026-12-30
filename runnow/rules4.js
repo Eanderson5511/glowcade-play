@@ -2,7 +2,7 @@
 'use strict';
 (() => {
   const R = globalThis.RN, C = R.C, IN = R.IN9, { say, next, later, goal, go, people, human, EV, r2, dist } = R.H9, TR = R.trail, M = R.pl6;
-  Object.assign(R.LEN, { out: 36, bank: 300, race: 170, leap: 17, home: 16, grave: 46, done4: 900 }); Object.assign(R.NEXT9, { smash: 'out', out: 'bank', bank: 'race', race: 'leap', leap: 'grave', home: 'grave', grave: 'done4' }); Object.assign(R.WALK9, { bank: 1, race: 1 }); R.CH[4] = 'out';
+  Object.assign(R.LEN, { out: 36, bank: 300, race: 170, leap: 17, home: 16, grave: 46, done4: 900 }); Object.assign(R.NEXT9, { smash: 'out', out: 'bank', bank: 'race', race: 'leap', leap: 'grave', home: 'grave', grave: 'done4' }); Object.assign(R.WALK9, { bank: 1, race: 1 }); R.CH[4] = 'out'; R.chapter = st => { for (const n of [4, 3, 2]) for (let k = R.CH[n], i = 0; k && i < 30; i++) { if (k === st.ph || n === 4 && st.ph === 'home') return n; k = R.NEXT9[k]; if (Object.values(R.CH).includes(k)) break; } return st.ph === 'crew' ? st.set.ch || 1 : 1; }; /* for Restart in the pause menu */
   const put = (st, p, x, z, a) => { p.x = x; p.z = z; p.a = a; p.f = 1; p.mv = 0; p.put = ++st.en; p.pp = [r2(x), r2(z), r2(a)]; }, S = (st, t, f) => later(st, t, f), btn = (st, o) => Object.assign(st.g[0], o);
 
   // ---------- outside ----------

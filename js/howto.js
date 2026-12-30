@@ -1,6 +1,7 @@
 // "How to play": six short cards with moving pictures. Behind Tutorial on the title screen, and How to play in the lobby, on the join page and in the options of the games.
 'use strict';
 (() => {
+  const { setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame, performance, Date } = GC.raw;
   const { el, btn } = GC, H = GC.howto = {}; let box = null, off = null;
   const touch = () => matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 700;
   const poster = n => { const g = GC.games.find(g => g.name === n); return g && g.poster || ''; }, P = 'Princess Adventure', F = 'Gotta Go Fast';

@@ -1,6 +1,7 @@
 // Voice messages for the chat: hold, talk, let go. The sound is made small on the phone itself (4 bits a sample, so every phone and TV can play it) and only ever goes to the other phones in this game.
 'use strict';
 (() => {
+  const { setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame, performance, Date } = GC.raw;
   const RATE = 11025, MAX = 15, STEP = []; { let s = 7; for (let i = 0; i < 89; i++) { STEP.push(Math.min(32767, Math.round(s))); s *= 1.1; } } const MOVE = [-1, -1, -1, -1, 2, 4, 6, 8];
   const turn = (st, c) => { const s = STEP[st.i]; let d = s >> 3; if (c & 4) d += s; if (c & 2) d += s >> 1; if (c & 1) d += s >> 2; st.v = Math.max(-32768, Math.min(32767, st.v + (c & 8 ? -d : d))); st.i = Math.max(0, Math.min(88, st.i + MOVE[c & 7])); return st.v; };
   const V = GC.Voice = {

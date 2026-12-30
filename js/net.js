@@ -5,6 +5,7 @@
 // of the console does not know the difference. Pads on the same device (Play here, No big screen) skip the network.
 'use strict';
 (() => {
+  const { setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame, performance, Date } = GC.raw;
   const root = document.documentElement; GC.page = root.dataset.page != null; GC.CODE = GC.page ? 5 : 4;
   GC.link = c => (GC.page ? location.origin + location.pathname.replace(/[^/]*$/, '') : 'http://' + ((GC.host && GC.host.addr) || location.host) + '/') + (c ? '?c=' + c : '');
   if (!GC.page) { GC.socket = () => new WebSocket(GC.wsUrl()); return; }

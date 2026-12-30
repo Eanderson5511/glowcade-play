@@ -2,6 +2,7 @@
 'use strict';
 GC.VERSION = '0.6.0'; GC.games = []; GC.only = document.documentElement.hasAttribute('data-only'); // a page with a few chosen games on it: no game maker, and made games wait in this browser
 (() => {
+  const { setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame, performance, Date } = GC.raw;
   const A = GC.art, H = GC.hud = {};
   H.chip = (g, t, hot) => { if (H.off) return; g.save(); A.text(g, t, -999, -999, 27); const w = Math.max(120, g.measureText(t).width + 44); g.fillStyle = hot ? '#ff5a4e' : 'rgba(10,14,24,.72)'; A.rr(g, 24, 16, w, 56, 28); g.fill(); A.text(g, t, 24 + w / 2, 46, 27); H.cw = w; g.restore(); };
   H.scores = (g, ps, val, sub) => { if (H.off) return; const n = ps.length, x0 = 390, W = 1190, w = Math.min(260, W / n), top = Math.max(...ps.map(p => parseFloat(val(p)) || 0)); g.save(); ps.forEach((p, k) => { const x = x0 + (W - w * n) + k * w, lead = top > 0 && (parseFloat(val(p)) || 0) === top, s = sub && sub(p); g.fillStyle = lead ? 'rgba(255,181,46,.95)' : 'rgba(10,14,24,.72)'; A.rr(g, x + 4, 14, w - 8, 60, 30); g.fill(); A.glim(g, x + 36, 46, 19, p.i, { glow: 0 }); const c = lead ? '#22160a' : '#fff6e3', wide = w > 200; A.text(g, String(val(p)), s ? x + 64 : x + w / 2 + 22, s ? 34 : 46, s ? 24 : 28, { c, al: s ? 'left' : 'center', max: w - 80 }); if (s) A.text(g, s, x + 64, 58, wide ? 18 : 16, { c, al: 'left', body: 1, w: 700, max: w - 78 }); }); g.restore(); };

@@ -1,6 +1,7 @@
 // Lag check: tells apart a slow picture and a slow connection, in one tap, on the big screen and on every phone.
 'use strict';
 (() => {
+  const { setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame, performance, Date } = GC.raw;
   const { el, btn } = GC, now = () => performance.now(), pick = (a, k) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * k))] : 0;
   // How evenly this page draws. mark() is called with every picture, with the milliseconds since the one before.
   const F = []; let race = null; GC.meter = { mark(ms, on) { const t = now(); F.push([t, ms]); while (F.length && t - F[0][0] > 4000) F.shift(); if (on) { if (!race) race = { n: 0, ms: 0, bad: 0, t: t }; if (ms < 1000) { race.n++; race.ms += ms; if (ms > 50) race.bad++; } } },

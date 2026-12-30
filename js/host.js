@@ -1,6 +1,7 @@
 // The big screen: lobby, game loop, results, made games.
 'use strict';
 GC.startHost = (opt = {}) => {
+  const { setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame, performance, Date } = GC.raw; // the real clock: it goes on during a pause
   const { el, btn, art: A, snd, store } = GC, root = document.getElementById('app'); document.body.className = 'host' + (opt.phones ? ' phones' : ''); root.textContent = '';
   const cv = el('canvas', 'stage'), ui = el('div', 'ui'); root.append(cv, ui); const fx = new GC.FX();
   const S = { noPic: 0, players: [], phase: 'boot', sel: 'fast', made: [], night: {}, code: '', key: '', addr: opt.addr || location.host, making: null, botN: 0, last: null }; GC.host = S; S.race = () => st && st.race;
@@ -37,7 +38,7 @@ GC.startHost = (opt = {}) => {
     if (p.cid && p.cid !== cid) net.raw('D' + p.cid + '|' + JSON.stringify({ moved: 1 }));
     if (S.spk === p.id) S.speaker(null); /* it asks again by itself if it still wants to */ p.v = m.v ? String(m.v).slice(0, 20) : ''; if (opt.phones && p.v && p.v !== document.documentElement.dataset.v && S.phase === 'lobby') { const c = cap(); if (c && c !== p) tell(c, { toast: 'Some phones have a newer version. Open this page again before you race.' }); }
     p.cid = cid; p.on = true; p.spec = ''; p.watch = !!opt.phones && m.watch !== false; // with a big screen, phones are controllers only
-     say(p, { you: { id: p.id, i: p.i, name: p.name, kid: p.kid }, watch: p.watch, v: GC.VERSION, pic: pics }); refresh(); talk.hello(p);
+     say(p, { you: { id: p.id, i: p.i, name: p.name, kid: p.kid }, watch: p.watch, v: GC.VERSION, pic: pics }); say(p, { hold: S.hold ? holdFor(p) : 0 }); refresh(); talk.hello(p);
   }
   // A gamepad or a part of the keyboard at this screen: a player without a phone (see seats.js).
   S.local = (loc, name) => { let p = S.players.find(p => p.loc === loc); if (p) { p.on = true; } else { if (S.players.length >= 8) { const b = S.phase === 'lobby' && S.players.find(p => p.bot || !p.on); if (!b) return null; S.players.splice(S.players.indexOf(b), 1); } p = { id: 'l' + Math.random().toString(36).slice(2, 8), loc, tok: 'loc-' + loc, cid: 0, on: true, i: colour(-1), kid: 0, bot: 0, watch: false }; p.name = uname(name); S.players.push(p); snd.play('join'); if (S.phase === 'lobby') hopIn(p); } if (st && game && game.late && S.phase !== 'results') game.late(st, { id: p.id, i: p.i, n: p.name, kid: 0, bot: 0 }); refresh(); return p; };
@@ -50,14 +51,14 @@ GC.startHost = (opt = {}) => {
     if (S.phase === 'play') return { ...((game.view && game.view(st, p.id)) || game.pad), i: p.i }; return { k: 'wait', msg: '...' };
   }
   S.inputs = () => inp; S.capId = () => (cap() || {}).id; S.isHere = id => S.players.some(p => p.id === id && p.loc);
-  const refresh = () => { for (const p of S.players) if (p.cid) { const s = JSON.stringify(spec(p)); if (s !== p.spec) { p.spec = s; say(p, { ui: JSON.parse(s) }); } } if (S.phase === 'lobby') drawLobby(); };
+  const refresh = () => { holdTell(); for (const p of S.players) if (p.cid) { const s = JSON.stringify(spec(p)); if (s !== p.spec) { p.spec = s; say(p, { ui: JSON.parse(s) }); } } if (S.phase === 'lobby') drawLobby(); };
   function hear(p, m) {
     if (/^talk(set|ok|g|v)?$/.test(m.k)) return talk.hear(p, m);
     if (m.k === 'spk') { m.on ? S.speaker(p) : S.spk === p.id && S.speaker(null); return; }
     // Only a message without a name (k) is the stick and the buttons. A game's own messages may have an i or an r in them.
     if (m.i && !m.k) { const q = inp[p.id] = inp[p.id] || {}; q.x = GC.clamp(+m.i[0] || 0, -1, 1); q.y = GC.clamp(+m.i[1] || 0, -1, 1); q.a = !!m.i[2]; q.b = !!m.i[3]; if (m.i[4] !== q.na) { if (q.na != null || m.i[4]) q.ap = true; q.na = m.i[4]; } if (m.i[5] !== q.nb) { if (q.nb != null || m.i[5]) q.bp = true; q.nb = m.i[5]; } return; }
     if (m.r != null && !m.k) { const q = inp[p.id] = inp[p.id] || {}, r = m.r & 0xFFFFF, nw = r & ~(q.r | 0); if (nw) { q.rl = q.rl | nw; q.rn = 3; } q.r = r; if (Array.isArray(m.s)) q.s = [0, 1, 2, 3].map(k => GC.clamp(+m.s[k] || 0, -1, 1)); q.t = Array.isArray(m.t) ? [GC.clamp(+m.t[0] || 0, 0, 1), GC.clamp(+m.t[1] || 0, 0, 1)] : null; return; }
-    const c = cap() === p; switch (m.k) {
+    const c = cap() === p; if (m.k === 'h9') return holdHear(p, m.d); switch (m.k) {
       case 'me': { p.name = uname(m.name, p); const was9 = p.kid; p.kid = m.kid ? 1 : 0; if (was9 !== p.kid) talk.kid(p); if (m.i !== p.i && m.i >= 0 && m.i < 8) { const o = S.players.find(q => q.i === m.i); if (!o) p.i = m.i; else if (o.bot) { o.i = p.i; p.i = m.i; } } say(p, { you: { id: p.id, i: p.i, name: p.name, kid: p.kid } }); refresh(); return; }
       case 'watch': p.watch = !!opt.phones; return; case 'shelf': shelf(m.sel); return; case 'bye': if (S.spk === p.id) S.speaker(null); if (st && game && game.gone && S.phase !== 'results') game.gone(st, p.id); S.players.splice(S.players.indexOf(p), 1); net.raw('X' + p.cid); refresh(); return;
       case 'make': return void make(m.idea, p, m.old); }
@@ -89,8 +90,29 @@ GC.startHost = (opt = {}) => {
   }
   S.make = make;
 
+  // ---------- pause ----------
+  // Anybody may stop the game for a moment and anybody may go on, after a short count. Only the first player (or somebody at this screen) starts it over or ends it for everybody; the others can leave by themselves.
+  const stops = () => S.phase === 'play' && game && st && !(game.can && !game.can(st)), oneOf = () => S.players.filter(p => p.on && !p.bot).length;
+  const holdFor = p => { const h = S.hold; return { w: h.w, me: p && p.id === h.id ? 1 : 0, n: h.n || 0, re: game && game.redo && (!p || cap() === p) ? game.redoName || 'Restart' : '', b: !p || cap() === p ? 1 : 0, of: oneOf(), left: game && game.left || 'This game starts from the beginning next time.' }; };
+  const holdBox = opt.phones ? null : GC.holdBox({ root, act: d => holdHear(null, d), tools: () => [['Full screen', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { })], ['Lag check', () => lagPanel()], ['How to play', () => GC.howto.open()]] });
+  const holdTell = () => { if (!S.hold) return; for (const p of S.players) if (p.cid) { const m = holdFor(p), k = JSON.stringify(m); if (k !== p.hold9) { p.hold9 = k; say(p, { hold: m }); } } if (holdBox && !(side && document.querySelector('.plfull,.rnfull'))) holdBox.put(holdFor(null)); };
+  const holdOff = () => { if (!S.hold) return; clearTimeout(S.hold.t); S.hold = null; for (const p of S.players) { p.hold9 = ''; if (p.cid) say(p, { hold: 0 }); } if (holdBox) holdBox.shut(); GC.clock.go(); };
+  S.pause = p => { if (!stops()) return 0; const h = S.hold; if (h && !h.n) return 1; if (h) clearTimeout(h.t); S.hold = { id: p ? p.id : '', w: p && !p.loc || p && oneOf() > 1 ? p.name : '', n: 0 }; GC.clock.hold(); if (!h && game.keep) try { game.keep(st); } catch (e) { } holdTell(); return 1; };
+  const goOn = () => { const h = S.hold; if (!h || h.n) return; h.n = 3; const beat = () => { if (S.hold !== h) return; if (h.n < 1) return holdOff(); holdTell(); h.t = setTimeout(() => { h.n--; beat(); }, 750); }; beat(); };
+  function holdHear(p, d) {
+    if (d === 'on') { if (!S.pause(p) && p) say(p, { toast: 'Still getting ready. You can pause in a moment.' }); return; } if (!S.hold) { if (p) say(p, { hold: 0 }); return; } const may = !p || cap() === p;
+    if (d === 'go') goOn(); else if (d === 'stop') S.pause(p); else if (d === 'menu' && may) to('lobby'); else if (d === 'again' && may && game.redo) { const old = st, g = game; if (g.stop) try { g.stop(); } catch (e) { } play(1); if (st !== old && game === g) g.redo(st, old); }
+  }
+
+  // One step back at this screen: Escape does it, and so does the Back of a remote or a browser.
+  S.back = () => { if (document.querySelector('.how')) return GC.howto.close(); if (holdBox && holdBox.on) return holdBox.back(); if (S.hold) return holdHear(null, S.hold.n ? 'stop' : 'go'); if (S.phase === 'play' && S.pause(null)) return; if (S.phase === 'lobby') { if (GC.page && !opt.phones) leave(); } else if (S.phase !== 'boot') to('lobby'); };
+  if (!opt.phones) {
+    try { history.pushState({ v: 'in9' }, ''); } catch (e) { } addEventListener('popstate', () => { try { history.pushState({ v: 'in9' }, ''); } catch (e) { } S.back(); });
+    const b = btn('', 'pz9 z-tv', () => S.pause(null)); b.setAttribute('aria-label', 'Pause'); b.append(el('i')); let t = 0; const show = () => { if (S.phase !== 'play' || S.hold) return b.remove(); if (!b.isConnected) root.append(b); clearTimeout(t); t = setTimeout(() => b.remove(), 3500); }; addEventListener('pointermove', e => { if (e.movementX || e.movementY) show(); }); addEventListener('pointerdown', show);
+  }
+
   // ---------- flow ----------
-  function to(ph) { if (ph === 'lobby' && game && game.stop) try { game.stop(); } catch (e) { } S.phase = ph; tPhase = 0; ui.textContent = ''; ui.className = 'ui ' + ph; if (ph === 'lobby') { st = null; game = null; demo = null; fx.p = []; fx.pops = []; S.players = S.players.filter(p => p.auto ? false : p.on || p.bot || Date.now() - (p.off || 0) < 45000); snd.mood('lobby'); buildLobby(); } refresh(); }
+  function to(ph) { holdOff(); if (ph === 'lobby' && game && game.stop) try { game.stop(); } catch (e) { } S.phase = ph; tPhase = 0; ui.textContent = ''; ui.className = 'ui ' + ph; if (ph === 'lobby') { st = null; game = null; demo = null; fx.p = []; fx.pops = []; S.players = S.players.filter(p => p.auto ? false : p.on || p.bot || Date.now() - (p.off || 0) < 45000); snd.mood('lobby'); buildLobby(); } refresh(); }
   function play(again) {
     { const c = cap(); if (c && c.kid && again && (list().find(g => g.id === S.last) || {}).grown) again = 0; if (c && c.kid && cur().grown) { const g = list().find(g => !g.grown); if (!g) return; S.sel = g.id; } } // a little player in charge: the list on their phone never had that game
     const g = again && S.last ? list().find(g => g.id === S.last) || cur() : cur(), can = g.retro || g.raw || ['stick', 'one'].includes(g.pad.k), who = () => live().filter(p => !p.loc || can); let ps = who(); if (!ps.some(p => !p.bot)) { nudge(!can && live().some(p => p.loc) ? 'This game needs a phone, or press Play here' : opt.phones ? 'Join with a phone first' : 'Join with a phone, or press Play here'); return; }
@@ -113,7 +135,7 @@ GC.startHost = (opt = {}) => {
     if (side) { const w = side.contentWindow; try { w.GC.pad.send({ k: 'bye' }); w.GC.pad.net().stop(); } catch (e) { } side.remove(); side = null; document.body.classList.remove('side'); L.here.textContent = 'Play here'; return; }
     side = el('iframe', 'sidepad'); side.src = './?inner&auto&key&tok=screen' + dev + '&c=' + S.code; root.append(side); document.body.classList.add('side'); L.here.textContent = 'Stop playing here';
   }
-  const toSide = e => { if (!side || S.phase === 'lobby' || S.phase === 'results' || e.key === 'Escape') return false; try { const w = side.contentWindow; w.dispatchEvent(new w.KeyboardEvent(e.type, { key: e.key, repeat: e.repeat })); } catch (x) { } e.preventDefault(); return true; }; addEventListener('keyup', toSide);
+  const toSide = e => { if (!side || S.hold && holdBox && holdBox.on || S.phase === 'lobby' || S.phase === 'results' || e.key === 'Escape') return false; try { const w = side.contentWindow; w.dispatchEvent(new w.KeyboardEvent(e.type, { key: e.key, repeat: e.repeat })); } catch (x) { } e.preventDefault(); return true; }; addEventListener('keyup', toSide);
 
   // ---------- lobby ----------
   const L = {}; const hops = {}; const hopIn = p => { hops[p.id] = 1; };
@@ -139,7 +161,7 @@ GC.startHost = (opt = {}) => {
   // Drop game files anywhere on the big screen.
   addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); const l = [...(e.dataTransfer ? e.dataTransfer.files : [])].map(f => ({ name: f.name, blob: f })); if (l.length && S.phase === 'lobby') addFile(l); });
   function openMake() { const i = el('input'); i.placeholder = 'Penguins stealing pizza from a giant shark'; i.maxLength = 140; const f = el('form', 'mk', el('h2', '', 'Describe a game'), i, el('div', 'acts', GC.btn('Cancel', 'ghost', () => f.remove()), el('button', 'go', 'Make it'))); f.onsubmit = e => { e.preventDefault(); const v = i.value; f.remove(); if (v.trim()) make(v, null); }; ui.append(f); i.focus(); }
-  addEventListener('keydown', e => { snd.start(); if (e.target.tagName === 'INPUT' || toSide(e)) return; if (S.phase === 'lobby') { if (e.key === 'ArrowRight') act({ k: 'step', d: 1 }); else if (e.key === 'ArrowLeft') act({ k: 'step', d: -1 }); else if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') act({ k: 'play' }); } else if (S.phase === 'results' && e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') act({ k: 'again' }); else if (e.key === 'Escape' && S.phase !== 'boot') to('lobby'); }); addEventListener('pointerdown', () => snd.start());
+  addEventListener('keydown', e => { snd.start(); if (e.target.tagName === 'INPUT' || toSide(e)) return; if (S.phase === 'lobby') { if (e.key === 'ArrowRight') act({ k: 'step', d: 1 }); else if (e.key === 'ArrowLeft') act({ k: 'step', d: -1 }); else if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') act({ k: 'play' }); } else if (S.phase === 'results' && e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') act({ k: 'again' }); else if (S.hold) { if (!e.repeat && (e.key === 'p' || e.key === 'Escape' && !(holdBox && holdBox.on))) holdHear(null, S.hold.n ? 'stop' : 'go'); return; } if (e.repeat) return; if (e.key === 'Escape') S.back(); else if (e.key === 'p' && S.phase === 'play' && !/INPUT|TEXTAREA/.test(e.target.tagName || '')) S.pause(null); }); addEventListener('pointerdown', () => snd.start());
 
   // ---------- loop ----------
   let last = performance.now(), acc = 0; const DT = 1 / 60, botPrev = {}, dps = demoPs(4), dprev = {};
@@ -148,7 +170,7 @@ GC.startHost = (opt = {}) => {
     requestAnimationFrame(tick); const real = (now - last) / 1000; let dt = Math.min(.1, real); last = now; tPhase += Math.min(1, real); GC.hud.off = S.phase === 'lobby' || S.phase === 'results'; GC.meter.mark(real * 1000, S.phase === 'play'); if (S.was9 && S.phase !== 'play') GC.meter.done(lines()); S.was9 = S.phase === 'play'; S.fps = S.fps ? S.fps * .95 + .05 / Math.max(.001, dt) : 60; fx.step(dt);
     try {
       if (S.phase === 'lobby') { const g = cur(); if (!demo || demo.g !== g || demo.s.over) { demo = { g, s: g.init(dps) }; fx.pops = []; } acc = Math.min(acc + dt, .08); while (acc > DT) { acc -= DT; robot(g, demo.s, dps, dprev, DT, []); if (demo.s.over) break; } GC.paint(cv, g, demo.s, fx, 1280); return; }
-      if (!game || !st) return;
+      if (!game || !st) return; if (S.hold) { if (S.hold.look) { S.hold.look = 0; if (!(opt.phones && game.mine)) GC.paint(cv, game, st, fx); } return; }
       if (S.phase === 'intro' && !game.start && tPhase > 5) { S.phase = 'count'; tPhase = 0; ui.textContent = ''; ui.className = 'ui count'; S.cn = 4; }
       if (S.phase === 'count') { const n = 3 - Math.floor(tPhase / .8); if (n !== S.cn) { S.cn = n; ui.textContent = ''; if (n > 0) { ui.append(el('div', 'num', String(n))); snd.play('count'); } else { ui.append(el('div', 'num', 'Go!')); snd.play('go'); S.phase = 'play'; tPhase = 0; acc = 0; setTimeout(() => { if (S.phase === 'play') ui.textContent = ''; }, 700); refresh(); } } }
       if (game.early && st && Math.floor(performance.now() / 100) !== S.vt) { S.vt = Math.floor(performance.now() / 100); refresh(); }
@@ -160,5 +182,5 @@ GC.startHost = (opt = {}) => {
     } catch (e) { console.error('game stopped', e); S.err = String(e && e.stack || e); if (S.phase !== 'lobby') { to('lobby'); nudge('That game hit a problem, so we are back home'); } }
   }
   let evq = []; function snap(e) { if (game.lower) { const n = performance.now(), h = st.seat && S.players.find(p => p.id === st.seat[0] && p.cid); if (h && n - (S.lowT || 0) > 70 && net.busy < 60000) { S.lowT = n; const f = game.lower(); if (f) net.raw('~' + h.cid + '|' + JSON.stringify({ low: f })); } } const own = opt.phones && game.mine, w = S.players.filter(p => p.cid && (p.watch || own)); if (!w.length) { evq = []; return; } evq.push(...e.filter(x => x.k || x.txt)); const n = performance.now(); if (n - snapT < 1000 / (game.snapHz || 30) || net.busy > 60000) return; snapT = n; if (game.frame) { const f = game.frame(); evq = []; if (f) net.raw('!' + w.map(p => p.cid).join(',') + '|' + JSON.stringify({ s: 1, g: 'retro', f, ar: game.ar })); return; } const r = game.recipe && game.recipe.kind !== 'ask'; const sn = game.wire ? game.wire(st) : st, news = evq.length || sn.e && sn.e.length; S.q = (S.q || 0) + 1; net.raw((news || !GC.page ? '~' : '!') + w.map(p => p.cid).join(',') + '|' + JSON.stringify({ q: S.q, s: sn, g: r ? 'dream' : game.recipe ? 'said' : game.id, e: evq.slice(0, 12), own: own ? 1 : undefined }, (k, v) => typeof v === 'number' && !game.wire ? Math.round(v * 100) / 100 : k === 'log' && game.id !== 'doodle' ? undefined : v)); evq = []; }
-  addEventListener('pagehide', () => { if (game && game.stop && st) try { game.stop(); } catch (e) { } }); document.fonts && document.fonts.ready.then(thumbs); if (GC.seats && !opt.phones) GC.seats.start(S, { hear, act, ui, root, live: () => st, game: () => game, nudge }); const pick = store.get('sel', ''); if (pick) { store.set('sel', ''); S.sel = pick; } net.open(); requestAnimationFrame(tick); return S;
+  addEventListener('resize', () => { if (S.hold) S.hold.look = 1; }); addEventListener('pagehide', () => { if (game && game.stop && st) try { game.stop(); } catch (e) { } }); document.fonts && document.fonts.ready.then(thumbs); if (GC.seats && !opt.phones) GC.seats.start(S, { hear, act, ui, root, live: () => st, game: () => game, nudge }); const pick = store.get('sel', ''); if (pick) { store.set('sel', ''); S.sel = pick; } net.open(); requestAnimationFrame(tick); return S;
 };

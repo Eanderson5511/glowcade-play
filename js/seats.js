@@ -2,6 +2,7 @@
 // the like, for old games played this way.
 'use strict';
 (() => {
+  const { setTimeout, clearTimeout, setInterval, clearInterval, requestAnimationFrame, cancelAnimationFrame, performance, Date } = GC.raw;
   const { el, btn } = GC, G = GC.seats = {}; let S = null, A = null; const pads = new Map(), keys = { k1: null, k2: null }, held = { k1: new Set(), k2: new Set() };
   // our button bits: 1 up, 2 down, 4 left, 8 right, 16 A, 32 B, 64 select, 128 start, 256 X, 512 Y, 1024 L, 2048 R, 4096 L2, 8192 R2
   const MAP = { k1: { KeyW: 1, KeyS: 2, KeyA: 4, KeyD: 8, KeyG: 16, KeyF: 32, KeyT: 256, KeyR: 512, KeyQ: 1024, KeyE: 2048, Digit3: 4096, Digit4: 8192, Digit1: 64, Digit2: 128 }, k2: { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 8, KeyL: 16, KeyK: 32, KeyO: 256, KeyI: 512, KeyU: 1024, KeyP: 2048, Digit8: 4096, Digit9: 8192, Backspace: 64, Enter: 128 } };
@@ -26,11 +27,11 @@
   function poll() {
     pollT = performance.now(); let l = []; try { l = navigator.getGamepads ? [...navigator.getGamepads()] : []; } catch (e) { } const now = new Set();
     for (const p of l) { if (!p || !p.connected) continue; const id = 'g' + p.index; now.add(id); let q = pads.get(id); const g = A.game(), sys = g && g.retro && S.phase === 'play' ? g.sys : '', r = bitsOf(p, sys), ax = [0, 1, 2, 3].map(k => dead(p.axes[k])); if (!q) { if (!r) continue; q = { was: r, p: S.local(id, 'Gamepad ' + (p.index + 1)), hold: 0 }; if (!q.p) continue; pads.set(id, q); list(); continue; }
-      if (S.phase === 'play' || S.phase === 'intro') give(q.p, r, ax); else { const v = r | (ax[0] < -.6 ? 4 : 0) | (ax[0] > .6 ? 8 : 0); steer(v, q.was); q.was = v; continue; }
+      if (S.hold) { q.was = r; continue; } if (g && g.free && S.phase === 'play' && r & 128 && !(q.was & 128) && S.pause(q.p)) { q.was = r; continue; } if (S.phase === 'play' || S.phase === 'intro') give(q.p, r, ax); else { const v = r | (ax[0] < -.6 ? 4 : 0) | (ax[0] > .6 ? 8 : 0); steer(v, q.was); q.was = v; continue; }
       if ((r & 192) === 192 && g && g.retro) { if (!q.hold) q.hold = performance.now(); else if (performance.now() - q.hold > 900) { q.hold = Infinity; bar(1); } } else q.hold = 0; q.was = r; }
     for (const [id, q] of pads) if (!now.has(id)) { pads.delete(id); S.unlocal(id); list(); }
   }
-  const press = (e, d) => { if (S.phase !== 'play' && S.phase !== 'intro') return; if (/INPUT|TEXTAREA/.test(e.target.tagName || '')) return; for (const k of ['k1', 'k2']) { const p = keys[k], b = MAP[k][e.code]; if (!p || !b) continue; e.preventDefault(); e.stopImmediatePropagation(); d ? held[k].add(b) : held[k].delete(b); let r = 0; for (const x of held[k]) r |= x; if ((r & 3) === 3) r &= ~3; if ((r & 12) === 12) r &= ~12; give(p, r, null); return; } };
+  const press = (e, d) => { if (S.hold && d) return; if (S.phase !== 'play' && S.phase !== 'intro') return; if (/INPUT|TEXTAREA/.test(e.target.tagName || '')) return; for (const k of ['k1', 'k2']) { const p = keys[k], b = MAP[k][e.code]; if (!p || !b) continue; e.preventDefault(); e.stopImmediatePropagation(); d ? held[k].add(b) : held[k].delete(b); let r = 0; for (const x of held[k]) r |= x; if ((r & 3) === 3) r &= ~3; if ((r & 12) === 12) r &= ~12; give(p, r, null); return; } };
   G.keys = on => { for (const k of ['k1', 'k2']) { held[k].clear(); if (on) keys[k] = S.local(k, NAME[k]); else { S.unlocal(k); keys[k] = null; } } list(); };
 
   // ---------- the page that explains it ----------
