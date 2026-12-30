@@ -3,7 +3,7 @@
 'use strict';
 (() => {
   const P = globalThis.PL, PI = Math.PI, C = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), rnd = n => Math.floor(Math.random() * n), mix = L => { L = [...L]; for (let i = L.length - 1; i > 0; i--) { const j = rnd(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; }, INK = '#4a2f94', HUE = ['#ff6f9f', '#ffb52e', '#4fb86a', '#3f9fe8', '#a86fe4'], { ell, eyes, smile, sky, hill, star, kid } = P.DW9;
-  const TOYS = P.TOYS9 = ['roll', 'ramp', 'bounce', 'wagon', 'shade'];
+  const TOYS = P.PUSH9 = ['roll', 'ramp', 'bounce', 'wagon', 'shade'];
   // One puzzle for a level: s: what is written, a: the answer, L: three answers, v: the line that says how it works
   P.pushQ = l => {
     l = C(l, 1, 11); const R = (a, b) => a + rnd(b - a + 1); let s, a, f = String, L = null;
