@@ -2,7 +2,7 @@
 // Nobody is ever out: bumping into somebody bigger is a bounce, or a small new start.
 'use strict';
 (() => {
-  const P = globalThis.PL, PI = Math.PI, C = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = v => Math.round(v * 100) / 100, num = v => typeof v === 'number' && isFinite(v) ? v : 0, R = Math.random, ri = (a, b) => a + Math.floor(R() * (b - a + 1)), pick = L => L[Math.floor(R() * L.length)];
+  const P = globalThis.PL, PI = Math.PI, C = (v, a, b) => Math.max(a, Math.min(b, v)), r2 = v => Math.round(v * 100) / 100, live = p => !p.gone && !p.bot, num = v => typeof v === 'number' && isFinite(v) ? v : 0, R = Math.random, ri = (a, b) => a + Math.floor(R() * (b - a + 1)), pick = L => L[Math.floor(R() * L.length)];
   // ---------- the glitter snakes ----------
   // How big the numbers are: up to twenty, up to a hundred, up to a thousand. eat: what a berry and a star are worth, king: how big King Loopy is.
   const N = P.SNK = { R: 23, FOOD: 46, BOTS: 9, LEN: 200, SOFT: 2.4, SPEED: 4.5, LV: [{ start: 2, eat: [1, 2], king: 19, small: [1, 3], big: [6, 13], few: 7 }, { start: 10, eat: [1, 10], king: 99, small: [2, 14], big: [22, 80] }, { start: 100, eat: [10, 100], king: 999, small: [20, 140], big: [220, 800] }] };
@@ -62,16 +62,54 @@
     view: a => { const L = Object.entries(a.S), top = Math.max(...L.map(q => q[1].t)); return { L: a.L, sg: a.sg, S: L.map(([id, s]) => [id, r2(s.x), r2(s.y), s.s, s.h, s.w, s.rd, s.t + s.s, s.soft || L.length > 1 && s.t < top * .7 ? 1 : 0]) }; },
     score: s => s.t + s.s
   };
+  // ---------- the star band ----------
+  // Everybody plays the same tune together, each on an instrument of their own. All tunes are old and free: note, octave and how many beats, then the chords, bar by bar.
+  const BAND = P.BAND = { INS: 4, SONGS: [
+    { k: 'twinkle', name: 'Twinkle, Twinkle, Little Star', by: 'an old French tune', bpm: 96, bar: 4, rep: 2, mel: 'c5 c5 g5 g5 a5 a5 g5:2 f5 f5 e5 e5 d5 d5 c5:2 g5 g5 f5 f5 e5 e5 d5:2 g5 g5 f5 f5 e5 e5 d5:2 c5 c5 g5 g5 a5 a5 g5:2 f5 f5 e5 e5 d5 d5 c5:2', ch: 'C F-C F-C G-C C-F C-G C-F C-G C F-C F-C G-C' },
+    { k: 'jacques', name: 'Brother John', by: 'an old French tune', bpm: 104, bar: 4, rep: 2, mel: 'c5 d5 e5 c5 c5 d5 e5 c5 e5 f5 g5:2 e5 f5 g5:2 g5:.5 a5:.5 g5:.5 f5:.5 e5 c5 g5:.5 a5:.5 g5:.5 f5:.5 e5 c5 c5 g4 c5:2 c5 g4 c5:2', ch: 'C C C C C C C-G C-G' },
+    { k: 'ode', name: 'Ode to Joy', by: 'Beethoven', bpm: 108, bar: 4, rep: 1, mel: 'e5 e5 f5 g5 g5 f5 e5 d5 c5 c5 d5 e5 e5:1.5 d5:.5 d5:2 e5 e5 f5 g5 g5 f5 e5 d5 c5 c5 d5 e5 d5:1.5 c5:.5 c5:2 d5 d5 e5 c5 d5 e5:.5 f5:.5 e5 c5 d5 e5:.5 f5:.5 e5 d5 c5 d5 g4:2 e5 e5 f5 g5 g5 f5 e5 d5 c5 c5 d5 e5 d5:1.5 c5:.5 c5:2', ch: 'C G C C-G C G C G-C G-C G-C G-Am D-G C G C G-C' },
+    { k: 'lullaby', name: 'Lullaby', by: 'Brahms', bpm: 84, bar: 3, up: 1, rep: 1, mel: 'e5:.5 e5:.5 g5:2 e5:.5 e5:.5 g5:2 e5:.5 g5:.5 c6 b5 a5 a5 g5 d5:.5 e5:.5 f5 d5 d5:.5 e5:.5 f5:2 d5:.5 f5:.5 b5:.5 a5:.5 g5 b5 c6:2 c5:.5 c5:.5 c6:2 a5:.5 f5:.5 g5:2 e5:.5 c5:.5 f5 g5 a5 g5:2 c5:.5 c5:.5 c6:2 a5:.5 f5:.5 g5:2 e5:.5 c5:.5 f5 e5 d5 c5:2', ch: 'C C C C G G G C F C G C F C G C' },
+    { k: 'spring', name: 'Spring', by: 'Vivaldi', bpm: 104, bar: 4, up: 1, rep: 2, mel: 'c5 e5 e5 e5 d5:.5 c5:.5 g5:3 g5:.5 f5:.5 e5 e5 e5 d5:.5 c5:.5 g5:3 g5:.5 f5:.5 e5 f5:.5 g5:.5 f5 e5 d5:3 c5 e5 e5 e5 d5:.5 c5:.5 g5:3 g5:.5 f5:.5 e5 f5:.5 g5:.5 f5 d5 c5:3', ch: 'C C C C C-F G C C C-G C' },
+    { k: 'minuet', name: 'Minuet', by: 'Petzold', bpm: 112, bar: 3, rep: 1, mel: 'd6 g5:.5 a5:.5 b5:.5 c6:.5 d6 g5 g5 e6 c6:.5 d6:.5 e6:.5 f#6:.5 g6 g5 g5 c6 d6:.5 c6:.5 b5:.5 a5:.5 b5 c6:.5 b5:.5 a5:.5 g5:.5 f#5 g5:.5 a5:.5 b5:.5 g5:.5 a5:3 d6 g5:.5 a5:.5 b5:.5 c6:.5 d6 g5 g5 e6 c6:.5 d6:.5 e6:.5 f#6:.5 g6 g5 g5 c6 d6:.5 c6:.5 b5:.5 a5:.5 b5 c6:.5 b5:.5 a5:.5 g5:.5 a5 b5:.5 a5:.5 g5:.5 f#5:.5 g5:3', ch: 'G G C G Am G D D G G C G Am G D G' },
+    { k: 'cancan', name: 'Can-can', by: 'Offenbach', bpm: 126, bar: 4, rep: 2, mel: 'c5:2 d5:.5 f5:.5 e5:.5 d5:.5 g5 g5 g5:.5 a5:.5 e5:.5 f5:.5 d5 d5 d5:.5 f5:.5 e5:.5 d5:.5 c5:.5 c6:.5 b5:.5 a5:.5 g5:.5 f5:.5 e5:.5 d5:.5 c5:2 d5:.5 f5:.5 e5:.5 d5:.5 g5 g5 g5:.5 a5:.5 e5:.5 f5:.5 d5 d5 d5:.5 f5:.5 e5:.5 d5:.5 c5 g5 c5:2', ch: 'C C G C C C G C' }
+  ] };
+  // How many places to tap, how much time between two stars at least, how long a star travels, and how early or late still counts.
+  BAND.LV = [{ n: 3, gap: .58, go: 2.2, win: .42 }, { n: 4, gap: .42, go: 1.9, win: .32 }, { n: 5, gap: .24, go: 1.7, win: .24 }];
+  const PC = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }, songs = {};
+  // One tune, ready to play: T: [when, how long, which note, lane or -1 for the ones that play by themselves, beat of the bar], H: the chords, len: seconds.
+  P.bandSong = (i, lv) => songs[i + '_' + lv] = songs[i + '_' + lv] || (() => {
+    const q = BAND.SONGS[i], L = BAND.LV[lv], sp = 60 / q.bpm, up = q.up || 0, lead = q.bar * (q.bpm > 100 && q.bar < 4 ? 2 : 1) + up; let b = 0; const M = q.mel.split(' ').map(t => { const [n, d] = t.split(':'), m = 12 * (+n.slice(-1) + 1) + PC[n[0]] + (n[1] === '#' ? 1 : 0), r = [b, +(d || 1), m, n.slice(0, -1).toUpperCase()]; b += r[1]; return r; }), beats = b, set = [...new Set(M.map(r => r[2]))].sort((x, y) => x - y), T = [], H = []; let last = -9, n = 0;
+    for (let r = 0; r < q.rep; r++) { for (const [at, d, m, nm] of M) { const x = (lead - up + r * beats + at) * sp, on = (at + (up ? q.bar - up : 0)) % 1 < .01, tap = x - last >= L.gap - .001 && (on || lv > 1); if (tap) { last = x; n++; } T.push([x, d * sp, m, tap ? Math.min(L.n - 1, Math.floor(set.indexOf(m) / set.length * L.n)) : -1, Math.floor((at - up + q.bar * 4) % q.bar) + 1, nm]); } q.ch.split(' ').forEach((c, j) => c.split('-').forEach((k, l, a) => H.push([(lead + r * beats + (j + l / a.length) * q.bar) * sp, q.bar / a.length, k]))); }
+    return { ...q, i, sp, lead, T, H, n, L, len: (lead + beats * q.rep) * sp + 1.6 };
+  })();
+  P.ARCS.band = {
+    make(a, st) { a.sg = 'pick'; a.sT = 0; a.so = ((st.ar || [])[2] | 0) % BAND.SONGS.length; },
+    enter(a, p, st) { a.S[p.id] = { x: 0, i: Math.max(0, st.p.filter(live).indexOf(p)) % BAND.INS, t: 0, rd: a.sg === 'pick' ? 0 : 1 }; },
+    step(a, dt) { const L = Object.values(a.S), all = L.length && L.every(s => s.rd), some = L.some(s => s.rd); a.sT += dt; if (a.sg === 'pick') { a.wait = some ? (a.wait || 0) + dt : 0; if (all && a.sT > .6 || a.wait > 12) { a.sg = 'play'; a.sT = 0; } return false; } return a.sT > P.bandSong(a.so, a.lv).len; },
+    msg(a, p, m) { const s = a.S[p.id]; if (!s || a.ph !== 'play') return; if (m.i !== undefined) s.i = C(m.i | 0, 0, BAND.INS - 1); if (a.sg === 'pick') { if (m.so) { a.so = (a.so + (m.so > 0 ? 1 : BAND.SONGS.length - 1)) % BAND.SONGS.length; a.wait = 0; } if (m.rd) s.rd = 1; } else if (m.t !== undefined) s.t = C(m.t | 0, s.t, P.bandSong(a.so, a.lv).n); },
+    view: a => ({ sg: a.sg, st: r2(a.sT), so: a.so, S: Object.entries(a.S).map(([id, s]) => [id, s.i, s.t, s.rd, s.soft]) }),
+    score: s => s.t
+  };
+  // ---------- the sky trail ----------
+  // Everybody runs and jumps along the same path of floating islands, each on their own phone: the host only passes on who is where. Whoever is at the portal waits a little for the others.
+  P.ARCS.trail = {
+    make(a) { a.sg = 'run'; },
+    enter(a, p, st) { a.S[p.id] = { x: (st.p.filter(live).indexOf(p) % 5 - 2) * .7, y: 0, z: 0, a: 0, m: 0, g: 0, f: 0 }; },
+    step(a, dt) { const L = Object.values(a.S), n = L.filter(s => s.f).length; a.w = n ? (a.w || 0) + dt : 0; return n && (n === L.length ? a.w > 2.2 : a.w > 50) || a.t > 420; },
+    msg(a, p, m) { const s = a.S[p.id]; if (!s || a.ph !== 'play') return; if (m.z !== undefined) { s.x = C(num(m.x), -30, 30); s.y = C(num(m.y), -20, 60); s.z = C(num(m.z), -400, 12); s.a = num(m.a); s.m = C(m.m | 0, 0, 3); s.g = C(m.g | 0, s.g, 999); } if (m.f) s.f = 1; },
+    view: a => ({ S: Object.entries(a.S).map(([id, s]) => [id, r2(s.x), r2(s.y), r2(s.z), r2(s.a), s.m, s.g, s.f, s.soft]) }),
+    score: s => s.g
+  };
   // ---------- one arcade for all games ----------
-  const live = p => !p.gone && !p.bot, inn = (st, a) => st.p.filter(p => live(p) && !a.out[p.id]);
-  P.arcOpen = (st, g, p) => { if (!P.ARCS[g] || st.beat || st.les || st.ask) return false; const a = st.arc; if (a) { delete a.out[p.id]; return true; } const w = (st.ar = st.ar || [0, 0])[Object.keys(P.ARCS).indexOf(g)] | 0; st.arc = { g, n: ++st.bn, by: p.id, t: 0, ph: 'play', out: {}, lv: Math.max(Math.min(2, w >> 1), st.p.filter(live).length > 2 ? 1 : 0), E: [], en: 0, S: {} }; P.ARCS[g].make(st.arc, st); return true; };
+  const inn = (st, a) => st.p.filter(p => live(p) && !a.out[p.id]);
+  P.arcOpen = (st, g, p) => { if (!P.ARCS[g] || st.beat || st.les || st.ask) return false; const a = st.arc; if (a) { delete a.out[p.id]; return true; } const w = (st.ar = Object.keys(P.ARCS).map((k, i) => (st.ar || [])[i] | 0))[Object.keys(P.ARCS).indexOf(g)] | 0; st.arc = { g, n: ++st.bn, by: p.id, t: 0, ph: 'play', out: {}, lv: Math.max(Math.min(2, w >> 1), st.p.filter(live).length > 2 ? 1 : 0), E: [], en: 0, S: {} }; P.ARCS[g].make(st.arc, st); return true; };
   P.arcEnd = (a, s) => { if (!a.end) a.end = a.t + s; };
   P.arcStep = (st, dt) => {
     const a = st.arc, G = P.ARCS[a.g], L = inn(st, a); a.t += dt; if (!L.length) { a.idle = (a.idle || 0) + dt; if (a.idle > (st.p.some(p => p.gone && !p.bot && !a.out[p.id]) ? 30 : .5)) st.arc = null; return; } a.idle = 0;
     for (const p of L) { if (!a.S[p.id]) G.enter(a, p, st); a.S[p.id].soft = p.kid || p.hero && L.length < 2 ? 1 : 0; } for (const id in a.S) if (!L.some(p => p.id === id)) delete a.S[id];
     if (a.ph === 'play') { if (G.step(a, dt, st)) P.arcEnd(a, 0); if (a.end && a.t >= a.end) { a.ph = 'end'; a.te = 0; a.top = L.map(p => [p.id, G.score(a.S[p.id])]).sort((x, y) => y[1] - x[1]); st.ar[Object.keys(P.ARCS).indexOf(a.g)]++; P.pay9(st, Math.min(8, 3 + L.length), L[0].id); } } else if ((a.te += dt) > 45) st.arc = null;
   };
-  P.arcMsg = (st, p, m) => { const a = st.arc; if (!a || !live(p)) return; if (m.do === 'bye') { a.out[p.id] = 1; if (!inn(st, a).length) st.arc = null; return; } if (m.do === 'again') { if (a.ph === 'end' && a.te > 1) { const o = a.out; st.arc = null; P.arcOpen(st, a.g, p); if (st.arc) st.arc.out = o; } return; } if ((m.n | 0) === a.n && !a.out[p.id]) P.ARCS[a.g].msg(a, p, m, st); };
+  P.arcMsg = (st, p, m) => { const a = st.arc; if (!a || !live(p)) return; if (m.do === 'bye') { a.out[p.id] = 1; if (!inn(st, a).length) { st.arc = null; st.wt9 = st.t + 7; } return; } if (m.do === 'again') { if (a.ph === 'end' && a.te > 1) { const o = a.out; st.arc = null; P.arcOpen(st, a.g, p); if (st.arc) st.arc.out = o; } return; } if ((m.n | 0) === a.n && !a.out[p.id]) P.ARCS[a.g].msg(a, p, m, st); };
   // What all phones get: ten times a second, and small.
   P.arcView = a => ({ n: a.n, t: r2(a.t), ph: a.ph, E: a.E, ...(a.ph === 'end' ? { top: a.top, win: a.win || '' } : P.ARCS[a.g].view(a)), ...(a.win ? { win: a.win } : {}) });
 })();
