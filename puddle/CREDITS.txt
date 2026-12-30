@@ -7,6 +7,7 @@ Music (music/): the other tunes were written for this game (tools/puddle/music.p
 Famous old music, printed long ago and free for everybody (tools/puddle/classic.py), played by the same orchestra:
   music/snake.mp3: Edvard Grieg, Anitra's Dance (opus 46 no. 3). Notes from the Mutopia Project, set by Deborah Lowrey, CC0.
   music/fair.mp3: Frederic Chopin, Grande Valse Brillante (opus 18), another part of it. Notes from the Mutopia Project, set by Michael Tyznik, CC0.
+  music/oasis.mp3: Gabriel Faure, Les roses d'Ispahan (opus 39 no. 4). Notes from the Mutopia Project, set by Calixte Faure, CC0.
   music/falls.mp3: Edvard Grieg, The Mountaineer's Song (opus 73 no. 7). Notes from the Mutopia Project, set by Ted Stanion, CC0.
   music/roofs.mp3: Scott Joplin, Solace, a Mexican Serenade (1909), the first two parts. Notes from the Mutopia Project, set by Magnus Lewis-Smith, CC0.
   music/haven.mp3: Gabriel Faure, Sicilienne (opus 78), arranged for guitar. Notes from the Mutopia Project, set by Federico Bruni, CC0.

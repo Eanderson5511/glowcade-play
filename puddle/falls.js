@@ -51,6 +51,7 @@
     for (const k of P.FAL9) { const [x, z] = M.at[k], q = P.DELLT[k]; put(k, x, z - .2, (l, g) => P.THING9[k](l, g), q.top); if (q.top > 1.4) front.push(P.fader(th[k].g, x, z - .2, 1.15)); }
     // where nobody has a place yet: a stone ring with flowers
     M.spots.slice(P.FAL9.length).forEach(([x, z], i) => { L.add(P.turn([[.7, 0], [.76, .26], [.62, .3], [.56, .18], [0, .2]], 22), 0xd4c8b0, { x, z }); for (let j = 0; j < 7; j++) { const a = j * 2.4, r = .14 + (j % 3) * .13, h = .5 + (j % 3) * .1; L.add(P.cyl(1, 1, 5), 0x4fa04e, { x: x + Math.cos(a) * r, y: h / 2, z: z + Math.sin(a) * r, sx: .02, sy: h, sz: .02 }); L.add(B, COL[(i + j) % 6], { x: x + Math.cos(a) * r, y: h, z: z + Math.sin(a) * r, sx: .13, sy: .09, sz: .13 }); L.add(S, 0xfff2a0, { x: x + Math.cos(a) * r, y: h + .06, z: z + Math.sin(a) * r, s: .05 }); } });
+    if (M.at.to_oasis) { const [x, z] = M.at.to_oasis; put('to_oasis', x, z - .2, (l, g) => P.THING9.to_oasis(l, g), 2.4); front.push(P.fader(th.to_oasis.g, x, z - .2, 1.2)); }
     { const [x, z] = M.at.door; put('door', x, z - .3, (l, g) => P.THING9.to_falls(l, g), 2.2); }
     G.add(L.mesh());
     // butterflies over the meadow

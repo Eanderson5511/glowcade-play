@@ -26,9 +26,9 @@
       set([k]) { const q = K[k]; this.cn9 = 0; this.R = (q.all ? [...q.L] : mix(q.L)).slice(0, q.n || 2); this.nxt(); }
       num(n, L = []) { this.an9 = n; const S = new Set([n]); for (const v of [...L, n + 1, n + 2, n - 1]) if (v > 0 && S.size < 3) S.add(v); this.O = mix([...S]); }
       put(a, L) { this.an9 = a; this.O = mix([a, ...L]); }
-      nxt() { const q = K[this.kd], A = this.A = this.R[this.cn9]; this.idle = 0; this.miss = 0; this.sh = null; this.O = null; this.gz = -9; this.pk = 0; this.got = []; this.mode = q.tap ? this.kd : 'ask'; if (q.set) q.set(this, A); if (!q.tap) q.o(this, A); }
+      nxt() { const q = K[this.kd], A = this.A = this.R[this.cn9]; this.idle = 0; this.miss = 0; this.sh = null; this.O = null; this.gz = -9; this.pk = 0; this.got = []; this.wt9 = false; this.mode = q.tap ? this.kd : 'ask'; if (q.set) q.set(this, A); if (!q.tap) q.o(this, A); }
       // the tapping is over: now the question
-      then9(w = 1) { this.mode = 'yes'; this.after(w, () => { K[this.kd].o(this, this.A); this.mode = 'ask'; this.idle = 0; this.tell(); }); }
+      then9(w = 1) { this.mode = 'yes'; this.wt9 = D.base === 'Oasis9'; this.after(w, () => { this.wt9 = false; K[this.kd].o(this, this.A); this.mode = 'ask'; this.idle = 0; this.tell(); }); }
       ask9() { const k = this.kd, q = K[k], L = [p + (this.cn9 || this.pk ? 'r_' : '_') + k]; if (q.tap && this.O) return q.then ? q.then(this, this.A) : [p + 'q_' + k]; return q.say ? q.say(this, this.A, L) : L; }
       get K9() { return K; }
       get last9() { return this.cn9 >= this.R.length - 1; }
@@ -41,7 +41,7 @@
       }
       spot9() { if (this.O) return null; const [X, Y, W, H] = this.st9(), q = K[this.kd]; return (q.spot ? q.spot(this, { X, Y, W, H }, this.A) : [X + W / 2, Y + H / 2]).slice(0, 2); }
     };
-    for (const k in K) M9.prototype['p_' + k] = function (g, w, h, t, u, jo, X, Y, W, H) { const q = K[k]; if (q.bg) this.sheet(g, X, Y, W, H, ...q.bg); q.p(this, g, { X, Y, W, H, t, u, jo, A: this.A, w, h, e: this.pk ? P.H9.C((t - this.gz) / .35) : 1 }); this.cards(g, (g, o, s) => q.c ? q.c(g, o, s, this, t) : this.txt(g, String(o), 0, 0, s * .5, INK, s * .9)); };
+    for (const k in K) M9.prototype['p_' + k] = function (g, w, h, t, u, jo, X, Y, W, H) { const q = K[k]; if (this.wt9) jo = false; if (q.bg) this.sheet(g, X, Y, W, H, ...q.bg); q.p(this, g, { X, Y, W, H, t, u, jo, A: this.A, w, h, e: this.pk ? P.H9.C((t - this.gz) / .35) : 1 }); this.cards(g, (g, o, s) => q.c ? q.c(g, o, s, this, t) : this.txt(g, String(o), 0, 0, s * .5, INK, s * .9)); };
     return M9;
   };
   if (P.pics9) P.pics9.DR.to_roofs = P.pics9.DR.to_roofs || (g => {

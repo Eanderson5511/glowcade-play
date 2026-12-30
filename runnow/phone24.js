@@ -1,10 +1,9 @@
-// Mile 307, on the phone: the pieces of later parts are made ready while nothing much moves.
+// Mile 307, on the phone: the six friends are built while everybody is still in the crew room, so the story starts without a dark wait.
 'use strict';
 (() => {
-  const R = globalThis.RN, now = () => performance.now(), pr = R.Phone.prototype, load0 = pr.load, EASY = { crew: 2, dorm: 1, mess: 1, lot: 1, car: 1, open: 1, walk: 1, gas: 1, take: 1 };
+  const R = globalThis.RN, now = () => performance.now(), pr = R.Phone.prototype, load0 = pr.load;
   pr.load = async function (light) {
-    const r = await load0.call(this, light), w = this.W; if (!w || light || !w.warm24 || this.tm24 === w) return r; this.tm24 = w; let f = 0, last = 0, rest = 0;
-    const go = t => { const gap = t - last; last = t; if (gap > 45) rest = Math.max(rest, Math.min(40, gap / 12)); rest--; if (this.dead || this.W !== w) return; const s = this.s, n = s && !(this.v && this.v.cn) ? EASY[s.ph] : 0; f++; if (n && !document.hidden && !this.cst && rest <= 0 && f % (n > 1 ? 2 : 3) === 0) w.warm24(n); if (!(w.ah15 > 40 && !(w.q24 || []).length)) requestAnimationFrame(go); }; requestAnimationFrame(go);
+    const r = await load0.call(this, light), w = this.W; if (!w || light || this.tm24 === w) return r; this.tm24 = w;
     // the friends are put together in the crew room as well, one after the other, once nobody has changed them for a moment
     const same = []; const make = () => {
       if (this.dead || this.W !== w) return; const s = this.s; let nap = 500; if (s && s.ph !== 'crew' && w.P.length) return void setTimeout(make, 3000);
