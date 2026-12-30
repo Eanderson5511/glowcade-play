@@ -1,6 +1,20 @@
 // Princess Adventure: the balloon and the globe. She spins the Earth with her finger, taps a land, and the balloon flies her there: a new friend, a new way to say hello, and a stamp for her passport.
 // Then the balloon asks where places are: lands first, later oceans, countries, mountains, rivers, cities and the lines on the map. Nobody can lose.
 // The shapes of the lands come from Natural Earth (public domain), made smaller for this game.
+// They came through the package world-atlas (ISC licence), whose notice travels along:
+// Copyright 2013-2019 Michael Bostock
+//
+// Permission to use, copy, modify, and/or distribute this software for any purpose
+// with or without fee is hereby granted, provided that the above copyright notice
+// and this permission notice appear in all copies.
+//
+// THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+// REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+// FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+// INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+// OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+// TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+// THIS SOFTWARE.
 'use strict';
 (() => {
   const P = globalThis.PL, PI = Math.PI, RAD = PI / 180, C = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), rnd = n => Math.floor(Math.random() * n), rr = (a, b) => a + rnd(b - a + 1), INK = '#4a2f94';

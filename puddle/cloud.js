@@ -2,7 +2,7 @@
 'use strict';
 (() => {
   const P = globalThis.PL, T = THREE, PI = Math.PI, GOLD = 0xf2c266, BOW = [0xff8f9f, 0xffbf80, 0xfff09a, 0x9fe6ac, 0x92c8ff, 0xc9a4ff], S = P.ball(12, 9), B = P.ball(20, 14);
-  const PORT = { to_castle: [0xff9fd0, 0xffe3f2], to_ballet: [0xffb48a, 0xfff0d8], to_dome: [0x6f7cf0, 0xd9c8ff], to_wood: [0x5fd0b0, 0xdcffe9] };
+  const PORT = { to_castle: [0xff9fd0, 0xffe3f2], to_ballet: [0xffb48a, 0xfff0d8], to_dome: [0x6f7cf0, 0xd9c8ff], to_wood: [0x5fd0b0, 0xdcffe9], to_fair: [0xffb23a, 0xfff2c0] };
   const swirl = (a, b, gate) => new T.ShaderMaterial({ transparent: true, side: T.DoubleSide, uniforms: { t: { value: 0 }, a: { value: new T.Color(a) }, b: { value: new T.Color(b) }, z: { value: 1 } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float t,z;uniform vec3 a,b;void main(){float r=length(u);float g=atan(u.y,u.x);float s=.5+.5*sin(g*3.+r*9.-t*2.4);float k=smoothstep(.25,.85,s)*.75+smoothstep(.55,0.,r)*.6;vec3 c=mix(a,b,clamp(k,0.,1.));c=mix(c,vec3(.72,.7,.84),(1.-z)*.7);gl_FragColor=vec4(c+.12*z*smoothstep(.75,1.,r),' + (gate ? '1.' : 'smoothstep(1.,.965,r)') + ');}' });
   // the rainbow gate that stands on the lane, and as a picture
   P.THING9.cloud = L => { BOW.forEach((c, i) => L.add(P.ring(.055, 8, 48, PI), c, { y: .35, sx: 1.02 - i * .075, sy: 1.62 - i * .085, sz: 1 })); for (const d of [-1, 1]) for (const [x, y, r] of [[0, .24, .34], [.26, .2, .24], [-.24, .19, .25], [.05, .46, .22]]) L.add(P.puff(2), (a, b) => P.mix(0xffffff, 0xffd9ee, Math.max(0, -b) * .8), { x: d * .84 + x, y, z: .03, s: r }); };
