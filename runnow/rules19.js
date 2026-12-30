@@ -97,7 +97,7 @@
   R.STEP9.mess = (st, dt) => {
     const g = st.g[0], H = people(st); if (g && g.id === 'm_down' && st.T > 3 && (!H.length ? st.T > 6 : H.some(p => p.x > MX - 9.5))) st.ms19 && st.ms19();
     st.p.forEach((p, i) => { if (human(p) && !p.gone) return; if (st.jb && !st.jb.all) return; if (g && g.id === 'm_down') { if (st.T > 1 + i * .5) R.walk5(st, p, 'm_friend', dt); return; } if (g && g.id === 'm_door') { if (R.walk5(st, p, 'w' + i % 6, dt)) face(p, MX + 13, MZ, Math.min(1, dt * 5)); } else p.mv = 0; });
-    if (g && g.id === 'm_door' && !st.of) { const near = H.filter(p => Math.hypot(p.x - MX - 12.4, p.z - MZ) < 3.6).length; if (!H.length && st.t - st.dc > 8 || H.length && near >= H.length || near && st.t - st.dc > 16 || st.t - st.dc > 40) { st.of = 1; go(st, 'lot'); } }
+    if (g && g.id === 'm_door' && !st.of && !(st.t - st.gt23 < 11.5)) { /* nobody is left standing with a secret half told */ const near = H.filter(p => Math.hypot(p.x - MX - 12.4, p.z - MZ) < 3.6).length; if (!H.length && st.t - st.dc > 8 || H.length && near >= H.length || near && st.t - st.dc > 16 || st.t - st.dc > 40) { st.of = 1; go(st, 'lot'); } }
   };
   R.ACT9.mess = (st, p, s) => { if (s === 'm_door' && st.g[0] && st.g[0].id === 'm_door' && !st.of) { st.dc = Math.min(st.dc, st.t - 11); } };
   R.IN9.lot = st => { st.done = {}; st.idle = 0; st.jb = null; st.of = 0; st.bg = []; st.by = undefined; st.bye = st.p.map(() => null); st.byq = []; st.lv19 = 0; goal(st, 'l_bag', 'Suitcases into the car', 'one after the other', 'l_bag'); st.dc = st.t; st.p.forEach((p, i) => { const m = R.pl9.at['b' + i % 6]; put(st, p, m[0], m[1], 0); }); S(st, 3, () => say(st, next(st, []), 'lo1')); S(st, 12, () => say(st, next(st, []), 'lo1')); };

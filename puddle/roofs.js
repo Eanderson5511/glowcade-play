@@ -21,7 +21,7 @@
   // tap(m, x, y, b, A): something to do on the sheet first, spot(m, b, A): where the hint hand points, p(m, g, b): the picture, c(g, card, size, m, t): one card,
   // say, yes, no: what is spoken, when it is more than one line. b = { X, Y, W, H, t, u, jo, A }.
   P.Shop9 = D => Paint => {
-    const { mix, rr, INK } = P.H9, K = D.K, p = D.pre, M9 = class extends P.Roof9(Paint) {
+    const { mix, rr, INK } = P.H9, K = D.K, p = D.pre, M9 = class extends P[D.base || 'Roof9'](Paint) {
       constructor(bx, o) { super(bx, o, D.key, p, D.Q, D.who); this.open(this.least(Object.keys(K), 3).map(k => [k]), 2); }
       set([k]) { const q = K[k]; this.cn9 = 0; this.R = (q.all ? [...q.L] : mix(q.L)).slice(0, q.n || 2); this.nxt(); }
       num(n, L = []) { this.an9 = n; const S = new Set([n]); for (const v of [...L, n + 1, n + 2, n - 1]) if (v > 0 && S.size < 3) S.add(v); this.O = mix([...S]); }
@@ -83,6 +83,7 @@
     for (const k of P.ROO9) { const [x, z] = M.at[k], q = P.DELLT[k]; put(k, x, z - .2, (l, g) => P.THING9[k](l, g), q.top); if (q.top > 1.4) front.push(P.fader(th[k].g, x, z - .2, 1.15)); }
     // where nobody has a shop yet: a big pot with a little tree
     M.spots.slice(P.ROO9.length).forEach(([x, z], i) => { L.add(P.turn([[.34, 0], [.5, .5], [.46, .56]], 18), COL[i % 6], { x, z }); L.add(P.cyl(.7, 1, 8), 0x7a5a50, { x, y: .85, z, sx: .07, sy: .7, sz: .07 }); for (const [a, b, c, s] of [[0, 1.5, 0, .46], [-.3, 1.3, .1, .32], [.3, 1.35, -.05, .34]]) L.add(B, [0x5a9a78, 0x78b488, 0x8ac49a][i % 3], { x: x + a, y: b, z: z + c, s }); for (let j = 0; j < 6; j++) L.add(S, 0xffe6a0, { x: x + Math.sin(j * 2.4) * .4, y: 1.2 + j * .09, z: z + .34, s: .05 }); });
+    if (M.at.to_falls) { const [x, z] = M.at.to_falls; put('to_falls', x, z - .2, (l, g) => P.THING9.to_falls(l, g), 2.4); front.push(P.fader(th.to_falls.g, x, z - .2, 1.2)); }
     { const [x, z] = M.at.door; put('door', x, z - .3, (l, g) => P.THING9.to_roofs(l, g), 2.2); }
     G.add(L.mesh());
     const D = { G, th, tm, sun, hemi, sky, front, step(t) { const w = th.mball.wig || 0; ball.rotation.y = t * .5 + w * 6; bm.color.setHSL(.12, 1, .8 + Math.sin(t * 2.4) * .05); const q = (t % 26) / 26; tr.position.x = q < .5 ? -48 + q * 2 * 96 : 60; for (let i = 0; i < 26; i++) { const a = i * 2.399 + t * .28 + w * 3, r = .9 + (i * .284 % 1) * 5.2, s = .34 + (i % 4) * .1; mx.compose(new T.Vector3(D9[0] + Math.cos(a) * r, .03, D9[1] + Math.sin(a) * r * .9), flat, new T.Vector3(s, s, s)); dots.setMatrixAt(i, mx); } dots.instanceMatrix.needsUpdate = true; }, end() { G.traverse(q => { if (q.geometry && (!q.isInstancedMesh || q === dots)) q.geometry.dispose(); if (q.material && q.material.map && q.material.map !== P.glowTex) q.material.map.dispose(); }); } }; return D;

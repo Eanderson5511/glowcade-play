@@ -4,7 +4,7 @@
   const R = globalThis.RN, pr = R.Phone.prototype, G = R.GIFT23, ev0 = pr.ev5, tick0 = pr.tick8, words0 = pr.words5, warm0 = pr.warm;
   pr.words5 = function (id) { return id === 'g_horn' && this.v && this.v.gn === this.v.me ? G.job : words0.call(this, id); };
   pr.ev5 = function (e, mine) {
-    const w = this.W; if (e.k === 'gift23') { this.bk23 = {}; if (w) { w.gf23 = { i: e.i, t: w.t }; w.act21 && w.act21(e.i, 'gift23', 0); } const n = (this.s.cast[e.i] || {}).n; if (mine) { this.ev({ k: 'say', w: 'keep', l: 'keep-n1', i: -1 }); this.snd.play('rustle', [.8, 0]); setTimeout(() => !this.dead && this.hint(G.note, 7), 7200); } else setTimeout(() => !this.dead && this.s.ph === 'mess' && this.hint(G.sus(n), 5), 6000); return 1; }
+    const w = this.W; if (e.k === 'gift23') { this.bk23 = {}; if (w) { w.gf23 = { i: e.i, t: w.t }; w.act21 && w.act21(e.i, 'gift23', 0); } const n = (this.s.cast[e.i] || {}).n; if (mine) { this.ev({ k: 'say', w: 'keep', l: 'keep-n1', i: -1 }); this.snd.play('rustle', [.8, 0]); setTimeout(() => !this.dead && this.hint(G.note, 7), 5600); } else setTimeout(() => !this.dead && this.s.ph === 'mess' && this.hint(G.sus(n), 5), 6000); return 1; }
     if (e.k === 'shot23') { this.snd.play('growl', mine ? [1, 0] : [.5, 0]); if (!w || !w.wolf23) this.hint(G.done, 4.5); if (w) { w.wolf23 && w.wolf23(e.i); w.act21 && w.act21(e.i, 'g_shot', 0); } return 1; }
     if (e.k === 'job' && e.s === 'g_horn' && this.gn23 === e.i) return 1; return ev0.call(this, e, mine);
   };
