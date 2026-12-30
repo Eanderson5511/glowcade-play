@@ -32,6 +32,7 @@
     storm: { land: { sunPower: 2.8 }, bloom: .58, cut: 1.15, rays: .2, dark: [.9, .98, 1.14], light: [1.08, 1.01, .9], sat: 1.14, con: .28 },
     rift: { land: { sunPower: 2.6 }, bloom: .56, dark: [.96, .94, 1.12], light: [1.06, 1.01, .92], sat: 1.12 },
     getaway: { land: { sunPower: 3.1, soft: 1.1 }, bloom: .6, dark: [.94, .9, 1.16], light: [1.1, 1, .88], sat: 1.12 },
+    bath: { land: { sunPower: 2.2, soft: .95 }, bloom: .4, dark: [.94, 1, 1.07], light: [1.04, 1.02, .97], sat: 1.12 },
     picnic: { land: { sunPower: 3.35, soft: 1.2 }, bloom: .42, dark: [.95, .98, 1.06], light: [1.06, 1.03, .93], sat: 1.12 },
     parade: { land: { sunPower: 3.3, soft: 1.12 }, bloom: .5, dark: [.94, .95, 1.1], light: [1.07, 1.02, .92], sat: 1.12 },
     tidal: { land: { sun: [-.62, .3, .6], sunColor: '#ffe0b0', sunPower: 2.8, above: '#8fb0d8', below: '#4a5c6c', soft: 1.15, fog: '#86a4b4', sky2: { top: '#1c2c4c', mid2: '#3a5678', mid: '#7e98a8', low: '#ecc890' } }, bloom: .46, dark: [.9, .98, 1.14], light: [1.08, 1.01, .9], sat: 1.12 },

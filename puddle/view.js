@@ -45,7 +45,7 @@
       if (!o) return null; S.add(o); const c = new T.PerspectiveCamera(26, 1, .02, 30); c.position.set(at[0], y, d); c.lookAt(...at); if (only) { c.layers.set(1); l.layers.enable(1); s.layers.enable(1); } const cv = this.shoot9(S, c, px); if (end) end(); if (!k.startsWith('act') && !k.startsWith('fly') && !k.startsWith('hero') && k !== 'pray' && !k.startsWith('pig') || k.includes('-')) this.stamps[k] = cv; return cv;
     }
     // A fresh picture element for the page.
-    pic(k, cls = '') { if (k === 'solly') return P.drawn9(this, 'solly'); const s = this.stamp(k); if (!s) return document.createElement('i'); const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.className = 'pl-st ' + cls; c.getContext('2d', { willReadFrequently: true }).drawImage(s, 0, 0); return c; }
+    pic(k, cls = '') { if (k === 'solly' || k === 'globe') return P.drawn9(this, k); const s = this.stamp(k); if (!s) return document.createElement('i'); const c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.className = 'pl-st ' + cls; c.getContext('2d', { willReadFrequently: true }).drawImage(s, 0, 0); return c; }
 
     // ---------- small effects ----------
     bit(x, y, z, vx, vy, vz, c, s, life, g = 9) { const i = this.pi = (this.pi + 1) % this.pn; this.pt[i] = { x, y, z, vx, vy, vz, s, life, t: 0, g, r: Math.random() * 6, conf: g < 4 }; this.pm.setColorAt(i, new T.Color(c)); this.pm.instanceColor.needsUpdate = true; }
