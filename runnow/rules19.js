@@ -26,6 +26,7 @@
       // tall windows on the sunny side
       box(1.5, 0, 7.5, 23, .8, .2, wl); box(1.5, 3.3, 7.5, 23, 1.0, .2, wl); wall(1.5, 7.5, 23, .3); for (let i = 0; i <= 6; i++) box(-9.9 + i * 3.8, .8, 7.5, .42, 2.5, .2, wl); for (let i = 0; i < 6; i++) { const x = -8 + i * 3.8; for (const q of [-1.68, 0, 1.68]) box(x + q, .8, 7.46, .05, 2.5, .07, wh); for (const y of [.80, 2.2, 3.27]) box(x, y, 7.46, 3.4, .05, .07, wh); box(x, .76, 7.33, 3.5, .05, .34, wh); }
       // glass doors out to the parking lot
+      wall(13, 0, .2, 2.8); // shut: you leave with everybody else
       for (const s of [-1, 1]) { box(12.95, 0, s * 1.35, .16, 2.5, .10, { c: '#5a7a90' }); box(12.9, 0, s * .68, .05, 2.4, .08, { c: '#5a7a90' }); box(12.9, 1.0, s * .30, .07, .05, .5, steel); } box(12.95, 2.42, 0, .16, .10, 2.7, { c: '#5a7a90' }); box(12.86, 2.62, 0, .02, .42, 1.9, { t: 'ms_exit', fit: 1, bump: 0, ry: -1.5708, w: 1.9, d: .02 });
       // the counter along the back: pancakes, eggs, fruit, and a kitchen behind it
       P.box(-1.2, 0, -5.0, 9.6, .92, .8, { c: '#e8dcc4' }); for (let i = 0; i < 8; i++) box(-5.4 + i * 1.2, .12, -4.59, 1.12, .68, .02, { k: 'soft', rr: .01, n: 3, c: i % 2 ? '#e0905a' : '#5a9a90' }); box(-1.2, .92, -5.0, 9.8, .05, .9, steel); box(-1.2, .88, -4.42, 9.8, .03, .30, steel); for (let i = 0; i < 9; i++) cyl(-5.8 + i * 1.15, .66, -4.42, .012, .22, steel);
@@ -104,7 +105,7 @@
   // who came, and how to say goodbye. Everybody picks their own, on their own phone
   const bye = (st, i, w, h) => { if (st.lv19 !== 1 || st.bye[i]) return; const q = R.BYE[C(w | 0, 0, 6)], k = !q[1] ? '' : (q[1] === 'mom' || q[1] === 'dad' || q[1] === 'pal') && (h | 0) === 0 ? 'hug' : R.BYEHOW[C(h | 0, 0, 2)][1]; st.bye[i] = [q[1], k]; st.p[i].love = q[1]; st.v++; if (q[1]) st.byq.push(i); };
   R.CINE.bye = 7.5; R.CINE.leave = 12;
-  const film = st => { if (st.cn || !st.byq.length) return; const i = st.byq.shift(), b = st.bye[i], [x, z] = R.BYEAT[i % 6], p = st.p[i]; put(st, p, x, z, -1.5708); st.cn = { k: 'bye', who: i, id: b[0] + '|' + b[1], t: 0, len: R.CINE.bye, ph: st.ph, fin: () => { b[2] = 1; } }; EV(st, 'cine', { c: 'bye', i, s: b[0] }); const w = { girl: 'gw', boy: 'gm', part: i % 2 ? 'gw' : 'gm', pal: i % 2 ? 'gm' : 'gw', mom: 'mom', dad: 'dad' }[b[0]]; if (st.tk) { st.tk.q = []; st.tk.till = -9; } say(st, w, b[0] === 'pal' ? 'b2' : 'b1'); };
+  const film = st => { if (st.cn || !st.byq.length) return; const i = st.byq.shift(), b = st.bye[i], [x, z] = R.BYEAT[i % 6], p = st.p[i]; put(st, p, x, z, -1.5708); st.cn = { k: 'bye', who: i, id: b[0] + '|' + b[1], t: 0, len: R.CINE.bye, ph: st.ph, fin: () => { b[2] = 1; } }; EV(st, 'cine', { c: 'bye', i, s: b[0] }); const w = { girl: 'gw', boy: 'gm', part: i % 2 ? 'gm' : 'gw', pal: i % 2 ? 'gm' : 'gw', mom: 'mom', dad: 'dad' }[b[0]]; if (st.tk) { st.tk.q = []; st.tk.till = -9; } say(st, w, b[0] === 'pal' ? 'b2' : 'b1'); };
   R.STEP9.lot = (st, dt) => {
     const H = people(st), g = st.g[0]; st.p.forEach((p, i) => {
       if (human(p) && !p.gone) return; if (st.of) return; const got = st.bg.includes(i), turn = !got && st.p.findIndex((q, j) => (!human(q) || q.gone) && !st.bg.includes(j)) === i;
@@ -117,5 +118,5 @@
   };
   R.ACT9.lot = (st, p, s) => { const i = st.p.indexOf(p); if (s === 'l_bag') load(st, i); };
   const msg0 = R.msg; R.msg = (st, id, m, cap) => { if (m && m.k === 'bye') { const p = st.p.find(q => q.id === id); if (p && st.ph === 'lot') { p.gone = 0; bye(st, st.p.indexOf(p), +m.w, +m.h); } return; } if (m && m.k === 'skip18' && cap && (st.ph === 'mess' || st.ph === 'lot') && st.T > 1) { st.cn = null; if (st.tk) st.tk.q = []; go(st, 'open'); return; } return msg0(st, id, m, cap); };
-  const view0 = R.view; R.view = (st, id, cap) => { const v = view0(st, id, cap); if (st.ph === 'mess') v.ra = 1; if (st.ph === 'lot') { v.ra = 1; v.bg = st.bg; v.by9 = [st.lv19, st.bye]; } return v; };
+  const view0 = R.view; R.view = (st, id, cap) => { const v = view0(st, id, cap); { const me = st.p.find(p => p.id === id); if (me && me.love) v.lo = me.love; } if (st.ph === 'grave' || st.ph === 'done4') v.lv = st.p.map(p => p.love || ''); if (st.ph === 'mess') v.ra = 1; if (st.ph === 'lot') { v.ra = 1; v.bg = st.bg; v.by9 = [st.lv19, st.bye]; } return v; };
 })();

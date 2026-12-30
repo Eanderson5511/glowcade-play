@@ -21,7 +21,7 @@
       { const h = y(.6, -41.5); P.ball(.6, h + .28, -41.5, .34, { t: 'cloth', c: '#4a5036', sx: 1, sy: 1.15, sz: .72 }); P.box(.6, h + .30, -41.2, .34, .26, .10, { t: 'cloth', c: '#3e442e', solid: 0 }); P.spot('pack', .6, h + .4, -41.5, 'Look in the backpack', { r: 1.9 }); }
       { const h = y(-1.5, -47); P.cyl(-1.5, h - .2, -47, .20, 2.4, { t: 'bark', r1: .12 }); P.q.push({ k: 'bar', a9: [0, 1.5, 0], b9: [.9, 2.0, .3], w: .07, t: 'bark', x: PX - 1.5, y: R.POOL[2] + h, z: PZ - 47, g: '' }); P.ball(-.9, h + 1.45, -46.85, .30, { t: 'cloth', c: '#6a4a2a', sx: .8, sy: 1.5, sz: .4 }); P.spot('coat', -1.1, h + 1.4, -46.9, 'Look in the jacket', { r: 1.9 }); }
       P.spot('tarp', 7.5, y(7.5, -44) + .7, -44, 'Pull off the tarp', { r: 2.6 }); P.spot('sled', 7.5, y(7.5, -44) + .7, -44, 'Get on a speedster', { r: 3.2 });
-      P.wall(0, -56, 60, 1); P.wall(0, -26, 60, 1); for (const s of [-1, 1]) P.wall(s * 18, -42, 1, 34); P.wall(7.5, -45.6, 6, .8);
+      P.wall(PX, PZ - 56, 60, 1); P.wall(PX, PZ - 26, 60, 1); for (const s of [-1, 1]) P.wall(PX + s * 18, PZ - 42, 1, 34);
       for (let i = 0; i < 6; i++) P.mark('b' + i, 1 + (i % 3 - 1) * 1.3, -31.5 - (i / 3 | 0) * 1.4, 0); P.mark('mid', 0, -38);
     }); return P; };
   R.pl6 = R.bank();

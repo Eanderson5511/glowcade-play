@@ -12,15 +12,15 @@
     { id: 'quiet', n: 'Very quiet', d: 'moves without being seen', w: 'Bad eyes', x: 'can’t see much when their glasses drop', h: 'glass' }
   ];
   R.TWHO = { dez: 0, june: 1, theo: 2, carmen: 3, micah: 4, wren: 5, ruth: 5, hank: 0, finn: 0, sage: 3, andre: 0 };
-  R.ITEM = { choc: 'chocolate bar', inh: 'inhaler', wrap: 'knee wrap', kit: 'rescue kit', glass: 'glasses' };
+  R.ITEM = { choc: 'chocolate bar', juice: 'juice box', inh: 'inhaler', mask: 'dust mask', wrap: 'knee wrap', stick: 'walking stick', lamp: 'lantern', glow: 'glow stick', radio: 'walkie-talkie', bear: 'teddy bear', kit: 'rescue kit', spray: 'rescue spray', glass: 'glasses', spare: 'spare pair of glasses' };
   // told to the one who feels it, and to the others
   R.SICK = [
-    ['Your knee is giving out. Put on a knee wrap, or ask a friend for one.', 'has a bad knee and needs a knee wrap'],
-    ['You can’t catch your breath. Use an inhaler, or ask a friend for one.', 'can’t breathe and needs an inhaler'],
-    ['Your blood sugar is low. Eat a chocolate bar, or ask a friend for one.', 'has low blood sugar and needs a chocolate bar'],
-    ['It’s so dark. Get close to a friend.', 'is scared of the dark. Go stand close'],
-    ['Where is everybody? Get close to a friend.', 'is alone and panicking. Go stand close'],
-    ['Your glasses fell off! Look on the floor close to you.', 'dropped their glasses. Help look']
+    ['Your knee is giving out. A knee wrap or a walking stick helps, and both are close.', 'has a bad knee. A knee wrap and a walking stick are close to you'],
+    ['You can’t catch your breath. An inhaler or a dust mask helps, and both are close.', 'can’t breathe. An inhaler and a dust mask are close to you'],
+    ['Your blood sugar is low. Chocolate or juice helps, and both are close.', 'has low blood sugar. Chocolate and juice are close to you'],
+    ['It’s so dark. Get close to a friend, or find a light.', 'is scared of the dark. Go stand close, or bring the lantern or the glow stick'],
+    ['Where is everybody? Get close to a friend.', 'is panicking all alone. Go stand close, or bring the walkie-talkie or the teddy bear'],
+    ['Your glasses fell off! Look on the floor close to you.', 'dropped their glasses. Help look, or bring the spare pair']
   ];
   const sk = { dez: ['Hold up. Something’s wrong with me.', 'Thanks. I owe you one.', 'Stand back. I got this.'], june: ['Guys? I don’t feel right.', 'Thank you. That’s so much better.', 'Okay. This one is me.'], theo: ['Uh, my hands are shaking. That’s not good.', 'You’re a lifesaver. Like, literally.', 'Watch this. Somebody film it.'], carmen: ['Wait. Wait, I need a second.', 'Don’t tell anyone. But thank you.', 'Move. I’ve done worse in heels.'], micah: ['I don’t feel good. I really don’t feel good.', 'You came back for me!', 'I can do it. Let me do it!'], wren: ['Something is off. With me, for once.', 'That was kind. I’ll remember it.', 'Quiet, please. I’ll do it.'], ruth: ['Oh dear. Give me a moment, children.', 'Bless you, sweetheart.', 'Step aside, dear.'], hank: ['Hang on. The old engine’s sputtering.', 'Much obliged.', 'Let the old man through.'], finn: ['Lads, I’m not feeling right at all.', 'You’re a good one, you are.', 'Out of the way. I have it.'], sage: ['My whole body says stop.', 'I feel you. Thank you.', 'Breathe out. I’ve got this.'], andre: ['Yo, hold on. I’m not okay.', 'Respect. For real.', 'Light work. Stand back.'] };
   for (const w in sk) ['sk8', 'th8', 'st8'].forEach((l, i) => { R.LINES[w + '-' + l] = [w, sk[w][i], 8]; });
