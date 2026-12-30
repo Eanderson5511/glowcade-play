@@ -28,7 +28,7 @@
       this.act(w);
     }
     act(w, heard) {
-      this.idle = performance.now(); this.arm = ''; const p = this.p, b = this.but(w), n = this.said[w] = (this.said[w] || 0) + 1, u = used(); u[w] = (u[w] || 0) + 1; store().set('puddlemagic', u); this.did.add(w); if (heard && P.SIGHT.some(S => S.includes(w))) P.Know.mark(w, 1); this.bs.forEach(x => x.classList.remove('lit', 'yes')); if (b) { void b.offsetWidth; b.classList.add('yes', 'had'); }
+      this.idle = performance.now(); this.arm = ''; const p = this.p, b = this.but(w), n = this.said[w] = (this.said[w] || 0) + 1, u = used(); u[w] = (u[w] || 0) + 1; store().set('puddlemagic', u); this.did.add(w); if (heard && P.SIGHT.some(S => S.includes(w))) P.Know.mark(w, 1); this.bs.forEach(x => x.classList.remove('lit', 'yes')); if (b) { void b.offsetWidth; b.classList.add('yes', 'z-had'); }
       this.move(w); const all = this.set.every(x => this.did.has(x)), id = P.wid(w); this.talk(n === 1 && P.MEAN[w] ? [id, 'e' + id] : [id], () => { if (!all || this.set !== SETS[this.si]) return; p.snd.play('star'); this.si = (this.si + 1) % SETS.length; this.row(); this.R.classList.add('new'); });
     }
     // What a word does. Everybody else sees it too, because it moves her the same way her thumb would.

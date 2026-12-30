@@ -62,7 +62,7 @@
   const X9 = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M13 13l22 22M35 13L13 35"/></svg>', AGAIN = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M37 17a15 15 0 1 0 2 11M38 8v10H28"/></svg>';
   // What every arcade game shares: the way out, the people, and the table at the end.
   P.ArcBase = Paint => class extends Paint {
-    constructor(box, o, k) { super(box, o, 'race arc ' + k); this.tune = k; this.t = 0; this.steer = 1; this.me = o.me; this.V = null; this.e9 = -1; this.F9 = []; o.W.race9 = this; (this.b9 = box.closest('.pl') || box).classList.add('racing'); if (!o.tv) { const b = this.xb = GC.btn('', 'pl-arx', () => { this.snd('tap'); o.send({ k: 'ar', do: 'bye' }); }); b.innerHTML = X9; b.setAttribute('aria-label', 'Leave the game'); this.E.append(b); } }
+    constructor(box, o, k) { super(box, o, 'race arc ' + k); this.tune = k; this.t = 0; this.steer = 1; this.me = o.me; this.V = null; this.e9 = -1; this.F9 = []; o.W.race9 = this; (this.b9 = box.closest('.plw') || box).classList.add('racing'); if (!o.tv) { const b = this.xb = GC.btn('', 'pl-arx', () => { this.snd('tap'); o.send({ k: 'ar', do: 'bye' }); }); b.innerHTML = X9; b.setAttribute('aria-label', 'Leave the game'); this.E.append(b); } }
     who(id) { return this.o.cast().find(c => c[0] === id); }
     face(id) { const c = this.who(id); return c ? c[3] ? 'hero' : 'help' + c[6] : 'hero'; }
     name(id) { const c = this.who(id); return c ? c[3] ? this.o.name() || 'Princess' : c[1] : ''; }
