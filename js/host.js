@@ -26,7 +26,7 @@ GC.startHost = (opt = {}) => {
     let m; try { m = JSON.parse(body); } catch (e) { return; } if (k === 'J') return join(cid, m); const p = S.players.find(p => p.cid === cid); if (p) hear(p, m);
   };
   const say = (p, m, drop) => p.cid && net.raw((drop ? '~' : 'D') + p.cid + '|' + JSON.stringify(m));
-  const talk = GC.talkHost(S, { say, cap, root, phones: opt.phones, free: () => !!(st && st.menu) /* in the garage */ });
+  const talk = GC.talkHost(S, { say, cap, root, phones: opt.phones, free: () => !!(st && st.menu) || !!game && ['puddle', 'runnow'].includes(game.id) /* in the garage, and in the story games */ });
   const free = i => !S.players.some(p => p.i === i);
   const colour = w => w >= 0 && w < 8 && free(w) ? w : [0, 4, 1, 3, 6, 2, 5, 7].find(free) ?? 0;
   const uname = (n, me) => { n = GC.clean(n, 12) || 'Player'; let k = 2, b = n; while (S.players.some(p => p !== me && p.name.toLowerCase() === n.toLowerCase())) n = b.slice(0, 10) + ' ' + k++; return n; };
@@ -52,13 +52,13 @@ GC.startHost = (opt = {}) => {
   S.inputs = () => inp; S.capId = () => (cap() || {}).id; S.isHere = id => S.players.some(p => p.id === id && p.loc);
   const refresh = () => { for (const p of S.players) if (p.cid) { const s = JSON.stringify(spec(p)); if (s !== p.spec) { p.spec = s; say(p, { ui: JSON.parse(s) }); } } if (S.phase === 'lobby') drawLobby(); };
   function hear(p, m) {
-    if (m.k === 'talk' || m.k === 'talkset') return talk.hear(p, m);
+    if (/^talk(set|ok|g|v)?$/.test(m.k)) return talk.hear(p, m);
     if (m.k === 'spk') { m.on ? S.speaker(p) : S.spk === p.id && S.speaker(null); return; }
     // Only a message without a name (k) is the stick and the buttons. A game's own messages may have an i or an r in them.
     if (m.i && !m.k) { const q = inp[p.id] = inp[p.id] || {}; q.x = GC.clamp(+m.i[0] || 0, -1, 1); q.y = GC.clamp(+m.i[1] || 0, -1, 1); q.a = !!m.i[2]; q.b = !!m.i[3]; if (m.i[4] !== q.na) { if (q.na != null || m.i[4]) q.ap = true; q.na = m.i[4]; } if (m.i[5] !== q.nb) { if (q.nb != null || m.i[5]) q.bp = true; q.nb = m.i[5]; } return; }
     if (m.r != null && !m.k) { const q = inp[p.id] = inp[p.id] || {}, r = m.r & 0xFFFFF, nw = r & ~(q.r | 0); if (nw) { q.rl = q.rl | nw; q.rn = 3; } q.r = r; if (Array.isArray(m.s)) q.s = [0, 1, 2, 3].map(k => GC.clamp(+m.s[k] || 0, -1, 1)); q.t = Array.isArray(m.t) ? [GC.clamp(+m.t[0] || 0, 0, 1), GC.clamp(+m.t[1] || 0, 0, 1)] : null; return; }
     const c = cap() === p; switch (m.k) {
-      case 'me': { p.name = uname(m.name, p); p.kid = m.kid ? 1 : 0; if (m.i !== p.i && m.i >= 0 && m.i < 8) { const o = S.players.find(q => q.i === m.i); if (!o) p.i = m.i; else if (o.bot) { o.i = p.i; p.i = m.i; } } say(p, { you: { id: p.id, i: p.i, name: p.name, kid: p.kid } }); refresh(); return; }
+      case 'me': { p.name = uname(m.name, p); const was9 = p.kid; p.kid = m.kid ? 1 : 0; if (was9 !== p.kid) talk.kid(p); if (m.i !== p.i && m.i >= 0 && m.i < 8) { const o = S.players.find(q => q.i === m.i); if (!o) p.i = m.i; else if (o.bot) { o.i = p.i; p.i = m.i; } } say(p, { you: { id: p.id, i: p.i, name: p.name, kid: p.kid } }); refresh(); return; }
       case 'watch': p.watch = !!opt.phones; return; case 'shelf': shelf(m.sel); return; case 'bye': if (S.spk === p.id) S.speaker(null); if (st && game && game.gone && S.phase !== 'results') game.gone(st, p.id); S.players.splice(S.players.indexOf(p), 1); net.raw('X' + p.cid); refresh(); return;
       case 'make': return void make(m.idea, p, m.old); }
     if (S.phase === 'lobby' && c) act(m); else if (S.phase === 'results' && c) act(m); else if (S.phase === 'play' || S.phase === 'intro') { if (c && m.k === 'quit') return to('lobby'); if ((S.phase === 'play' || game.early) && game.msg && st) game.msg(st, p.id, m, ev); }

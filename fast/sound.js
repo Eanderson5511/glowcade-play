@@ -120,6 +120,13 @@
     pop8: () => make(.3, a => { tone(a, t => 360 + 900 * t, t => env(t, .001, .05) * .6, 1.6); plus(a, hiss(.2, t => env(t, .001, .04), .5, .15), .5); }),
     fball: () => make(1.6, a => { noise(a, t => env(t, .05, .5) * (.7 + .3 * sin(t * 37 + 2 * sin(t * 13)))); low(a, .12, .05); tone(a, t => 80 * Math.exp(-t * 3) + 38, t => env(t, .004, .3) * .12, 2); for (let k = 0; k < 16; k++) plus(a, hiss(.02, t => env(t, .001, .005), .9), .06, .1 + R() * 1.2); }),
     strike: () => make(1.4, a => { for (const w of [0, .17, .34]) { plus(a, hiss(.9, t => env(t, .02, .24), .1, .4), .8, w); tone(a, t => 260 + 760 * (t - w), t => t < w ? 0 : env(t - w, .01, .18) * .14, 3); tone(a, t => 90 * Math.exp(-(t - w) * 7) + 40, t => t < w ? 0 : env(t - w, .002, .06) * .5, 2); } }),
+    // a shower: five seconds of soft rain with single drops in it. A puddle. And the rainbow: a harp going up
+    rain9: () => make(5, a => { plus(a, hiss(5, t => .16 * Math.min(1, t * 2, (5 - t) * 2), .42, .5)); for (let k = 0; k < 70; k++) { const w = .1 + R() * 4.7, f = 900 + R() * 1700; tone(a, () => f, t => t < w ? 0 : env(t - w, .001, .012) * .05); } }),
+    splash9: () => make(.7, a => { plus(a, hiss(.7, t => env(t, .015, .16), .5, .12), 1.5); tone(a, t => 240 + 500 * t, t => env(t, .01, .05) * .3); }),
+    bow9: () => make(1.2, a => { [0, 2, 4, 7, 9, 12, 14, 16].forEach((n, k) => tone(a, () => 523 * 2 ** (n / 12), t => t < k * .06 ? 0 : env(t - k * .06, .003, .22) * .3, 1.2)); }),
+    // a prank on its way: a cheeky slide whistle. A push from a friend: three happy notes
+    lounge9: () => make(.55, a => tone(a, t => 1500 - 1100 * t / .5 + 40 * sin(t * 70), t => t > .5 ? 0 : env(t, .02, .3) * .5, 1.1)),
+    nice9: () => make(.6, a => { [0, 4, 7].forEach((n, k) => tone(a, () => 523 * 2 ** (n / 12), t => t < k * .09 ? 0 : env(t - k * .09, .004, .16) * .5, 1.4)); }),
     // the disco ball: a rising twinkle when thrown, a shimmer when it opens, five beats of a made-up disco groove for whoever dances, and glass bells at the end
     disco: () => make(.7, a => { for (let k = 0; k < 7; k++) tone(a, () => 660 * 2 ** ([0, 4, 7, 12, 16, 19, 24][k] / 12), t => t < k * .07 ? 0 : env(t - k * .07, .003, .09) * .4, 1.2); plus(a, hiss(.5, t => sin(Math.min(1, t / .5) * 3.14) ** 2, .15, .5), .5); }),
     disco9: () => make(1.1, a => { for (let k = 0; k < 14; k++) { const w = k * .035, f = 1400 + 260 * ((k * 5) % 7); tone(a, () => f, t => t < w ? 0 : env(t - w, .002, .16) * .22); } tone(a, t => 150 * Math.exp(-t * 14) + 48, t => env(t, .002, .12), 2); }),

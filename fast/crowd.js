@@ -5,6 +5,7 @@
   // Where they stand on each level. at: [from, to, side (0 both), steps of a stand behind the fence], in metres from the start line, or with pt: 1 in point numbers of the level. who: see KIND below.
   const START = [[-46, 104, 0, 2]];
   G.CROWD = {
+    picnic: { who: 'elf', name: 'garden gnomes', c: ['#e8443c', '#3f9ae8', '#5cb548', '#ffc22e', '#8a55e0'], at: START },
     jingle: { who: 'elf', name: 'elves', c: ['#d8322e', '#2f9a4c', '#f4f0e6', '#c8281e', '#1f7a3c', '#ffc22e'], at: START },
     vinewild: { who: 'parrot', name: 'parrots', c: ['#f0483e', '#2f9fe8', '#3fc06a', '#ffb02e', '#ff7ab0'], skin: ['#2f6fd8', '#f0483e', '#ffc22e', '#2fb08a'], at: START },
     tower: { who: 'wizard', name: 'little wizards', c: ['#5a3ab8', '#2f4fb0', '#8a2f6a', '#1f6a5a', '#b8862a'], at: START },

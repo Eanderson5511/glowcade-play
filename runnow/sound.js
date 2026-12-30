@@ -37,7 +37,7 @@
     async need(L) { if (!this.on) return; this.list = this.list || fetch(this.o.base + 'voice/all.json').then(r => r.json()).catch(() => ({})); await Promise.all([...new Set(L)].map(w => this.voices[w] = this.voices[w] || (async () => { const r = await fetch(this.o.base + 'voice/' + w + '.mp3'); return this.ac.decodeAudioData(await r.arrayBuffer()); })().catch(() => { delete this.voices[w]; }))); }
     async speak(who, line, p) { if (!this.on || this.o.quiet && who !== 'phone') return 0; const f9 = who + ((R.LINES[line] || [])[2] || ''); await this.need([f9]); const b = await this.voices[f9], at = (await this.list)[line]; if (!b || !at || !this.live) return 0; const ac = this.ac, s = ac.createBufferSource(), G = ac.createGain(), P = ac.createStereoPanner ? ac.createStereoPanner() : null, [v, x] = p || [1, 0]; s.buffer = b; G.gain.value = .35 + .65 * v; s.connect(G); let h = G; if (P) { P.pan.value = x * .7; G.connect(P); h = P; } h.connect(this.say9); if (['teller', 'cop'].includes(who)) h.connect(this.rev); if (this.sp) try { this.sp.stop(); } catch (e) { } this.sp = s; s.w = who; s.start(0, at[0], at[1] + .05); return at[1]; }
     // ---------- single sounds ----------
-    step() { } // no footsteps: the owner's wish of Dec 29
+    step() { } // nobody's feet make a sound
     play(k, p) {
       const T = (f, d, o) => this.tone(f, d, { p, ...o }), H = (d, o) => this.hiss(d, { p, ...o }); switch (k) {
         case 'buzz': for (const w of [0, .22]) { T(148, .15, { v: .16, t: 'square', lp: 500, w }); H(.15, { f: 300, v: .06, w }); } break;

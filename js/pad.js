@@ -37,7 +37,7 @@ GC.startPad = (opt = {}) => {
   const sheet = (t, ...k) => { const s = el('div', 'sheet', el('div', 'card', el('h2', '', t), ...k)); s.addEventListener('pointerdown', e => { if (e.target === s) s.remove(); }); root.append(s); return s; };
 
   // ---------- the game on this phone ----------
-  const talk = GC.talkPad(P, { me, root, buzz, send, invite: () => invite({ ph: P.phones }) });
+  const talk = GC.talkPad(P, { me, root, buzz, send, toast, sheet: (...a) => sheet(...a), rename: () => editMe(), invite: () => invite({ ph: P.phones }) });
   let wa = 0, wc = null, wg = null, ws = null, wfx = new GC.FX(), wl = 0, wr = '';
   let own = false; const stage = on => { if (on && !wc) { wc = el('canvas', 'mini-stage'); root.insertBefore(wc, body); wl = performance.now(); requestAnimationFrame(wt); } if (!on && wc && !watch && !own) { wc.remove(); wc = null; ws = null; } setTimeout(relayout, 30); };
   function setWatch(on) { watch = on; document.body.classList.toggle('watch', on); stage(on); }

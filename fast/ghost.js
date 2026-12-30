@@ -12,9 +12,11 @@
   const when = (g, x, m) => { const n = g.x.length / 3, X = g.x; let i = m.i || 0; x *= 10; while (i < n - 2 && X[(i + 1) * 3] < x) i++; while (i > 0 && X[i * 3] > x) i--; m.i = i; const a = X[i * 3], b = X[(i + 1) * 3]; return (i + (b > a ? cl((x - a) / (b - a), 0, 1) : 0)) * STEP; };
   // Follows everybody who is watched here, and keeps the best one when they are home.
   const follow = (W, s, ids, evs) => {
-    if (s.wait > 0 || !(s.t >= 0)) return; if (W.on == null) W.on = s.t < 1.5 ? 1 : 0; if (!W.on) return;
+    if (s.wait > 0 || !(s.t >= 0)) return; if (W.on == null) W.on = s.t < 9 ? 1 : 0; /* a slow phone may see the race a few seconds late */ if (!W.on) return;
     for (const p of s.p) {
       if (p.bot || ids && ids.length && !ids.includes(p.id)) continue; const m = W.m[p.id] = W.m[p.id] || { x: [], i: 0 }; if (m.fin || m.no) continue;
+      // What was missed at the start is filled in: from standing still to where they are now.
+      if (!m.x.length && s.t > STEP) { const n = floor(s.t / STEP), b = p.s - p.v * s.t * .5; for (let i = 0; i < n; i++) m.x.push(round((b + (p.s - b) * (i * STEP / s.t) ** 2) * 10), round(p.d * 10), max(0, round(p.h * 10))); }
       while (m.x.length / 3 * STEP <= s.t) m.x.push(round(p.s * 10), round(p.d * 10), round(p.h * 10)); if (m.x.length > 9000) { m.no = 1; continue; }
       if (!p.fin) continue; m.fin = 1; const t = p.ft > 5 ? p.ft : s.t, g = W.g; if (t < 20 || s.p.some(q => q.war > 0)) continue; const best = W.best || g; if (best && best.t <= t) { if (g) m.dl = t - g.t; continue; }
       const k = { v: 1, n: name(p), t: round(t * 100) / 100, l: s.laps, r: p.ride, c: p.col || '', d: p.dv || '', i: p.i, x: m.x }; W.best = k; try { shop() && shop().set(key(s), k); } catch (e) { /* the device is full: then there is just no ghost */ }
