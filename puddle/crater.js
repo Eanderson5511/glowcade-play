@@ -39,6 +39,8 @@
     for (const k of P.CRAT9) { const [x, z] = M.at[k], q = P.DELLT[k]; put(k, x, z - .2, (l, g) => P.THING9[k](l, g), q.top); if (q.top > 1.4) front.push(P.fader(th[k].g, x, z - .2, 1.15)); }
     // where nobody has a stand yet: a round bed of moon flowers
     M.spots.slice(P.CRAT9.length).forEach(([x, z], i) => { L.add(P.cyl(1, 1.06, 28), 0xffffff, { x, y: .07, z, sx: .95, sy: .14, sz: .8 }); L.add(P.disc(26), 0x9fe08a, { x, y: .145, z, sx: .86, sy: 1, sz: .72, rx: 0 }); for (let j = 0; j < 9; j++) { const a = j * 2.4, d = .2 + (j % 3) * .24, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d * .8, h = .34 + j % 3 * .12; L.add(P.cyl(1, 1, 5), 0x5fb87a, { x: X, y: .14 + h / 2, z: Z, sx: .02, sy: h, sz: .02 }); L.add(P.star(5, .5, .3), COL[(i + j) % 6], { x: X, y: .16 + h, z: Z, s: .15 }); } });
+    // the slide of starlight down to Compass Harbor
+    if (M.at.to_haven) { const [x, z] = M.at.to_haven; put('to_haven', x, z - .2, (l, g) => P.THING9.to_haven(l, g), 2.6); front.push(P.fader(th.to_haven.g, x, z - .2, 1.1)); }
     // the way back: the same lift
     { const [x, z] = M.at.door; put('door', x, z - .3, (l, g) => P.THING9.to_crater(l, g), 2.9); }
     // the Earth in the sky, and two small rockets that take turns

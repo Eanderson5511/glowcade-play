@@ -7,6 +7,7 @@ Music (music/): the other tunes were written for this game (tools/puddle/music.p
 Famous old music, printed long ago and free for everybody (tools/puddle/classic.py), played by the same orchestra:
   music/snake.mp3: Edvard Grieg, Anitra's Dance (opus 46 no. 3). Notes from the Mutopia Project, set by Deborah Lowrey, CC0.
   music/fair.mp3: Frederic Chopin, Grande Valse Brillante (opus 18), another part of it. Notes from the Mutopia Project, set by Michael Tyznik, CC0.
+  music/haven.mp3: Gabriel Faure, Sicilienne (opus 78), arranged for guitar. Notes from the Mutopia Project, set by Federico Bruni, CC0.
   music/crater.mp3: Claude Debussy, Clair de lune (Suite bergamasque), its first part. Notes from the Mutopia Project, set by Keith OHara, CC0.
   music/dell.mp3: Robert Schumann, Traeumerei (opus 15 no. 7). Notes from the Mutopia Project, set by Ying-Chun Liu, CC0.
   music/reef.mp3: Friedrich Burgmuller, Le courant limpide (opus 100 no. 7). Notes from the Mutopia Project, set by Bas Wassink, CC0.
