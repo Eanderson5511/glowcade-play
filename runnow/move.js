@@ -7,7 +7,7 @@
   const turn = (p, s, f, q, a, th) => { const k = K(s); p.palm(s, V3(f[0] * k, f[1], f[2]), V3(q[0] * k, q[1], q[2])); p.curl(s, a, th); };
   // Where a hand goes for each habit, in the person's own space. t: their clock.
   const HAND = {
-    hang(p, s, t) { const k = K(s), sh = J(p, 'arm' + s), L = armLen(p), w = Math.sin(t * .9 + k) * .006; p.handTo(s, V3(k * (Math.abs(sh.x) + (p.fat || .035) + w), sh.y - L * .955 - .02, .05 + Math.sin(t * .7 + k * 2) * .01), V3(k * .35, 0, -1), k * .55); turn(p, s, [-.05, -1, .12], [-1, 0, .15], 0.42); },
+    hang(p, s, t) { const k = K(s), sh = J(p, 'arm' + s), L = armLen(p), w = Math.sin(t * .9 + k) * .006; p.handTo(s, V3(k * (Math.abs(sh.x) + (p.fat || .054) + w), sh.y - L * .955 - .02, .05 + Math.sin(t * .7 + k * 2) * .01), V3(k * .35, 0, -1), k * .55); turn(p, s, [-.05, -1, .12], [-1, 0, .15], 0.30); },
     cross(p, s, t) { const k = K(s), y = J(p, 'chest').y, L = s === 'L'; p.handTo(s, V3(-k * (L ? .10 : .13), y + (L ? .035 : -.015), (L ? .215 : .17) + (p.deep || 0)), V3(k * 1, -.55, .15), k * 1.2); turn(p, s, [-1, .18, -.12], [0, -.15, -1], 0.35); },
     pocket(p, s) { const k = K(s), h = J(p, 'hips').y; p.handTo(s, V3(k * .175, h + .0, .085), V3(k * 1, .1, -.8), k * .9); turn(p, s, [-.25, -1, .1], [-1, 0, -.35], 0.3); },
     strap(p, s, t) { const k = K(s), sh = J(p, 'arm' + s); p.handTo(s, V3(k * (Math.abs(sh.x) - .035), sh.y - .13 + Math.sin(t * .5) * .006, .15), V3(k * .7, -1, -.1), k * 1.4); turn(p, s, [-.65, .6, -.1], [-.1, .1, -1], 1.25); },

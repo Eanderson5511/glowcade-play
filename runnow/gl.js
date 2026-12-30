@@ -22,7 +22,7 @@
 precision highp float;
 #ifdef BONES
 uniform vec4 bones[84], hw, hc4;
-attribute vec4 bi, bw; attribute float mt; varying float vm, vh;
+attribute vec4 bi, bw; attribute float mt; varying float vm, vh; varying vec4 vq;
 #endif
 #ifdef MORPH
 uniform vec3 mo; attribute vec3 m0, m1, m2; 
@@ -35,9 +35,9 @@ void main(){
   p += m0 * mo.x + m1 * mo.y + m2 * mo.z;
   #endif
   #ifdef BONES
-  vec3 q = vec3(0.), m = vec3(0.);
-  for (int i = 0; i < 4; i++) { float w = i == 0 ? bw.x : i == 1 ? bw.y : i == 2 ? bw.z : bw.w; if (w > 0.) { int b = int((i == 0 ? bi.x : i == 1 ? bi.y : i == 2 ? bi.z : bi.w) + .5) * 3; vec4 a = bones[b], c = bones[b + 1], d = bones[b + 2]; vec4 P = vec4(p, 1.); q += w * vec3(dot(a, P), dot(c, P), dot(d, P)); m += w * vec3(dot(a.xyz, n), dot(c.xyz, n), dot(d.xyz, n)); } }
-  p = q; n = m; vm = mt;
+  vec3 q = vec3(0.), m = vec3(0.), tw = vec3(0.);
+  for (int i = 0; i < 4; i++) { float w = i == 0 ? bw.x : i == 1 ? bw.y : i == 2 ? bw.z : bw.w; if (w > 0.) { int b = int((i == 0 ? bi.x : i == 1 ? bi.y : i == 2 ? bi.z : bi.w) + .5) * 3; vec4 a = bones[b], c = bones[b + 1], d = bones[b + 2]; vec4 P = vec4(p, 1.); q += w * vec3(dot(a, P), dot(c, P), dot(d, P)); m += w * vec3(dot(a.xyz, n), dot(c.xyz, n), dot(d.xyz, n)); tw += w * vec3(a.x + a.y * .8 + a.z * .6, c.x + c.y * .8 + c.z * .6, d.x + d.y * .8 + d.z * .6); } }
+  vq = vec4(position, mt > .2 && mt < .4 ? clamp((1. - length(tw) * .70711) * 9., 0., 1.) : 0.); p = q; n = m; vm = mt; // cloth creases where two bones bend away from each other
   #endif
   mat4 M = modelMatrix;
   #ifdef USE_INSTANCING
@@ -59,7 +59,7 @@ float dep(sampler2D s, vec2 u){ vec4 c = texture2D(s, u); return c.r + c.g / 255
 float shade(sampler2D s, vec4 c, float b){ vec3 q = c.xyz / c.w * .5 + .5; if (c.w < 0. || q.x < .001 || q.x > .999 || q.y < .001 || q.y > .999) return 1.; float z = c.w / 60. - b, k = 0., a = hash(gl_FragCoord.xy + fract(t) * 17.) * 6.28; for (int i = 0; i < 6; i++) { float r = sqrt((float(i) + .5) / 6.) / 620.; k += step(z, dep(s, q.xy + vec2(cos(a), sin(a)) * r)); a += 2.4; } return k / 6.; }
 uniform float fine, bump;
 #ifdef BONES
-varying float vm, vh;
+varying float vm, vh; varying vec4 vq;
 #endif
 vec3 L, S, N, E, wr, hc, hb; float sp, ga, hs;
 // one light: soft and a little red at its edge on skin, a band of light along hair, a small hard glint on eyes
@@ -83,16 +83,17 @@ void main(){
   if (al < cu) discard;
   #endif
 
-  vec3 b = a.rgb; b *= b; b *= vc.rgb * tint; vec3 n = normalize(vn); if (!gl_FrontFacing) n = -n; vec3 e = normalize(cameraPosition - vp); float dp = bump;
+  vec3 b = a.rgb; b *= b; b *= vc.rgb * tint; vec3 n = normalize(vn); if (!gl_FrontFacing) n = -n; vec3 e = normalize(cameraPosition - vp); float dp = bump, fo = 0.;
   hc = vec3(.05) + sqrt(b) * .9; wr = vec3(.12); sp = shine; ga = 24.; hs = 0.;
   #ifdef BONES
-  if (vm > 2.5) { dp = 0.; sp = 2.6; ga = 220.; b *= .82; } else if (vm > 1.4) { float sk = hash(floor(vu * vec2(900., 14.))), s2 = hash(floor(vu * vec2(260., 5.)) + 7.); dp *= 1.2; sp = .55; hs = (sk - .5) * .42 + (s2 - .5) * .28; wr = vec3(.3); if (vm < 2.2) b *= (.66 + .34 * sk + .30 * s2) * mix(.80, 1.12, vh); hb = sqrt(b) * .55; } else if (vm > .5) { dp *= .16; sp = 1.; b *= vec3(.74, .75, .77); wr = vec3(.34, .22, .16); } else { sp = .10; ga = 10.; wr = vec3(.2); }
+  if (vm > 2.5) { dp = 0.; sp = 2.6; ga = 220.; b *= .82; } else if (vm > 1.4) { float sk = hash(floor(vu * vec2(900., 14.))), s2 = hash(floor(vu * vec2(260., 5.)) + 7.); dp *= 1.2; sp = .55; hs = (sk - .5) * .42 + (s2 - .5) * .28; wr = vec3(.3); if (vm < 2.2) b *= (.66 + .34 * sk + .30 * s2) * mix(.80, 1.12, vh); hb = sqrt(b) * .55; } else if (vm > .5) { dp *= .16; sp = 1.; b *= vec3(.74, .75, .77); wr = vec3(.34, .22, .16); } else { sp = .10; ga = 10.; wr = vec3(.2); if (vm > .2) { // cloth: threads up close, folds at the elbows, knees, waist and over the shoes
+    float ar = smoothstep(.31, .34, vm), ax = abs(vq.x), al9 = mix(vq.y, vq.y * .8 - ax * .6, ar), ro = mix(vq.x, vq.y * .6 + ax * .8, ar), nb = sin(al9 * 23. + ro * 19. + vq.z * 11.) * .5 + .5, k = vq.w * mix(1. - smoothstep(1.05, 1.25, vq.y) * .8, smoothstep(.19, .33, ax) * .9 + .1, ar) + (1. - ar) * smoothstep(.27, .10, vq.y) * .5 + .07, w1 = 1.6 * sin(ro * 17. + vq.z * 13.) + .8 * sin(vq.z * 29. - ro * 11. + al9 * 7.); fo = k * (.35 + nb) * (sin(al9 * 97. + w1 * 1.3) * .65 + sin(al9 * 171. - w1 * 1.7 + 1.) * .35) * .0045; float nr = clamp(1.5 - vd * .75, 0., 1.); if (nr > 0.) { vec2 tq = vu * vec2(1024., 1280.); float th = sin((tq.x + tq.y) * 3.1416) * .5 + .5; b *= 1. + nr * ((hash(floor(tq * 1.5)) - .5) * .16 + (th - .5) * .10); } b *= 1. + fo * 48.; } }
   #endif
-  if (dp > 0. && fine > 0.) { vec2 ux = dFdx(vu), uy = dFdy(vu); const vec3 y = vec3(.3, .59, .11); float h0 = dot(a.rgb, y), hx = dot(texture2D(map, vu + ux).rgb, y) - h0, hy = dot(texture2D(map, vu + uy).rgb, y) - h0; vec3 sx = dFdx(vp), sy = dFdy(vp), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1); vec3 g = sign(det) * (hx * r1 + hy * r2) * dp; n = normalize(abs(det) * n - g + n * 1e-9); }
+  if (dp > 0. && fine > 0.) { vec2 ux = dFdx(vu), uy = dFdy(vu); const vec3 y = vec3(.3, .59, .11); float h0 = dot(a.rgb, y), hx = dot(texture2D(map, vu + ux).rgb, y) - h0, hy = dot(texture2D(map, vu + uy).rgb, y) - h0; vec3 sx = dFdx(vp), sy = dFdy(vp), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1); vec3 g = sign(det) * ((hx * dp + dFdx(fo)) * r1 + (hy * dp + dFdy(fo)) * r2); n = normalize(abs(det) * n - g + n * 1e-9); }
   N = n; E = e; L = mix(gnd, amb, n.y * .5 + .5); S = vec3(0.);
   for (int i = 0; i < ${LAMPS}; i++) { vec3 d = lp[i].xyz - vp; float r = length(d); d /= max(r, .001); float f = max(0., 1. - r / lp[i].w); if (f > 0.) { f *= f / (1. + r * r * .18); lite(d, lc[i].rgb * f); } }
-  { vec3 d = kp - vp; float r = length(d); d /= max(r, .001); float c = dot(-d, kd), f = smoothstep(kq.x, kq.y, c); if (f > 0. && dot(kc, kc) > 0.) { f *= max(0., 1. - r / kq.z); f *= sh > 0. ? shade(ks, vk, .0035) : 1.; lite(d, kc * f); } }
-  { vec3 d = fp - vp; float r = length(d); d /= max(r, .001); float c = dot(-d, fd), f = smoothstep(fq.x, fq.y, c) * (.55 + .45 * smoothstep(fq.y, 1., c)) + .05 * smoothstep(.2, .9, c); if (f > 0. && dot(fc, fc) > 0.) { f *= max(0., 1. - r / fq.z) / (1. + r * r * .015); f *= sh > 0. ? shade(fs, vf, .0025) : 1.; lite(d, fc * f); } }
+  { vec3 d = kp - vp; float r = length(d); d /= max(r, .001); float c = dot(-d, kd), f = smoothstep(kq.x, kq.y, c); if (f > 0. && dot(kc, kc) > 0.) { f *= max(0., 1. - r / kq.z); f *= sh > 0. ? shade(ks, vk, .0035 + .010 * (1. - clamp(dot(n, d) * 1.6, 0., 1.))) : 1.; lite(d, kc * f); } }
+  { vec3 d = fp - vp; float r = length(d); d /= max(r, .001); float c = dot(-d, fd), f = smoothstep(fq.x, fq.y, c) * (.55 + .45 * smoothstep(fq.y, 1., c)) + .05 * smoothstep(.2, .9, c); if (f > 0. && dot(fc, fc) > 0.) { f *= max(0., 1. - r / fq.z) / (1. + r * r * .015); f *= sh > 0. ? shade(fs, vf, .0025 + .006 * (1. - clamp(dot(n, d) * 1.6, 0., 1.))) : 1.; lite(d, fc * f); } }
   if (rim > 0.) L += rim * pow(1. - max(0., dot(n, e)), 3.) * (amb * 3. + .02);
   #ifdef BONES
   // a lamp right in somebody's face lights it up, but never wipes it out

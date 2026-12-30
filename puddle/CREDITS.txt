@@ -14,6 +14,9 @@ Famous old music, printed long ago and free for everybody (tools/puddle/classic.
   music/sea5.mp3: Wolfgang Amadeus Mozart, Rondo alla Turca (K. 331). Notes from the Mutopia Project, set by Rune Zedeler and Chris Sawer, CC0.
   music/sea6.mp3: Erik Satie, Gymnopedie no. 2. Notes from the Mutopia Project, set by Evin Robertson, CC0.
   music/sea7.mp3: Franz Schubert, An den Mond (D 296). Notes from the Mutopia Project, set by Ph. Raynaud, CC0.
+  music/sea8.mp3: Ludwig van Beethoven, slow movement of the Sonata Pathetique (opus 13). Notes from the Mutopia Project, set by Chris Sawer, CC0.
+  music/sea9.mp3: Franz Schubert, Nacht und Traeume (D 827). Notes from the Mutopia Project, set by Ph. Raynaud, CC0.
+  music/sea10.mp3: Franz Schubert, An die Musik (D 547). Notes from the Mutopia Project, set by Ph. Raynaud, CC0.
   music/arcade.mp3: Scott Joplin, Something Doing. Notes from the Mutopia Project, set by Benjamin Bloomfield, CC0.
   music/dome.mp3: Claude Debussy, Clair de Lune. Notes from the Mutopia Project, set by Keith OHara, CC0.
   music/ballet.mp3: Frederic Chopin, Grande Valse Brillante (opus 18). Notes from the Mutopia Project, set by Michael Tyznik, CC0.
