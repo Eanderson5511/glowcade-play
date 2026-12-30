@@ -26,8 +26,8 @@
   };
   const ev0 = pr.ev5; pr.ev5 = function (e, mine) {
     if (e.k === 'song') { this.snd.play('crackle', [.7, 0]); this.hint(`${mine ? 'You' : this.s.cast[e.i].n} changed the song: ${R.SONGS[+e.s]}`, 3); return 1; }
-    if (e.k === 'wrongsong') { this.snd.play('crackle'); this.fear = .5; this.P.buzz([60, 60, 60]); return 1; }
-    if (e.k === 'dig') { if (mine) { const q = R.BAG12[+e.s]; this.hint((q[1] ? 'That’s not a snack. It’s ' : 'You found ') + q[0] + '.', q[1] ? 5 : 2.2); if (q[1]) { this.snd.play('swell', [.5, 0]); this.fear = Math.max(this.fear, .45); this.P.buzz([40, 60, 90]); this.dg = 1; this.up12 = 0; this.word12(); } } else this.snd.play('rustle', this.near(e.i)); return 1; }
+    if (e.k === 'wrongsong') { this.snd.play('crackle', [.6, 0]); return 1; }
+    if (e.k === 'dig') { if (mine) { const q = R.BAG12[+e.s]; this.hint((q[1] ? 'That’s not a snack. It’s ' : 'You found ') + q[0] + '.', q[1] ? 5 : 2.2); if (q[1]) { this.P.buzz(20); this.dg = 1; this.up12 = 0; this.word12(); } } else this.snd.play('rustle', this.near(e.i)); return 1; }
     return ev0.call(this, e, mine);
   };
 })();

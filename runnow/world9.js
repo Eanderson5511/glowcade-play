@@ -18,7 +18,7 @@
   };
   // the thing itself
   const set0 = pr.set; pr.set = function (v, s, dt, me) {
-    set0.call(this, v, s, dt, me); const m = s.ph === 'car' ? v.mo : null, p = this.man; this.mo9 = m ? m[0] : ''; if (!m || m[0] === 'roof') { if (this.mh9) { this.mh9 = 0; p.g.visible = false; p.g.rotation.set(0, 0, 0); this.S.add(p.g); p.face.jaw = 0; p.face.smile = 0; this.dyn.scare.k = 0; } return; }
+    set0.call(this, v, s, dt, me); const m = s.ph === 'pop' ? v.mo : null, p = this.man; this.mo9 = m ? m[0] : ''; if (!m || m[0] === 'roof') { if (this.mh9) { this.mh9 = 0; p.g.visible = false; p.g.rotation.set(0, 0, 0); this.S.add(p.g); p.face.jaw = 0; p.face.smile = 0; this.dyn.scare.k = 0; } return; }
     this.mh9 = 1; const c = this.car.g, t = this.mt9 = m[0] === this.ms9 ? (this.mt9 || 0) + dt : 0; if (m[0] !== this.ms9) { this.ms9 = m[0]; const q = c.localToWorld(V3(0, 0, 3.1)); this.gx9 = q; }
     p.shut = 0; p.quick = 14; p.g.visible = true; const J = this.mj9 = Math.max(0, (this.mj9 || 0) - dt * 3), sw = this.car9.st || 0;
     if (m[0] === 'back') { if (p.g.parent !== c) c.add(p.g); const up = sm(t * 1.6), h = m[2]; p.pose = 'stand'; p.arms = ['glass', 'glass']; p.style = { slow: 2.2, sway: 2.2 }; p.g.position.set(.10 * Math.sin(this.t * 1.9) + sw * .28 + (Math.random() - .5) * .10 * J, -1.35 + .76 * up + .10 * Math.sin(this.t * 2.7) - .16 * h - .18 * J, 2.86 + .10 * h + .16 * J); p.g.rotation.set(-.10 - .10 * J, Math.PI + .22 * Math.sin(this.t * 1.3), sw * .30 + .12 * Math.sin(this.t * 2.2)); p.look = this.eyeAt ? this.eyeAt.clone() : null; p.face.smile = 1.3; p.face.jaw = .25 * J; const l = this.dyn.scare, q = c.localToWorld(V3(0, 1.35, 2.15)); l.x = q.x; l.y = q.y; l.z = q.z; l.r = 2.6; l.c = [1, .55, .42]; l.k = 1.0; }

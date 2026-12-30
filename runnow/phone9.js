@@ -4,7 +4,7 @@
   const R = globalThis.RN, { el } = GC, now = () => performance.now(), pr = R.Phone.prototype, tick0 = pr.tick8, ev0 = pr.ev5, hud0 = pr.hudUp;
   pr.hudUp = function () { hud0.call(this); this.mr9 = el('div', 'rn-mir', el('i')); this.hud.append(this.mr9); };
   pr.tick8 = function (dt, s, v, w, c, U) {
-    tick0.call(this, dt, s, v, w, c, U); const m = s.ph === 'car' ? v.mo : null, on = m && m[0] === 'back', B = this.bUse, r = w.rc9, E = this.mr9; if (r) { E.style.cssText = `display:block;left:${r[0] * 100}%;top:${r[1] * 100}%;width:${r[2] * 100}%;height:${r[3] * 100}%`; E.firstChild.style.width = (on ? 100 - m[2] * 100 : 0) + '%'; } else if (E.style.display !== 'none') E.style.display = 'none';
+    tick0.call(this, dt, s, v, w, c, U); const m = s.ph === 'pop' ? v.mo : null, on = m && m[0] === 'back', B = this.bUse, r = w.rc9, E = this.mr9; if (r) { E.style.cssText = `display:block;left:${r[0] * 100}%;top:${r[1] * 100}%;width:${r[2] * 100}%;height:${r[3] * 100}%`; E.firstChild.style.width = (on ? 100 - m[2] * 100 : 0) + '%'; } else if (E.style.display !== 'none') E.style.display = 'none';
     this.box.classList.toggle('thing', !!on); if (on && this.seat !== 0) { if (this.uk !== 'bang') { this.uk = 'bang'; B.classList.add('on', 'now'); B.lastChild.textContent = 'Hit the glass'; this.press = 0; } if (this.press && !this.pb9 && now() - (this.pn9 || 0) > 130) { this.pn9 = now(); this.P.send({ k: 'bang' }); this.snd.play('thud', [.9, 0]); this.P.buzz(18); this.shake = Math.max(this.shake || 0, .12); } this.pb9 = this.press; } else if (this.uk === 'bang') { this.uk = ''; this.press = 0; B.classList.remove('on', 'now'); }
     if (m && m[0] === 'roof' && !this.set.calm && Math.random() < dt * 2) this.shake = Math.max(this.shake || 0, .16);
   };

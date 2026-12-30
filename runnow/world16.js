@@ -33,4 +33,8 @@
     this.ask16 = this.ask16 || [line([[ax - 1.75, az - .22], [ax + 1.75, az - .22]]), line([[A.two[0], A.two[1]], [ax - 3.05, az + 2.7], [ax - 2.5, az + 3.1], [ax + 2.6, az + 3.1]])]; const [P1, P2] = this.ask16, saw = (u, l) => { u = u % (2 * l); return u > l ? 2 * l - u : u; };
     const m = move(c, P1, s.dz ? P1.len / 2 : saw(P1.len / 2 + walked(t) * .42, P1.len), dt, 1.3, to9(c) * .6); if (m.sp > .12) c.busy = c.arms = ['back', 'back']; if (!c2) return; const near = 4.6, w = Math.max(0, walked(t) - walked(9)) * .62, far = P2.len - near; const m2 = move(c2, P2, w < near ? w : near + saw(w - near, far), dt, 1.4, to9(c2)); if (m2.sp > .12) c2.busy = c2.arms = ['back', 'back']; else c2.busy = null;
   };
+  // what you see: the same rule for everybody on the screen, so a slow line never shows two people in one spot
+  const set16 = pr.set; pr.set = function (v, s, dt, me) {
+    if (!v || !v.ps || v.cn || !R.elbow || !{ walk: 1, gas: 1, maze: 1, manor: 1, bank: 1 }[s.ph]) return set16.call(this, v, s, dt, me); const L = this.el16 = this.el16 || []; L.length = v.ps.length; v.ps.forEach((q, i) => { const o = L[i] = L[i] || {}; if (i === me && this.mine) { o.x = this.mine.x; o.z = this.mine.z; } else { o.x = q[0]; o.z = q[1]; } }); R.elbow(L, s.ph, i => i === me); const ps = v.ps; v.ps = ps.map((q, i) => { if (i === me) return q; const c = q.slice(); c[0] = L[i].x; c[1] = L[i].z; return c; }); try { return set16.call(this, v, s, dt, me); } finally { v.ps = ps; }
+  };
 })();
