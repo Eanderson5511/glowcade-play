@@ -6,5 +6,4 @@
   for (const w in L) ['ca', 'cb', 'cc'].forEach((l, i) => { R.LINES[w + '-' + l] = [w, L[w][i], 11]; });
   const H = {'dez': 'Nobody take your eyes off her.', 'june': 'She moved. She wasn’t there before.', 'theo': 'Uh. Was that lady always there?', 'carmen': 'Don’t blink. Do not blink.', 'micah': 'She’s looking at me. Why me?', 'wren': 'She only walks when we’re rude and look away.', 'ruth': 'Keep your eyes on her, dears.', 'hank': 'One of us watches her. Always.', 'finn': 'She’s closer. I swear she’s closer.', 'sage': 'She’s not breathing. Look at her.', 'andre': 'I got eyes on her. You find the book.'}; for (const w in H) R.LINES[w + '-hg1'] = [w, H[w], 11];
   R.LINES['radio-rd1'] = ['radio', 'Leave it here. We like this one.', 11];
-  R.POSES = ['Hands up', 'Big smile', 'Scream', 'Hide my eyes', 'Throw it', 'Act cool'];
 })();

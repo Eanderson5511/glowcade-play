@@ -9,10 +9,8 @@
     const r = step0(st, dt), k = st.tk; if (k) k.c += dt; if (!k || st.over) return r; const c = st.cn;
     if (!k.q.length && WAIT[st.ph] && k.c >= k.till - .2) {
       const L = st.q.filter(q => q[2] === st.ph || q[2] === undefined), n = L.length ? L.reduce((a, b) => b[0] < a[0] ? b : a) : null;
-      // while everybody watches one person's moment, the next line of the story is already spoken
-      if (c) { if (c.k === 'me' && !c.pl && c.id !== 'photo' && c.t > 3.8 && c.t < 6.4 && n) { const f = L.filter(q => q[1].s9 === 2 && q[0] - st.t < 60).sort((a, b) => a[0] - b[0])[0] || (n[1].s9 && n[0] - st.t < 16 ? n : null); if (f) { c.pl = 1; st.q.splice(st.q.indexOf(f), 1); f[1](st); } } }
       // nobody talks and nobody has anything to do: the clock runs quicker until the next thing happens
-      else if (n && !st.vote && (!st.jb || st.jb.all) && !st.man && !st.mo && (!st.g[0] || st.g[0].id === 'snack' || st.g[0].id === 'cop') && !(st.ph === 'cop' && st.T < 15.5) && !(st.ph === 'ask' && st.T > 56)) { const x = Math.min(dt * 1.8, n[0] - st.t - .1); if (x > 0) { for (const q of L) q[0] -= x; st.T += x; } }
+      if (!c && n && !st.vote && (!st.jb || st.jb.all) && !st.man && !st.mo && (!st.g[0] || st.g[0].id === 'snack' || st.g[0].id === 'cop') && !(st.ph === 'cop' && st.T < 15.5) && !(st.ph === 'ask' && st.T > 56)) { const x = Math.min(dt * 1.8, n[0] - st.t - .1); if (x > 0) { for (const q of L) q[0] -= x; st.T += x; } }
     }
     if (!k.q.length) return r; const film = FILM[st.ph];
     // left over from another place, or small talk that waited too long

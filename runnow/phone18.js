@@ -7,7 +7,7 @@
   R.trait18 = (o, i) => { const k = o.v && o.v.k8 ? o.v.k8[i] : undefined, c = o.s.cast[i] || {}, t = R.TRAIT[k ?? R.TWHO[c.who || c.voice] ?? 0] || R.TRAIT[0]; return `${t.n}. Weak spot: ${t.w.toLowerCase()}`; };
   // a message in the group chat: it slides in at the top, like on a real phone
   pr.chat18 = function (i, t) {
-    const c = this.s.cast[i]; if (!c) return; if (!this.gc18) { this.gc18 = el('div', 'rn-gc', el('small', '', 'Lake trip')); this.box.append(this.gc18); } const b = el('div', '', el('b', '', c.n), el('span', '', t)); b.style.setProperty('--c', GC.COLORS[c.i % 8].c); this.gc18.append(b); this.gc18.classList.add('on'); while (this.gc18.children.length > 4) this.gc18.children[1].remove(); this.snd.play('ding', [.35, 0]); this.P.buzz(14); clearTimeout(this.gt18); this.gt18 = setTimeout(() => this.gc18 && this.gc18.classList.remove('on'), 7500);
+    const c = this.s.cast[i]; if (!c) return; if (!this.gc18) { this.gc18 = el('div', 'rn-gc', el('small', '', 'Lake trip')); this.box.append(this.gc18); } const b = el('div', '', el('b', '', c.n), el('span', '', t)); b.style.setProperty('--c', GC.COLORS[c.i % 8].c); this.gc18.append(b); this.gc18.classList.add('on'); while (this.gc18.children.length > 3) this.gc18.children[1].remove(); setTimeout(() => { b.classList.add('bye'); setTimeout(() => b.remove(), 420); }, 5200); this.snd.play('ding', [.35, 0]); this.P.buzz(14); clearTimeout(this.gt18); this.gt18 = setTimeout(() => this.gc18 && this.gc18.classList.remove('on'), 5300);
   };
   const ev0 = pr.ev5; pr.ev5 = function (e, mine) {
     switch (e.k) {
