@@ -17,7 +17,7 @@
 
   // ---------- the second weapon and the mines ----------
   // [how many it holds, seconds until the next one]
-  const FEW = { rocket: [1, 9], grenade: [2, 6.5], ice: [1, 10], coconut: [3, 4.2], mine: [2, 8], glue: [1, 9], banana: [2, 5.5], whoopee: [1, 9], fball: [1, 15], strike: [1, 18], spikes: [1, 10] }, HOLD = G.HOLD = { rocket: [4, 5], grenade: [20, 2.2], ice: [3, 8], coconut: [20, 1.5], mine: [20, 2.2], glue: [20, 2.6], banana: [20, 1.8], whoopee: [20, 2.6], fball: [3, 6.5], strike: [2, 10], spikes: [20, 2.6] }; // robots have few, people have many
+  const FEW = { rocket: [1, 9], grenade: [2, 6.5], ice: [1, 10], coconut: [3, 4.2], mine: [2, 8], glue: [1, 9], banana: [2, 5.5], whoopee: [1, 9], fball: [1, 15], strike: [1, 18], spikes: [1, 10], disco: [1, 16] }, HOLD = G.HOLD = { rocket: [4, 5], grenade: [20, 2.2], ice: [3, 8], coconut: [20, 1.5], mine: [20, 2.2], glue: [20, 2.6], banana: [20, 1.8], whoopee: [20, 2.6], fball: [3, 6.5], strike: [2, 10], spikes: [20, 2.6], disco: [3, 7] }; // robots have few, people have many
   G.hold = (p, k) => (p.bot ? FEW : HOLD)[k];
   const secK = p => G.GEAR[1][p.ld[1]], minK = p => G.GEAR[2][p.ld[2]], out = p => p.dead > 0 || p.spin > 0 || p.fin || p.emp > 0 || p.ice > 0;
   // What lies on the road waiting for somebody.

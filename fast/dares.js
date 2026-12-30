@@ -5,6 +5,8 @@
   const G = window.GGF, M = G.MORE, H = G.H, { say, pay } = H, { min, max, floor, abs } = Math, R = Math.random; G.EXTRA.push('dk', 'dp', 'dz');
   const fly = p => G.RIDES[p.ride].fly, busy = p => p.dead > 0 || p.hid || p.war > 0 || p.cut > 0 || p.du > 0 || p.run > 0 || p.sky > 0;
   // [what it says, how much of it is needed, the prize, who can get it, what counts in every step, what happens that counts]
+  // Is a crowd coming up, soon enough to be reached before the dare runs out?
+  const fans = (s, p) => !!G.crowdZones && G.crowdZones(s.T).some(z => { const g = s.T.mod(z.a + z.len - p.s); return g > 90 && g < 900; });
   const D = G.DARES = {
     drift: ['Drift for 4 seconds', 4, 180, p => !fly(p), (p, dt) => p.dr && p.v > 12 ? dt : 0],
     hop: ['Jump 4 times', 4, 140, p => !fly(p), (p, dt, m) => { const a = p.air ? 1 : 0, up = a && !m.air; m.air = a; return up ? 1 : 0; }],
@@ -16,9 +18,12 @@
     tail: ['Stay close behind somebody', 1, 180, p => p.pl > 1, (p, dt, m) => { m.n = min(.95, p.dft || 0); return 0; }, e => e.k === 'sling' ? 1 : 0],
     first: ['Lead for 6 seconds', 6, 280, p => p.pl < 5, (p, dt) => p.pl === 1 ? dt : 0],
     clean: ['Touch no wall for 12 seconds', 12, 180, p => !fly(p), (p, dt) => p.v > 15 ? dt : 0, e => e.k === 'scrape' ? -99 : 0],
+    five: ['High five the crowd twice', 2, 200, (p, s) => fans(s, p), 0, e => e.k === 'hi9' ? 1 : 0],
+    dance: ['Make 2 racers dance', 2, 260, (p, s) => p.item === 'disco' || G.GEAR[1][p.ld[1]] === 'disco', 0, 0],
+    air: ['Stay in the air for 3 seconds', 3, 160, p => !fly(p), (p, dt) => p.air ? dt : 0],
     yell: ['Taunt 2 times', 2, 120, 0, 0, e => e.k === 'taunt' ? 1 : 0]
   }, KEYS = Object.keys(D), NICE = ['Dare done!', 'Show-off!', 'Too easy for you!', 'Your mom would be proud!', 'Somebody call the news!', 'Did anybody film that?'], LATE = 45;
-  const give = (s, p, m) => { m.bag = m.bag && m.bag.length ? m.bag : KEYS.slice().sort(() => R() - .5); for (let i = 0; i < m.bag.length; i++) { const k = m.bag[i], ok = D[k][3]; if (k === m.was || ok && !ok(p, s)) continue; m.bag.splice(i, 1); m.k = m.was = k; m.n = 0; m.t = s.t; m.air = p.air ? 1 : 0; m.pl = p.pl; p.dk = k; p.dp = .001; p.dz = 0; s.ev.push({ k: 'dare9', p: p.id }); return; } m.bag = null; m.at = s.t + 4; };
+  const give = (s, p, m) => { m.bag = m.bag && m.bag.length ? m.bag : KEYS.slice().sort(() => R() - .5); if (m.was !== 'five' && !m.fv && fans(s, p)) { m.fv = 1; m.bag = ['five', ...m.bag.filter(k => k !== 'five')]; } for (let i = 0; i < m.bag.length; i++) { const k = m.bag[i], ok = D[k][3]; if (k === m.was || ok && !ok(p, s)) continue; m.bag.splice(i, 1); m.k = m.was = k; m.n = 0; m.t = s.t; m.air = p.air ? 1 : 0; m.pl = p.pl; p.dk = k; p.dp = .001; p.dz = 0; s.ev.push({ k: 'dare9', p: p.id }); return; } m.bag = null; m.at = s.t + 4; };
   M.each.push((s, dt) => {
     if (s.wait > 0 || s.over || s.nofun) return; const A = s.dare9 = s.dare9 || {};
     for (const p of s.p) {
@@ -29,7 +34,7 @@
       else if (s.t - m.t > LATE) { m.k = 0; p.dk = 0; p.dp = 0; m.at = s.t + 3; }
     }
   });
-  { const step = G.step; G.step = function (s, I, dt) { const n = s.ev.length, r = step.call(this, s, I, dt), A = s.dare9; if (!A || s.wait > 0) return r; const L = s.ev; for (let i = L.length >= n ? n : 0; i < L.length; i++) { const e = L[i], m = e.p && A[e.p]; if (!m || !m.k || !D[m.k][5]) continue; const p = s.p.find(p => p.id === e.p); m.n = max(0, m.n + D[m.k][5](e, p)); } return r; }; }
+  { const step = G.step; G.step = function (s, I, dt) { const n = s.ev.length, r = step.call(this, s, I, dt), A = s.dare9; if (!A || s.wait > 0) return r; const L = s.ev; for (let i = L.length >= n ? n : 0; i < L.length; i++) { const e = L[i], m = e.p && A[e.p]; if (e.k === 'dance9') { const w = A[e.o]; if (w && w.k === 'dance') w.n++; } if (!m || !m.k || !D[m.k][5]) continue; const p = s.p.find(p => p.id === e.p); m.n = max(0, m.n + D[m.k][5](e, p)); } return r; }; }
 
   // ---------- how it looks: a small card on the left of each window, under the money ----------
   G.OVER = G.OVER || []; const seen = {}; G.OVER.push((HU, c, s, v, p, cam, now, u, n) => {

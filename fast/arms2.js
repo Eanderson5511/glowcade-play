@@ -95,7 +95,7 @@
 (() => {
   const G = window.GGF, T = window.THREE; if (!T || !G.View) return; const V = G.View.prototype, { ON, DRAW, clamp: cl, lerp, smooth: sm } = G, V3 = T.Vector3, R = Math.random, rnd = (a, b) => a + R() * (b - a), { sin, cos, PI, min, max, abs, hypot, atan2 } = Math, POOL = G.ARMPOOL;
   // Models made of simple shapes, turned into what the machines' material wants (see base.js), so they work anywhere a packed model does. glow below 0: polished metal.
-  const MINE = {}, made = {}, model0 = G.model; G.model = n => MINE[n] ? made[n] = made[n] || paintable(G.shape(MINE[n]).done()) : model0(n);
+  const MINE = G.MINE = {}, made = {}, model0 = G.model; G.model = n => MINE[n] ? made[n] = made[n] || paintable(G.shape(MINE[n]).done()) : model0(n);
   const paintable = g => { const c = g.attributes.color, e = g.attributes.aG, n = c.count, C = new Uint8Array(n * 4), M = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { const w = e.getX(i); for (let k = 0; k < 3; k++) C[i * 4 + k] = Math.round(cl(c.array[i * 3 + k], 0, 1) ** (1 / 2.2) * 255); M[i * 4] = w < 0 ? 70 : 120; M[i * 4 + 1] = w > 0 ? Math.round((w >= .6 ? min(1, w) : min(.42, w)) * 255) : 0; M[i * 4 + 2] = w < 0 ? 200 : 0; M[i * 4 + 3] = 255; } g.setAttribute('aC', new T.BufferAttribute(C, 4, true)); g.setAttribute('aM', new T.BufferAttribute(M, 4, true)); g.deleteAttribute('color'); g.deleteAttribute('aG'); g.computeBoundingSphere(); return g; };
   const wing = z => q => q.slab([[-.36, 0], [.28, 0], [.24, .3], [.05, .66], [-.06, .54], [-.2, .72], [-.3, .54], [-.46, .6], [-.48, .3]], .09, '#fffaf0', { rx: z * PI / 2 }).slab([[-.26, .02], [.2, .02], [.12, .26], [-.3, .3]], .13, '#f2dcc0', { rx: z * PI / 2 });
   Object.assign(MINE, {
