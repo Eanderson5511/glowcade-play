@@ -22,7 +22,7 @@
     if (WAIT[st.ph] && !st.cn) { for (const q of st.q) if (q[2] === st.ph || q[2] === undefined) q[0] += dt; st.T -= dt; } return r;
   };
   // nobody stands inside somebody else, and nobody walks through a wall, a shelf or the car. held(i): stays where they are (a real player's own feet)
-  const PLAN = { walk: 'st9', gas: 'st9', maze: 'pl2', manor: 'pl4', bank: 'pl6' }, NEAR = .56;
+  const PLAN = { walk: 'st9', gas: 'st9', maze: 'pl2', manor: 'pl4', bank: 'pl6', dorm: 'pl7', mess: 'pl8', lot: 'pl9' }, NEAR = .56;
   R.elbow = (L, ph, held, k = 1) => {
     const P = R[PLAN[ph]]; if (!P) return; for (let n = 0; n < 2; n++) for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; let x = b.x - a.x, z = b.z - a.z, d = Math.hypot(x, z); if (d >= NEAR) continue; if (d < .01) { x = Math.sin(i * 2.4 + j); z = Math.cos(i * 2.4 + j); d = 1; } const ha = held(i), hb = held(j); if (ha && hb) continue; const m = (NEAR - Math.min(d, NEAR)) * k / d, u = ha ? 0 : hb ? 1 : .5; a.x -= x * m * u; a.z -= z * m * u; b.x += x * m * (1 - u); b.z += z * m * (1 - u); a.el = b.el = 1; }
     for (let i = 0; i < L.length; i++) if (!held(i)) { const a = L[i], q = P.push(a.x, a.z, .22); a.x = q[0]; a.z = q[1]; }

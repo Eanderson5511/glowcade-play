@@ -102,3 +102,13 @@ body.rnon .sidepad.rnfull{position:fixed!important;inset:0!important;width:100%!
 
 @media (orientation:landscape){.rn.thing .rn-goal{max-width:calc(50vw - 165px)}.rn:has(.rn-ask.on) .rn-sub{bottom:auto;top:calc(14px + env(safe-area-inset-top))}}
 @media (orientation:landscape){.rn.cine .rn-cap{bottom:calc(9% + env(safe-area-inset-bottom))}}
+/* the dorm */
+.rn-gc{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(66px + env(safe-area-inset-top));width:min(62%,300px);display:flex;flex-direction:column;gap:5px;opacity:0;transform:translateY(-14px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:3}.rn-gc.on{opacity:1;transform:none}.rn-gc small{align-self:flex-end;font-size:12px;font-weight:700;color:rgba(255,255,255,.8);text-shadow:0 1px 3px #000}.rn-gc>div{padding:7px 11px 8px;border-radius:14px 14px 4px 14px;background:rgba(18,24,36,.86);box-shadow:inset 3px 0 0 var(--c),0 4px 14px rgba(0,0,0,.35);font-size:14px;line-height:1.3;animation:gc18 .28s ease-out}.rn-gc b{display:block;font-size:12px;color:var(--c)}@keyframes gc18{from{opacity:0;transform:translateX(18px)}}
+.rn-cap11 small{display:block;margin-top:3px;font-size:15px;font-weight:600;opacity:.92}
+.rn[data-ph=dorm] .run{display:block}.rn.cine .rn-gc{display:none}
+.rn-skip.s18{top:calc(66px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));opacity:.8}.rn.cine .s18{display:none}.rn-gc{top:calc(112px + env(safe-area-inset-top))}
+@media (orientation:landscape){.rn-gc{width:min(34%,280px)}.rn-gc>div{font-size:13px;padding:5px 10px 6px}.rn-gc>div:nth-last-child(n+3){display:none}}
+
+/* a goodbye before the drive */
+.rn-bye{position:absolute;bottom:auto!important;z-index:4;pointer-events:auto}.rn-op.two{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.rn-op.two button:last-child{grid-column:1/-1}
+@media (orientation:landscape) and (max-height:520px){.rn-bye{top:calc(14px + env(safe-area-inset-top));padding:11px 15px 12px;width:min(70vw,560px)}.rn-op.two{grid-template-columns:repeat(4,1fr)}.rn-op.two button{padding:11px 6px 8px!important;font-size:14px}.rn-op.two button:last-child{grid-column:auto}}

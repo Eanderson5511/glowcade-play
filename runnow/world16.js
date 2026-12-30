@@ -35,6 +35,6 @@
   };
   // what you see: the same rule for everybody on the screen, so a slow line never shows two people in one spot
   const set16 = pr.set; pr.set = function (v, s, dt, me) {
-    if (!v || !v.ps || v.cn || !R.elbow || !{ walk: 1, gas: 1, maze: 1, manor: 1, bank: 1 }[s.ph]) return set16.call(this, v, s, dt, me); const L = this.el16 = this.el16 || []; L.length = v.ps.length; v.ps.forEach((q, i) => { const o = L[i] = L[i] || {}; if (i === me && this.mine) { o.x = this.mine.x; o.z = this.mine.z; } else { o.x = q[0]; o.z = q[1]; } }); R.elbow(L, s.ph, i => i === me); const ps = v.ps; v.ps = ps.map((q, i) => { if (i === me) return q; const c = q.slice(); c[0] = L[i].x; c[1] = L[i].z; return c; }); try { return set16.call(this, v, s, dt, me); } finally { v.ps = ps; }
+    if (!v || !v.ps || v.cn || !R.elbow || !{ walk: 1, gas: 1, maze: 1, manor: 1, bank: 1, dorm: 1, mess: 1, lot: 1 }[s.ph]) return set16.call(this, v, s, dt, me); const L = this.el16 = this.el16 || []; L.length = v.ps.length; v.ps.forEach((q, i) => { const o = L[i] = L[i] || {}; if (i === me && this.mine) { o.x = this.mine.x; o.z = this.mine.z; } else { o.x = q[0]; o.z = q[1]; } }); R.elbow(L, s.ph, i => i === me); const ps = v.ps; v.ps = ps.map((q, i) => { if (i === me) return q; const c = q.slice(); c[0] = L[i].x; c[1] = L[i].z; return c; }); try { return set16.call(this, v, s, dt, me); } finally { v.ps = ps; }
   };
 })();
