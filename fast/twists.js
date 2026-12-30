@@ -1,12 +1,12 @@
 // Twists: one silly rule for the whole race, picked before the start by the first player. Their names are in js/games/fastmenu.js (TWISTS), in this order.
-// 1 Moon jumps, 2 Hot potato, 3 Endless boost, 4 Chicken crates, 5 Bumper cars, 6 Team race (teams.js). The rule travels as one small act that stays until the end, so every phone knows it.
+// 1 Moon jumps, 2 Hot potato, 3 Endless boost, 4 Chicken crates, 5 Bumper cars, 6 Team race (teams.js), 7 Night race (night.js). The rule travels as one small act that stays until the end, so every phone knows it.
 'use strict';
 (() => {
   const G = window.GGF, M = G.MORE, H = G.H, { say } = H, { clamp: cl } = G, { abs, sin, cos, min, max, PI } = Math, R = Math.random, RI = G.RIDES, rnd = (a, b) => a + R() * (b - a);
   // pt8: seconds until the potato pops, for whoever has it.
-  G.EXTRA.push('pt8'); { const f = G.create; G.create = (L, o, ...a) => { const s = f(L, o, ...a), k = o && o.twist | 0; for (const p of s.p) { p.pt8 = 0; p.po8 = 0; } s.tw8 = k >= 1 && k <= 6 ? k : 0; if (s.tw8) s.acts.push({ id: 'tw8', k: 'twist', i: s.tw8, t: 0, s: 0, d: 0, h: 0, v: 0 }); return s; }; }
+  G.EXTRA.push('pt8'); { const f = G.create; G.create = (L, o, ...a) => { const s = f(L, o, ...a), k = o && o.twist | 0; for (const p of s.p) { p.pt8 = 0; p.po8 = 0; } s.tw8 = k >= 1 && k <= 7 ? k : 0; if (s.tw8) s.acts.push({ id: 'tw8', k: 'twist', i: s.tw8, t: 0, s: 0, d: 0, h: 0, v: 0 }); return s; }; }
   const twist = G.twist = s => { for (const a of s.acts) if (a.k === 'twist') return a.i; return 0; }; M.act.twist = () => { };
-  const NEWS = ['', 'Moon jumps! Everybody flies far.', 'Hot potato! Bump somebody to pass it on.', 'Endless boost! Hold it all day.', 'Chicken crates! Every crate has a chicken.', 'Bumper cars! Everything bounces.', ''];
+  const NEWS = ['', 'Moon jumps! Everybody flies far.', 'Hot potato! Bump somebody to pass it on.', 'Endless boost! Hold it all day.', 'Chicken crates! Every crate has a chicken.', 'Bumper cars! Everything bounces.', '', 'Night race! Headlights on!'];
 
   // ---------- on phones too: gravity and boost ----------
   M.own.push((s, p, dt) => { const k = twist(s); if (k === 1) { if (p.air && !RI[p.ride].fly && p.vh < 20 && !(p.fal > 0) && !p.hole) p.vh += (s.T.def.grav || 30) * .55 * dt; } else if (k === 3 && !p.dead) p.bo = max(p.bo, .34); });

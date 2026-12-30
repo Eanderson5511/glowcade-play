@@ -26,7 +26,7 @@
 
   // ---------- the rules ----------
   // How late it is: 0 in the afternoon, 1 at sunset, 2 at night. It follows the race itself, so every screen agrees.
-  G.dusk9 = s => { let P = 0; for (const p of s.p) P = max(P, (p.s - s.T.start) / s.T.len); return cl((P - .55) / .5, 0, 1) + cl((P - 1.6) / .45, 0, 1); };
+  G.dusk9 = s => { if (G.twist && G.twist(s) === 7) return 2; let P = 0; for (const p of s.p) P = max(P, (p.s - s.T.start) / s.T.len); return cl((P - .55) / .5, 0, 1) + cl((P - 1.6) / .45, 0, 1); };
   const SAY = ['', 'The sun is going down!', 'Lights on! Fireworks!'];
   // Who drives close to them gets high fives: see crowd.js.
   M.each.push(s => {

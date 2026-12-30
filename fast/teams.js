@@ -7,6 +7,8 @@
   // The first gets as many points as there are racers, the last gets one.
   const score = G.teams9 = s => { const L = s.p, r = [0, 0, 0]; for (const p of L) if (p.tm9) r[p.tm9] += max(1, L.length + 1 - (p.pl || L.length)); return r; };
   G.teamTxt = s => { if (!s.p.some(p => p.tm9)) return ''; const r = score(s); return r[1] === r[2] ? `A tie! ${r[1]} to ${r[2]}` : `${NAME[r[1] > r[2] ? 1 : 2]} team wins ${max(r[1], r[2])} to ${min(r[1], r[2])}!`; };
+  // The line for the results: [headline, words]
+  G.teamEnd = (s, id) => { const p = s.p.find(q => q.id === id) || {}, t = G.teamTxt(s); if (!t) return 0; const r = score(s), w = r[1] > r[2] ? 1 : r[2] > r[1] ? 2 : 0; return [w ? `${NAME[w]} team wins` : 'A tie', `${max(r[1], r[2])} to ${min(r[1], r[2])}.` + (!p.tm9 ? '' : !w ? ' Everybody gets $200.' : p.tm9 === w ? ' That is your team! $400 for you.' : ' So close! Next time.')]; };
   M.each.push((s, dt) => {
     if (!s.p.length || !s.p[0].tm9) return; if (!s.tn9 && s.t > .8) { s.tn9 = 1; s.ev.push({ k: 'news', txt: 'Team race! Red against blue.' }); for (const p of s.p) if (!p.bot) say(s, p, `You are on the ${NAME[p.tm9].toLowerCase()} team!`, COL[p.tm9]); }
     if (!s.tw9) { const r = score(s), w = r[1] > r[2] + 2 ? 1 : r[2] > r[1] + 2 ? 2 : s.tl9 || 0; if (w && w !== s.tl9) { if (s.tl9 && s.t > (s.tm9n || 12)) { s.ev.push({ k: 'news', txt: `${NAME[w]} team takes the lead!` }); s.tm9n = s.t + 14; } s.tl9 = w; } }

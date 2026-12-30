@@ -21,6 +21,8 @@
     five: ['High five the crowd twice', 2, 200, (p, s) => fans(s, p), 0, e => e.k === 'hi9' ? 1 : 0],
     dance: ['Make 2 racers dance', 2, 260, (p, s) => p.item === 'disco' || G.GEAR[1][p.ld[1]] === 'disco', 0, 0],
     air: ['Stay in the air for 3 seconds', 3, 160, p => !fly(p), (p, dt) => p.air ? dt : 0],
+    bub: ['Ride in 2 bubbles', 2, 220, (p, s) => !fly(p) && (s.T.def.bubbles || []).length > 1, 0, e => e.k === 'bubin' ? 1 : 0],
+    hot: ['Hop on 3 hot plates', 3, 200, (p, s) => !fly(p) && (s.T.def.plates || []).length > 2, 0, e => e.k === 'hot9' ? 1 : 0],
     yell: ['Taunt 2 times', 2, 120, 0, 0, e => e.k === 'taunt' ? 1 : 0]
   }, KEYS = Object.keys(D), NICE = ['Dare done!', 'Show-off!', 'Too easy for you!', 'Your mom would be proud!', 'Somebody call the news!', 'Did anybody film that?'], LATE = 45;
   const give = (s, p, m) => { m.bag = m.bag && m.bag.length ? m.bag : KEYS.slice().sort(() => R() - .5); if (m.was !== 'five' && !m.fv && fans(s, p)) { m.fv = 1; m.bag = ['five', ...m.bag.filter(k => k !== 'five')]; } for (let i = 0; i < m.bag.length; i++) { const k = m.bag[i], ok = D[k][3]; if (k === m.was || ok && !ok(p, s)) continue; m.bag.splice(i, 1); m.k = m.was = k; m.n = 0; m.t = s.t; m.air = p.air ? 1 : 0; m.pl = p.pl; p.dk = k; p.dp = .001; p.dz = 0; s.ev.push({ k: 'dare9', p: p.id }); return; } m.bag = null; m.at = s.t + 4; };
