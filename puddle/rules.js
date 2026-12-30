@@ -99,14 +99,14 @@
       case 'clue': return P.CLUES.filter(open).map(k => [k, A[k][0], A[k][1]]);
       case 'trail': return [['fizz', A.nest[0], A.nest[1]]];
       case 'seek': return st.hides.filter(k => !st.got.some(g => g[0] === k)).map(k => { const h = M.HIDE.find(q => q[0] === k); return [k, h[1], h[2]]; });
-      case 'roam': return [...['baker', 'garden', 'mail'].map(k => [k, A[k][0], A[k][1]]), ['gleam', ...A.gleam], ['castle', ...P.ROOMS.castle.in], ['dome', ...P.ROOMS.dome.in], ['ballet', ...P.ROOMS.ballet.in], ['fruit', ...P.TREE], ['race', ...P.GO9], ['words', ...P.WRD9]];
+      case 'roam': return [...['baker', 'garden', 'mail'].map(k => [k, A[k][0], A[k][1]]), ['gleam', ...A.gleam], ['castle', ...P.ROOMS.castle.in], ['dome', ...P.ROOMS.dome.in], ['ballet', ...P.ROOMS.ballet.in], ['fruit', ...P.TREE], ['race', ...P.GO9], ['words', ...P.WRD9], ['solly', ...P.SOL9]];
       case 'roamwood': return [['unicorn', A.unicorn[0], A.unicorn[1]], ['arch', A.arch[0], A.arch[1]], ['glade', ...A.glade], ['wordsw', ...A.wordsw], ...Object.keys(P.GLOW9).map(k => [k, ...A[k]]), ['mossy', A.mossy[0], A.mossy[1]]];
       case 'home': return [['tree', A.nest[0], A.nest[1]]];
     } return [];
   };
   const next = st => { const n = P.points(st).length; if (st.ph === 'help') { if (!n) go(st, 'askA'); else say(st, 'h' + n); } else if (!n) go(st, 'askB'); else say(st, 'c' + n); };
   const A9 = st => at(st).at.pray;
-  P.MAP9T = { ship9: 'in', cloud: 'in', wood: 'wood', castle: 'in', bakery: 'in', dome: 'in', ballet: 'in', paper: 'in', plot: 'in', farm: 'in', post: 'out', fruit: 'out', words: 'out', race: 'out' };
+  P.MAP9T = { ship9: 'in', cloud: 'in', wood: 'wood', castle: 'in', bakery: 'in', dome: 'in', ballet: 'in', paper: 'in', plot: 'in', farm: 'in', post: 'out', solly: 'out', fruit: 'out', words: 'out', race: 'out' };
   P.act = (st, p, id) => {
     if (id === 'mys') { const m = mys(st); if (!m || dist(p, m[0], m[1]) > 4.6 || st.ask || !p.hero && human(hero(st))) return false; if (m[2]) return P.act(st, p, m[2]); EV(st, 'did', { w: id, id: p.id }); step2(st); return true; }
     if (id === 'fruit' || id === 'race' || id === 'words' || id === 'post') { if (!P.opens(st) || st.beat || st.les || st.ask || dist(p, ...P.outAt(id)) > 4.6) return false; EV(st, 'did', { w: id, id: p.id }); st.les = { n: ++st.bn, w: id, g: id === 'words' ? 'wordfly' : id === 'post' ? 'letter' : id, id: p.id, free: 1 }; return true; }
@@ -176,6 +176,8 @@
       // A star friend is called: everybody sees it, and it brings something good.
       case 'call': { const w = String(m.w); if (!CALLS.includes(w) || st.t - (st.fc9 ?? -99) < 12 || st.beat || !P.HUGS.includes(st.ph)) return; st.fc9 = st.t; EV(st, 'call', { w, id, x: r2(p.x), z: r2(p.z) }); pay(st, 2, id); if (w === 'rain') for (const q of st.gd) if (q) q[3] = 1; if (w === 'sun') rest(st, 4); return; }
       case 'spin': if (st.t - (p.sp7 || -9) > .4) { p.sp7 = st.t; EV(st, 'spin', { id }); } return;
+      // Solly's day: all three rays are lit. Once in a while is enough, whatever a phone says.
+      case 'sun': if (st.t - (p.sn9 || -999) > 90) { p.sn9 = st.t; pay(st, 6, id); if (p.hero && !st.own.includes('solw')) gift(st, 'solw'); grow(st, 'faith'); } return;
       case 'learn': if (st.t - (p.lt9 || -9) > 6) { p.lt9 = st.t; pay(st, 3, id); } return;
       case 'stars': if (st.star && !st.star[id] && (st.ph === 'ride' || st.ph === 'back' || st.beat)) { st.star[id] = 1; const n = C(m.n / 4 | 0, 1, 3); pay(st, n, id); } return;
       // The four places to keep a game. Only the princess, or whoever leads the room.

@@ -3,7 +3,7 @@
 (() => {
   const G = window.GGF; if (!G || !G.MORE) return; const { clamp: cl, smooth: sm } = G, { sin, cos, hypot, PI, abs, max, min, floor } = Math, M = G.MORE, { say, pay } = G.H;
   // Where they stand on each level. at: [from, to, side (0 both), steps of a stand behind the fence], in metres from the start line, or with pt: 1 in point numbers of the level. who: see KIND below.
-  const START = [[-46, 104, 0, 2]];
+  const START = [[-46, 104, 0, 2]], FINISH = [[-150, 70, 0, 2]];
   G.CROWD = {
     picnic: { who: 'elf', name: 'garden gnomes', c: ['#e8443c', '#3f9ae8', '#5cb548', '#ffc22e', '#8a55e0'], at: START },
     jingle: { who: 'elf', name: 'elves', c: ['#d8322e', '#2f9a4c', '#f4f0e6', '#c8281e', '#1f7a3c', '#ffc22e'], at: START },
@@ -18,17 +18,21 @@
     erie: { who: 'bobble', name: 'crowd', c: ['#2f5fb0', '#c8281e', '#f4f0e6', '#ffb02e', '#3f8a6a'], at: START },
     stlouis: { who: 'cap', name: 'crowd', c: ['#c8202e', '#f4f0e6', '#24407a', '#ffc22e'], at: [[-186, -62, 0, 2], [142, 258, 0, 2]] },
     iceage: { who: 'penguin', name: 'penguins', c: ['#ff9a2e', '#ff5a4a', '#5ab8f0', '#ffd23a'], skin: ['#24303f', '#1c2634', '#2f3c4e'], at: START },
-    story: { who: 'crown', name: 'kings and queens', c: ['#c8322e', '#3a5ac8', '#8a3ab0', '#2f9a6a', '#e87ab0'], at: START }
+    story: { who: 'crown', name: 'kings and queens', c: ['#c8322e', '#3a5ac8', '#8a3ab0', '#2f9a6a', '#e87ab0'], at: START },
+    // One way from here to there: they wait at the finish. at: metres from the finish line.
+    getaway: { who: 'cap', name: 'airport crew', c: ['#ff9a2e', '#f4f0e6', '#2f6fd8', '#ffd23a'], deck: 1, at: FINISH },
+    tidal: { who: 'bobble', name: 'lighthouse friends', c: ['#c8281e', '#f4f0e6', '#2f5fb0', '#ffb02e'], deck: 1, at: FINISH },
+    rift: { who: 'alien', name: 'people from tomorrow', c: ['#7ae8ff', '#ff7ab0', '#b88aff', '#ffd23a'], skin: ['#7fd06a', '#5ac8e0', '#c8a0ff'], deck: 2, at: FINISH }
   };
   const HAND = { penguin: 'High flipper!', alien: 'High three!', parrot: 'High wing!' };
   // In metres of the lap: { a, len, sd, n }
-  const zones = G.crowdZones = T => T.crowd9 = T.crowd9 || (() => { const C = G.CROWD[T.def.id]; return C && !T.run ? C.at.map(([a, b, sd, n]) => { const x = C.pt ? T.at(a) : T.mod(T.start + a); return { a: x, len: C.pt ? T.mod(T.at(b) - x) : b - a, sd, n }; }) : []; })();
-  const open = (T, i) => !T.kind[i] && !T.stick[i] && !T.gap[i];
+  const zones = G.crowdZones = T => T.crowd9 = T.crowd9 || (() => { const C = G.CROWD[T.def.id]; if (C && T.run) { const x = T.start + T.laps * T.part; return C.at.map(([a, b, sd, n]) => ({ a: x + a, len: min(b, T.len - x - 6) - a, sd, n })); } return C ? C.at.map(([a, b, sd, n]) => { const x = C.pt ? T.at(a) : T.mod(T.start + a); return { a: x, len: C.pt ? T.mod(T.at(b) - x) : b - a, sd, n }; }) : []; })();
+  const open = (T, i) => (!T.kind[i] || G.CROWD[T.def.id].deck > 1) && !T.stick[i] && !T.gap[i];
 
   // High fives: drive close to people and every hand you touch is worth a little boost and some money.
   M.each.push((s, dt) => {
     const T = s.T, Z = zones(T); if (!Z.length) return; const C = G.CROWD[T.def.id]; for (const p of s.p) {
-      if (p.bot || p.dead || p.fin || p.air || p.spin > 0 || p.v < 24) { p.hi9 = 0; continue; } const x = T.mod(p.s), e = T.width(x) / 2 - abs(p.d), z = Z.find(z => T.mod(x - z.a) < z.len), on = z && open(T, T.ix(x)); if (on && (p.hc9 || 0) < s.t) { p.hc9 = s.t + 5 + Math.random() * 3; s.ev.push({ k: 'cheer9', p: p.id, s: p.s, d: p.d }); } if (e > 3.2 || !on || z.sd && z.sd * p.d <= 0) { if (p.hi9 > 0) p.hi9 = max(0, p.hi9 - dt); continue; }
+      if (p.bot || p.dead || p.fin || p.air || p.spin > 0 || p.v < 24) { p.hi9 = 0; continue; } const x = T.mod(p.s), e = T.width(x) / 2 - abs(p.d), z = Z.find(z => T.run ? x >= z.a && x - z.a < z.len : T.mod(x - z.a) < z.len), on = z && open(T, T.ix(x)); if (on && (p.hc9 || 0) < s.t) { p.hc9 = s.t + 5 + Math.random() * 3; s.ev.push({ k: 'cheer9', p: p.id, s: p.s, d: p.d }); } if (e > 3.2 || !on || z.sd && z.sd * p.d <= 0) { if (p.hi9 > 0) p.hi9 = max(0, p.hi9 - dt); continue; }
       p.hi9 = (p.hi9 || 0) + dt; if (p.hi9 < .7) continue; p.hi9 = 0; if ((p.hx9 || 0) < s.t - 6) p.hn9 = 0; p.hx9 = s.t; p.hn9 = (p.hn9 || 0) + 1; p.bo = min(1, p.bo + .07); const big = p.hn9 % (C.pt ? 5 : 3) === 0; pay(s, p, big ? 100 : 15); say(s, p, big ? `The ${C.name || 'crowd'} love${/s$|people$/.test(C.name || '') ? '' : 's'} you! +$100` : (HAND[C.who] || 'High five!') + (p.hn9 > 1 ? ' x' + p.hn9 : ''), big ? '#ffe08a' : '#ff9ad0'); s.ev.push({ k: 'hi9', p: p.id, s: p.s, d: p.d, z: Math.sign(p.d) || 1, big: big ? 1 : 0 });
     }
   });
@@ -61,17 +65,20 @@
   // The fences and stands they are behind.
   G.crowdStands = (W, tr, drop) => {
     const Z = zones(tr); if (!Z.length || G.CROWD[tr.def.id].pt) return; const C = G.CROWD[tr.def.id], PAL = C.c, cream = C.fence || '#fff3da', back = C.back || PAL[0], o = G.spot(), fence = G.shape(s => { s.box(5.9, .16, .16, cream, { y: 1.05 }); s.box(5.9, .12, .12, cream, { y: .5 }); for (const x of [-2.9, 0, 2.9]) s.box(.18, 1.15, .18, cream, { x }); for (let i = 0; i < 6; i++) s.slab([[-.42, 0], [.42, 0], [0, -.62]], .07, PAL[i % PAL.length], { x: -2.4 + i * .96, y: 1.05, z: .1 }); }), stand = [1, 2].map(n => G.shape(s => { for (let k = 0; k < n; k++) { s.box(7.9, 3.7 + k * .75, 1.5, k % 2 ? '#c9a27a' : '#b88a62', { y: -3, z: -k * 1.5 }); s.box(7.9, .18, .2, PAL[(k * 2 + n) % PAL.length], { y: .56 + k * .75, z: -k * 1.5 + .75 }); } s.box(7.9, 1, .14, back, { y: .7 + n * .75, z: -n * 1.5 + .72 }); }));
-    for (const z of Z) for (const [shape, step, d] of [[fence, 6, 6.5], [stand[z.n - 1], 8, 9.4]]) for (let x = 0; x < z.len; x += step) for (const sg of z.sd ? [z.sd] : [1, -1]) { const i = tr.ix(z.a + x); if (!ok(W, tr, i, z.a + x, sg, d, o)) continue; drop(shape, o.p[0], W.level(o.p[0], o.p[2]) - .1, o.p[2], 1, Math.atan2(-o.t[2], o.t[0]) + (sg > 0 ? PI : 0)); }
+    const deck = C.deck && G.shape(s => { s.box(8, .5, 9.5, '#8a6a4c', { y: -.5, z: 0 }); for (const x of [-3.4, 3.4]) for (const q of [-3.6, 3.6]) s.box(.5, 26, .5, '#6a5038', { x, y: -26.4, z: q }); });
+    for (const z of Z) for (const [shape, step, d] of [[fence, 6, 6.5], [stand[z.n - 1], 8, 9.4], ...(deck ? [[deck, 8, 9.2]] : [])]) for (let x = 0; x < z.len; x += step) for (const sg of z.sd ? [z.sd] : [1, -1]) { const i = tr.ix(z.a + x); if (!ok(W, tr, i, z.a + x, sg, d, o)) continue; drop(shape, o.p[0], lift(W, tr, i, o) - .1, o.p[2], 1, Math.atan2(-o.t[2], o.t[0]) + (sg > 0 ? PI : 0)); }
   };
+  // On a deck they stand as high as the road, whatever is under it: water, clouds or nothing at all.
+  const lift = (W, tr, i, o) => G.CROWD[tr.def.id].deck ? max(W.level(o.p[0], o.p[2]), tr.P[i][1]) : W.level(o.p[0], o.p[2]);
   // Is there ground here, on this side, that no other piece of road runs over and that isn't far below?
   const big = (W, tr) => W.big9 = W.big9 || (() => { const o = G.spot(); return (W.F && W.F.marks || W.L.marks || []).filter(m => m.on !== 'road' && !m.abs && (m.d || m.x != null)).map(m => { if (m.x != null) return [m.x, m.z, 3.5 * min(1.5, m.s || 1)]; tr.put(tr.at(m.at), m.d, 0, o); return [o.p[0], o.p[2], 3.5 * min(1.5, m.s || 1)]; }); })();
-  const ok = (W, tr, i, s, sg, d, o) => { if (!open(tr, i)) return false; tr.put(s, sg * (tr.W[i] / 2 + d), 0, o); if (W.clear(o.p[0], o.p[2]) < d - .8) return false; if (G.CROWD[tr.def.id].pt) return true; if (big(W, tr).some(m => hypot(m[0] - o.p[0], m[1] - o.p[2]) < m[2])) return false; return abs(W.level(o.p[0], o.p[2]) - tr.P[i][1]) < 4; };
+  const ok = (W, tr, i, s, sg, d, o) => { if (!open(tr, i)) return false; tr.put(s, sg * (tr.W[i] / 2 + d), 0, o); if (W.clear(o.p[0], o.p[2]) < d - .8) return false; if (G.CROWD[tr.def.id].pt) return true; if (G.CROWD[tr.def.id].deck) return W.level(o.p[0], o.p[2]) < tr.P[i][1] + 1.5 && !big(W, tr).some(m => hypot(m[0] - o.p[0], m[1] - o.p[2]) < m[2]); if (big(W, tr).some(m => hypot(m[0] - o.p[0], m[1] - o.p[2]) < m[2])) return false; return abs(W.level(o.p[0], o.p[2]) - tr.P[i][1]) < 4; };
 
   // The people themselves. Their arms and jumps are worked out while they are drawn, so a thousand of them cost next to nothing.
   G.crowdLive = (W, tr, sc) => {
     const Z = zones(tr); if (!Z.length) return; const C = G.CROWD[tr.def.id], o = G.spot(), rn = G.seed(41), rs = (a, b) => a + rn() * (b - a), few = G.LITE ? .42 : 1, NR = G.LITE ? 4 : 8, clock = { value: 0 }, PAL = C.c, skin = C.skin || ['#8a5636', '#6b4028', '#f0c49a', '#c98f62', '#e8b48a', '#a86e48'];
     const who = G.shape(s => (KIND[C.who] || KIND.plain)(s, few < 1)).done().clone(), at = [], R9 = Array.from({ length: NR }, () => new T.Vector4(0, -999, 0, 0));
-    for (const { a, len, sd, n } of Z) for (let k = 0; k <= n; k++) for (let x = 1; x < len; x += (k ? 1.25 : 1.05) * (C.wide || 1) / few) for (const sg of sd ? [sd] : [1, -1]) { if (rn() < .14) continue; const i = tr.ix(a + x), d = k ? 9.4 + (k - 1) * 1.5 : 7.4 + rs(0, .5); if (!ok(W, tr, i, a + x + rs(-.2, .2), sg, d, o)) continue; let y = W.level(o.p[0], o.p[2]) - .1 + (k ? .7 + (k - 1) * .75 : .1); if (k && !C.pt) { /* on the same step as the stand, which lies level */ const X = a + floor(x / 8) * 8, p = o.p.slice(), q = [...o.t]; tr.put(X, sg * (tr.W[tr.ix(X)] / 2 + 9.4), 0, o); y = W.level(o.p[0], o.p[2]) - .1 + .7 + (k - 1) * .75; o.p[0] = p[0]; o.p[2] = p[2]; } at.push([o.p[0], y, o.p[2], Math.atan2(-o.t[2], o.t[0]) + (sg > 0 ? PI : 0) + rs(-.25, .25), rs(.86, 1.12) * (k ? 1 : rn() < .22 ? .72 : 1)]); }
+    for (const { a, len, sd, n } of Z) for (let k = 0; k <= n; k++) for (let x = 1; x < len; x += (k ? 1.25 : 1.05) * (C.wide || 1) / few) for (const sg of sd ? [sd] : [1, -1]) { if (rn() < .14) continue; const i = tr.ix(a + x), d = k ? 9.4 + (k - 1) * 1.5 : 7.4 + rs(0, .5); if (!ok(W, tr, i, a + x + rs(-.2, .2), sg, d, o)) continue; let y = lift(W, tr, i, o) - .1 + (k ? .7 + (k - 1) * .75 : .1); if (k && !C.pt) { /* on the same step as the stand, which lies level */ const X = a + floor(x / 8) * 8, p = o.p.slice(), q = [...o.t]; tr.put(X, sg * (tr.W[tr.ix(X)] / 2 + 9.4), 0, o); y = lift(W, tr, tr.ix(X), o) - .1 + .7 + (k - 1) * .75; o.p[0] = p[0]; o.p[2] = p[2]; } at.push([o.p[0], y, o.p[2], Math.atan2(-o.t[2], o.t[0]) + (sg > 0 ? PI : 0) + rs(-.25, .25), rs(.86, 1.12) * (k ? 1 : rn() < .22 ? .72 : 1)]); }
     if (!at.length) return;
     // Their own small paint: light from the sun and the sky, and the haze, all worked out per corner. Much less to get ready than the paint everything else has.
     const LU = { uR9: { value: R9 }, t: clock, sd: { value: W.sunDir }, sc: { value: new T.Color() }, h1: { value: new T.Color() }, h2: { value: new T.Color() }, fc: { value: sc.fog.color }, fd: { value: sc.fog.density } }, wm = new T.ShaderMaterial({ uniforms: LU, vertexShader: `attribute vec3 color, iC, iS; attribute float aG, iP; uniform vec4 uR9[${NR}]; uniform float t; uniform vec3 sd, sc, h1, h2; varying vec3 vC; varying float vD;
