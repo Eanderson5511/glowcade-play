@@ -12,7 +12,7 @@
     // The one place that is next: the mystery first, then what is new and close by.
     up9(L) {
       const s = this.s, z = this.zone9(); if (this.zn9 !== z) { this.zn9 = z; this.nx9 = ''; this.rv9 = 0; if (s.room && P.MAP9[s.room] && !this.been()['at:' + s.room]) { this.been()['at:' + s.room] = 1; store().set('puddlebeen', this.been()); } } if (!L.length) return L; const m = L.find(q => q[0] === 'mys'); if (m) { this.nx9 = 'mys'; return [m]; }
-      const B = this.been(), full = s.room && !/^roam/.test(s.ph) && this.rv9 > 1, val = k => z === 'story' ? 0 : full && k === 'door' ? -1 : (B[z + ':' + k] || 0) * 5 + late(k); let v = 1e9; for (const q of L) v = Math.min(v, val(q[0])); let n = L.find(q => q[0] === this.nx9 && val(q[0]) === v);
+      const B = this.been(), full = s.room && !/^roam/.test(s.ph) && this.rv9 > 1, val = k => z === 'story' ? 0 : full && k === 'door' ? -1 : (B[z + ':' + k] || 0) * 5 + late(k) + (z !== 'metro' ? 0 : P.MET9D.includes(k) ? ((s.ky & 63) === 63 ? 0 : 90) : s.ky >> P.MET9K.indexOf(k) & 1 ? 5 : 0); /* the keys first, then the buildings */ let v = 1e9; for (const q of L) v = Math.min(v, val(q[0])); let n = L.find(q => q[0] === this.nx9 && val(q[0]) === v);
       if (!n) { let d9 = 1e9; for (const q of L) if (val(q[0]) === v) { const d = Math.hypot(q[1] - (this.x || 0), q[2] - (this.z || 0)); if (d < d9) { d9 = d; n = q; } } this.nx9 = n[0]; } return [n];
     },
     // The same place on the big map of the kingdom.

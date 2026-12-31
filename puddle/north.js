@@ -60,6 +60,7 @@
     for (const k of P.NOR9) { const [x, z] = M.at[k], q = P.DELLT[k]; put(k, x, z - .2, (l, g) => P.THING9[k](l, g), q.top); if (q.top > 1.4) front.push(P.fader(th[k].g, x, z - .2, 1.15)); }
     // where nobody lives yet: a snowman
     M.spots.slice(P.NOR9.length).forEach(([x, z], i) => { for (const [y, s] of [[.35, .42], [.92, .31], [1.36, .23]]) L.add(B, 0xffffff, { x, y, z, s }); L.add(P.cone(1, 1, 8), 0xff8a3a, { x, y: 1.36, z: z + .28, rx: PI / 2, sx: .04, sy: .2, sz: .04 }); for (const e of [-1, 1]) L.add(S, 0x33304a, { x: x + e * .08, y: 1.42, z: z + .2, s: .028 }); L.add(P.ring(.2, 7, 20), COL[i % 6], { x, y: 1.16, z, rx: PI / 2, s: .22 }); });
+    if (M.at.to_metro) { const [x, z] = M.at.to_metro; put('to_metro', x, z - .2, (l, g) => P.THING9.to_metro(l, g), 2.5); front.push(P.fader(th.to_metro.g, x, z - .2, 1.2)); }
     { const [x, z] = M.at.door; put('door', x, z - .3, (l, g) => P.THING9.to_north(l, g), 2.2); }
     G.add(L.mesh()); G.add(LB.mesh({ mat: glow, cast: false, get: false }));
     // falling snow, big soft flakes
