@@ -116,6 +116,12 @@
   P.TENS = { LEN: 240 }; own('tens', P.TENS.LEN, 999);
   // ---------- crown road ----------
   P.ROAD = { LEN: 180 }; own('road', P.ROAD.LEN, 9999);
+  // ---------- toy shelves ----------
+  P.CUBBY = { LEN: 210 }; own('cubby', P.CUBBY.LEN, 999);
+  // ---------- fly home ----------
+  P.FLOCK = { LEN: 210 }; own('flock', P.FLOCK.LEN, 999);
+  // ---------- present pop ----------
+  P.SNIP = { LEN: 180 }; own('snip', P.SNIP.LEN, 999);
   // ---------- one arcade for all games ----------
   const inn = (st, a) => st.p.filter(p => live(p) && !a.out[p.id]);
   P.arcOpen = (st, g, p) => { if (!P.ARCS[g] || st.beat || st.les || st.ask) return false; const a = st.arc; if (a) { delete a.out[p.id]; return true; } const w = (st.ar = Object.keys(P.ARCS).map((k, i) => (st.ar || [])[i] | 0))[Object.keys(P.ARCS).indexOf(g)] | 0; st.arc = { g, n: ++st.bn, by: p.id, t: 0, ph: 'play', out: {}, lv: Math.max(Math.min(2, w >> 1), st.p.filter(live).length > 2 ? 1 : 0), E: [], en: 0, S: {} }; P.ARCS[g].make(st.arc, st); return true; };

@@ -25,7 +25,7 @@
       constructor(bx, o) { super(bx, o, D.key, p, D.Q, D.who); this.open(this.least(Object.keys(K), 3).map(k => [k]), 2); }
       set([k]) { const q = K[k]; this.cn9 = 0; this.R = (q.all ? [...q.L] : mix(q.L)).slice(0, q.n || 2); this.nxt(); }
       num(n, L = []) { this.an9 = n; const S = new Set([n]); for (const v of [...L, n + 1, n + 2, n - 1]) if (v > 0 && S.size < 3) S.add(v); this.O = mix([...S]); }
-      put(a, L) { this.an9 = a; this.O = mix([a, ...L]); }
+      put(a, L) { this.an9 = a; /* on the mountain: never more than three cards, so they all fit upright */ this.O = mix([a, ...(D.base === 'Summ9' ? mix(L).slice(0, 2) : L)]); }
       nxt() { const q = K[this.kd], A = this.A = this.R[this.cn9]; this.idle = 0; this.miss = 0; this.sh = null; this.O = null; this.gz = -9; this.pk = 0; this.got = []; this.wt9 = false; this.mode = q.tap ? this.kd : 'ask'; if (q.set) q.set(this, A); if (!q.tap) q.o(this, A); }
       // the tapping is over: now the question
       then9(w = 1) { this.mode = 'yes'; this.wt9 = D.base === 'Oasis9' || D.base === 'North9'; this.after(w, () => { this.wt9 = false; K[this.kd].o(this, this.A); this.mode = 'ask'; this.idle = 0; this.tell(); }); }

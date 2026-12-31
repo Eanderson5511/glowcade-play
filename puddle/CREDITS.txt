@@ -8,6 +8,7 @@ Famous old music, printed long ago and free for everybody (tools/puddle/classic.
   music/snake.mp3: Edvard Grieg, Anitra's Dance (opus 46 no. 3). Notes from the Mutopia Project, set by Deborah Lowrey, CC0.
   music/fair.mp3: Frederic Chopin, Grande Valse Brillante (opus 18), another part of it. Notes from the Mutopia Project, set by Michael Tyznik, CC0.
   music/oasis.mp3: Gabriel Faure, Les roses d'Ispahan (opus 39 no. 4). Notes from the Mutopia Project, set by Calixte Faure, CC0.
+  music/summit.mp3: Pyotr Tchaikovsky, Morning Prayer (Children's Album, opus 39 no. 1). Notes from the Mutopia Project, set by Rem Zolotykh, CC0.
   music/north.mp3: Gabriel Faure, Aurore (opus 39 no. 1). Notes from the Mutopia Project, set by Calixte Faure, CC0.
   music/metro.mp3: Johann Sebastian Bach, Prelude in C (The Well-Tempered Clavier, BWV 846). Notes from the Mutopia Project, set by Tobias Erbsland, CC0.
   music/falls.mp3: Edvard Grieg, The Mountaineer's Song (opus 73 no. 7). Notes from the Mutopia Project, set by Ted Stanion, CC0.

@@ -79,6 +79,7 @@
       const bt = new T.Group(), hd = new T.Group(), l = new P.Lump(), O = GUARD[i]; P.bot3(l, 0, 0, O, 1.32); bt.add(l.mesh()); bt.position.set(x + (side ? -Math.sign(x) * 1.25 : 1.32), 0, z + .28); G.add(bt); bots.push({ g: bt, x: bt.position.x, z: bt.position.z, a: 0, up: 0, i }); });
     // the keys to earn: twelve friends, six of them outside
     for (const k of P.MET9K) { const [x, z] = M.at[k], q = P.DELLT[k]; put(k, x, z - .2, (l, g) => P.THING9[k](l, g), q.top); if (q.top > 1.4) front.push(P.fader(th[k].g, x, z - .2, 1.15)); }
+    if (M.at.to_summit) { const [x, z] = M.at.to_summit; put('to_summit', x, z - .2, (l, g) => P.THING9.to_summit(l, g), 2.5); front.push(P.fader(th.to_summit.g, x, z - .2, 1.2)); }
     { const [x, z] = M.at.door; put('door', x, z - .3, (l, g) => P.THING9.to_metro(l, g), 2.4); }
     // over each friend who still has a key: the key itself, turning slowly
     const fly = P.MET9K.map((k, i) => { const [x, z] = M.at[k], m = new T.Mesh(new T.PlaneGeometry(.62, .62), new T.MeshBasicMaterial({ transparent: true, side: T.DoubleSide, depthWrite: false, map: P.tex(128, 128, g => { g.translate(64, 62); P.key9(g, i, 0, 0, 108); }) })); m.position.set(x + .9, 1.9, z); G.add(m); return m; });
