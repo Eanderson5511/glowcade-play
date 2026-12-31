@@ -349,9 +349,9 @@ body:has(.pz9) .plw:has(.pl-mini) .pl-purse{right:62px}body:has(.pz9) .plw .pl-b
 @media (orientation:landscape){.plw:has(.pl-lk) .pl-words{top:auto;bottom:10px;left:70px;right:calc(58*var(--vw))}}
 .plw:has(.pl-lk) .pl-purse{display:none}
 @media (orientation:landscape){.plw:has(.pl-tabs) .pl-purse{display:none}.plw:has(.pl-mkb) .pl-words,.plw:has(.pl-tabs) .pl-words{top:auto;bottom:10px;left:10px;right:calc(56*var(--vw))}}
-.pl-keys{position:absolute;left:78px;top:calc(14px + var(--in));display:none;gap:1px;padding:4px 8px;border-radius:20px;background:rgba(42,35,96,.78);box-shadow:0 3px 0 rgba(20,14,60,.3);z-index:2;pointer-events:none}.pl-keys.on{display:flex}.pl-keys canvas{width:22px;height:31px}.pl-keys canvas.in{animation:plkey .9s}.pl-keys.no{animation:plno .5s}
+.pl-keyring{position:absolute;left:78px;top:calc(14px + var(--in));display:none;gap:1px;padding:4px 8px;border-radius:20px;background:rgba(42,35,96,.78);box-shadow:0 3px 0 rgba(20,14,60,.3);z-index:2;pointer-events:none}.pl-keyring.on{display:flex}.pl-keyring canvas{width:22px;height:31px}.pl-keyring canvas.in{animation:plkey .9s}.pl-keyring.no{animation:plno .5s}
 @keyframes plkey{0%{transform:scale(.2) rotate(-90deg)}55%{transform:scale(2.1) rotate(8deg)}100%{transform:none}}@keyframes plno{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
-.plw.tv .pl-keys canvas{width:44px;height:62px}
+.plw.tv .pl-keyring canvas{width:44px;height:62px}
 /* the menu page: small buttons at the bottom, all of them in view on every phone; if one is very short, they slide up and down */
 .pl-home{box-sizing:border-box;width:100%;max-width:480px;display:grid;justify-items:center;gap:9px;padding:4px 14px calc(12px + var(--ib));max-height:56%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;pointer-events:auto;touch-action:pan-y}.pl-home::-webkit-scrollbar{display:none}
 .plw .pl-home>.pl-cont{width:min(calc(70*var(--vw)),290px);height:clamp(56px,calc(10.4*var(--vh)),74px);margin:3px 0 2px;font-size:clamp(20px,calc(6*var(--vw)),26px);box-shadow:0 5px 0 #2a7d3f;border-radius:37px}.plw .pl-home>.pl-cont .pl-ic{width:40px;height:40px}
