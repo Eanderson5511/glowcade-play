@@ -122,6 +122,16 @@
   P.FLOCK = { LEN: 210 }; own('flock', P.FLOCK.LEN, 999);
   // ---------- present pop ----------
   P.SNIP = { LEN: 180 }; own('snip', P.SNIP.LEN, 999);
+  // ---------- kingdom board ----------
+  P.BOARD = { LEN: 300 }; own('board', P.BOARD.LEN, 9999);
+  // ---------- rainbow run ----------
+  P.RBRUN = { LEN: 170 }; own('rbrun', P.RBRUN.LEN, 9999);
+  // ---------- petal words ----------
+  P.PETAL = { LEN: 210 }; own('petal', P.PETAL.LEN, 999);
+  // ---------- firefly path ----------
+  P.GLOWP = { LEN: 210 }; own('glowp', P.GLOWP.LEN, 999);
+  // ---------- royal runway ----------
+  P.GOWN = { LEN: 210 }; own('gown', P.GOWN.LEN, 9999);
   // ---------- one arcade for all games ----------
   const inn = (st, a) => st.p.filter(p => live(p) && !a.out[p.id]);
   P.arcOpen = (st, g, p) => { if (!P.ARCS[g] || st.beat || st.les || st.ask) return false; const a = st.arc; if (a) { delete a.out[p.id]; return true; } const w = (st.ar = Object.keys(P.ARCS).map((k, i) => (st.ar || [])[i] | 0))[Object.keys(P.ARCS).indexOf(g)] | 0; st.arc = { g, n: ++st.bn, by: p.id, t: 0, ph: 'play', out: {}, lv: Math.max(Math.min(2, w >> 1), st.p.filter(live).length > 2 ? 1 : 0), E: [], en: 0, S: {} }; P.ARCS[g].make(st.arc, st); return true; };

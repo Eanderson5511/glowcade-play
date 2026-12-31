@@ -20,7 +20,7 @@
   // L: the rounds, n: how many of them (2), all: keep their order, set(m, A): prepare a round, o(m, A): the cards to pick from (m.num or m.put),
   // tap(m, x, y, b, A): something to do on the sheet first, spot(m, b, A): where the hint hand points, p(m, g, b): the picture, c(g, card, size, m, t): one card,
   // say, yes, no: what is spoken, when it is more than one line. b = { X, Y, W, H, t, u, jo, A }.
-  P.Shop9 = D => Paint => {
+  P.FRIENDS9 = []; P.Shop9 = D => { /* the arcade's board game asks their questions too */ P.FRIENDS9.push([D.pre, D.Q]); return Paint => {
     const { mix, rr, INK } = P.H9, K = D.K, p = D.pre, M9 = class extends P[D.base || 'Roof9'](Paint) {
       constructor(bx, o) { super(bx, o, D.key, p, D.Q, D.who); this.open(this.least(Object.keys(K), 3).map(k => [k]), 2); }
       set([k]) { const q = K[k]; this.cn9 = 0; this.R = (q.all ? [...q.L] : mix(q.L)).slice(0, q.n || 2); this.nxt(); }
@@ -43,7 +43,7 @@
     };
     for (const k in K) M9.prototype['p_' + k] = function (g, w, h, t, u, jo, X, Y, W, H) { const q = K[k]; if (this.wt9) jo = false; if (q.bg) this.sheet(g, X, Y, W, H, ...q.bg); q.p(this, g, { X, Y, W, H, t, u, jo, A: this.A, w, h, e: this.pk ? P.H9.C((t - this.gz) / .35) : 1 }); this.cards(g, (g, o, s) => q.c ? q.c(g, o, s, this, t) : this.txt(g, String(o), 0, 0, s * .5, INK, s * .9)); };
     return M9;
-  };
+  }; };
   if (P.pics9) P.pics9.DR.to_roofs = P.pics9.DR.to_roofs || (g => {
     g.save(); g.beginPath(); g.arc(0, 0, 84, 0, 7); g.clip(); const G = g.createLinearGradient(0, -84, 0, 60); G.addColorStop(0, '#2c2f6e'); G.addColorStop(.7, '#c87ab0'); G.addColorStop(1, '#ffc09a'); g.fillStyle = G; g.fillRect(-90, -90, 180, 180); g.fillStyle = '#fff2d6'; g.beginPath(); g.arc(38, -46, 15, 0, 7); g.fill(); [[-80, -20, 30], [-46, -48, 28], [-14, -8, 26], [16, -30, 32], [52, -12, 32]].forEach(([x, y, w], i) => { g.fillStyle = i % 2 ? '#3f3a7c' : '#574c98'; g.fillRect(x, y, w, 120); for (let a = 0; a < 3; a++) for (let b = 0; b < 6; b++) if ((a + b * 2 + i) % 3) { g.fillStyle = '#ffd878'; g.fillRect(x + 4 + a * 9, y + 7 + b * 12, 5, 7); } }); g.fillStyle = '#2a2650'; g.fillRect(-90, 52, 180, 40); P.tram9(g, -74, 24, 66, '#e8604f', 2); g.restore();
   });
