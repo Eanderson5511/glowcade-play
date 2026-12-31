@@ -20,7 +20,7 @@
     // Her bag: dress up, the ride, the magic words and "say it again".
     bag9(on) { on = !!on; if (on === !!this.bg9) return; this.bg9 = on; this.box.classList.toggle('bagon', on); this.bBag.setAttribute('aria-expanded', on); clearTimeout(this.bt9); if (on) this.bt9 = setTimeout(() => this.bag9(0), 9000); },
     // The caption is just as wide as its words.
-    fit9() { const w = this.words, sp = w.lastElementChild; if (this.o.tv || !sp || sp.tagName !== 'SPAN') return; sp.style.width = ''; if (!w.offsetWidth) return; const g = document.createRange(); g.selectNodeContents(sp); const n = Math.ceil(g.getBoundingClientRect().width) + 3; if (n > 20 && n < sp.offsetWidth - 6) sp.style.width = n + 'px'; },
+    fit9() { const w = this.words, sp = w.lastElementChild; if (this.o.tv || !sp || sp.tagName !== 'SPAN') return; sp.style.width = ''; if (!w.offsetWidth) return; const g = document.createRange(); g.selectNodeContents(sp); const n = Math.ceil(P.rc9(g).width) + 3; if (n > 20 && n < sp.offsetWidth - 6) sp.style.width = n + 'px'; },
     // Hearts and sparkles come for a moment when they change.
     peek9(E) { E.classList.add('see'); clearTimeout(E.t9); E.t9 = setTimeout(() => E.classList.remove('see'), 4200); }
   });

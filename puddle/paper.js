@@ -77,7 +77,7 @@
   P.CrayonGame = Mini => class extends Mini {
     constructor(box, o) { super(box, o, 'crayon9'); const { el, btn } = GC, k = o.what.slice(3); this.k = k; const top = el('div', 'pl-crt', P.paperPic(k)); this.top = top; this.row = el('div', 'pl-crs'); this.bs = CRAY.map((c, i) => { const b = btn('', 'pl-crb', () => this.pick(i, b)); b.setAttribute('aria-label', NAME[i] + ' crayon'); b.append(P.crayon(i)); b.style.animationDelay = i * .05 + 's'; this.row.append(b); return b; }); this.E.append(top, this.row); this.say(['pq_' + k]); }
     pick(i, b) { if (this.got != null) return; this.got = i; this.snd('note' + i); b.classList.add('yes'); this.top.replaceChildren(P.paperPic(this.k, i)); this.top.classList.add('in'); this.say(['pcol' + i]); this.after(Math.max(.8, P.len('pcol' + i) + .1), () => this.finish({ c: i })); }
-    spot() { if (this.got != null) return null; const b = this.bs[Math.floor(Math.random() * 8)], q = b.getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2, b]; }
+    spot() { if (this.got != null) return null; const b = this.bs[Math.floor(Math.random() * 8)], q = P.rc9(b); return [q.x + q.width / 2, q.y + q.height / 2, b]; }
     tick() { if (this.got != null) return; if (this.idle > 26) { const i = Math.floor(Math.random() * 8); this.pick(i, this.bs[i]); } else if (this.idle > 9 && !this.nag) { this.nag = 1; this.say(['pq_' + this.k]); this.row.classList.add('hey'); } }
   };
 })();

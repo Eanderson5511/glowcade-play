@@ -2,6 +2,16 @@
 'use strict';
 (() => {
   const P = globalThis.PL = globalThis.PL || {}, T = THREE, col = new T.Color(), v3 = new T.Vector3(), n3 = new T.Matrix3();
+  // Every screen, from a small phone to a 100 inch television: on a big one the whole game is drawn as if the screen were smaller and then made larger, so words and buttons stay big enough from the sofa.
+  // Everything in the game counts in these smaller steps: P.rc9 is where a thing is, P.cx9 and P.cy9 where a finger is, P.dp9 how fine the picture can be. On phones it is all one to one.
+  P.Z9 = 1; P.zoom9 = (w, h) => { const z = w >= h ? Math.min(w / 760, h / 540) : Math.min(w / 580, h / 820); const q = w >= h ? h / 310 : Math.min(w / 360, h / 575); return z > 1.08 ? Math.round(z * 100) / 100 : q < 1 ? Math.max(.7, Math.floor(q * 1000) / 1000) : 1; };
+  P.rc9 = e => { const r = e.getBoundingClientRect(), z = P.Z9; return z === 1 ? r : { left: r.left / z, right: r.right / z, top: r.top / z, bottom: r.bottom / z, x: r.x / z, y: r.y / z, width: r.width / z, height: r.height / z }; };
+  // Picks in a column on the right of a wide screen, below the pause button and the purse: the middle of number i of n, and how high each can be.
+  P.col9 = (h, i, n) => [58 + (i + .5) * (h - 66) / n, (h - 66) / n - 7];
+  P.cx9 = e => e.clientX / P.Z9; P.cy9 = e => e.clientY / P.Z9; P.dp9 = () => (globalThis.devicePixelRatio || 1) * P.Z9;
+  // The sizes asked for in the stylesheet's screen rules are meant in the game's own pixels too, so they move along with the zoom.
+  P.med9 = z => { if (z === (P.mz9 || 1)) return; P.mz9 = z; if (!P.mr9) { P.mr9 = []; for (const S of document.styleSheets) { if (!/puddle\.css/.test(S.href || '')) continue; let R = []; try { R = S.cssRules; } catch (e) { } for (const r of R) if (r.media && /px/.test(r.media.mediaText || '')) P.mr9.push([r.media, r.media.mediaText]); } } for (const [m, o] of P.mr9) m.mediaText = o.replace(/([\d.]+)px/g, (_, v) => Math.round(v * z * 100) / 100 + 'px'); };
+  P.fit9 = box => { const w = globalThis.innerWidth || 0, h = globalThis.innerHeight || 0, on = document.activeElement; if (box.w9 === w && on && /^(INPUT|TEXTAREA)$/.test(on.tagName)) return; /* a keyboard that slides up is no new screen */ box.w9 = w; const z = P.Z9 = w && h ? P.zoom9(w, h) : 1, s = box.style; P.med9(z); if (z === 1) { if (box.z9) { for (const k of ['width', 'height', 'right', 'bottom', 'transform', 'transformOrigin']) s[k] = ''; for (const k of ['--vw', '--vh', '--vmin']) s.removeProperty(k); box.z9 = 0; } return; } box.z9 = z; s.right = s.bottom = 'auto'; s.width = 100 / z + '%'; s.height = 100 / z + '%'; s.transformOrigin = '0 0'; s.transform = `scale(${z})`; s.setProperty('--vw', 1 / z + 'vw'); s.setProperty('--vh', 1 / z + 'vh'); s.setProperty('--vmin', 1 / z + 'vmin'); };
   P.seed = s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   // A lump of shapes that becomes one mesh. at: { x, y, z, rx, ry, rz, s or sx, sy, sz }
   const M4 = (o = {}) => new T.Matrix4().compose(new T.Vector3(o.x || 0, o.y || 0, o.z || 0), new T.Quaternion().setFromEuler(new T.Euler(o.rx || 0, o.ry || 0, o.rz || 0, o.or || 'XYZ')), new T.Vector3(o.sx ?? o.s ?? 1, o.sy ?? o.s ?? 1, o.sz ?? o.s ?? 1));

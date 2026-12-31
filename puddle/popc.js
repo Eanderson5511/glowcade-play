@@ -40,7 +40,7 @@
     who9() { const w = this.w, h = this.h, u = this.u; return this.wide() ? [w * .115, h * .55, 126 * u] : [w * .2, h * .165, 116 * u]; }
     st9() { const w = this.w, h = this.h; return this.wide() ? [w * .23, h * .22, w * .55, h * .7] : [w * .045, h * .275, w * .91, h * .42]; }
     sg9() { const w = this.w, h = this.h; return this.wide() ? [w * .5, h * .11, w * .34, h * .17] : [w * .64, h * .165, w * .52, h * .1]; }
-    btn9() { const w = this.w, h = this.h; return this.wide() ? [0, 1, 2].map(i => [w * .89, h * (.2 + i * .3), w * .16, h * .27]) : [0, 1, 2].map(i => [w * (.19 + i * .31), h * .815, w * .285, h * .165]); }
+    btn9() { const w = this.w, h = this.h; return this.wide() ? [0, 1, 2].map(i => [w * .89, P.col9(h, i, 3)[0], w * .16, P.col9(h, i, 3)[1]]) : [0, 1, 2].map(i => [w * (.19 + i * .31), h * .815, w * .285, h * .165]); }
     grd9() { const [X, Y, W, H] = this.st9(); return Array.from({ length: 10 }, (_, i) => [X + W * (.12 + i % 5 * .19), Y + H * (i < 5 ? .13 : .37)]); }
     pot9() { const [X, Y, W, H] = this.st9(); return this.wide() ? [X + W / 2, Y + H * .78, H * .48] : [X + W / 2, Y + H * 1.02, W * .56]; }
     mor9() { const w = this.w, h = this.h; return this.wide() ? [0, 1].map(i => [w * (.405 + i * .36), h * .56, w * .33, h * .68]) : [0, 1].map(i => [w / 2, h * (.41 + i * .275), w * .91, h * .25]); }

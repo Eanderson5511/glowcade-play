@@ -132,6 +132,26 @@
   P.GLOWP = { LEN: 210 }; own('glowp', P.GLOWP.LEN, 999);
   // ---------- royal runway ----------
   P.GOWN = { LEN: 210 }; own('gown', P.GOWN.LEN, 9999);
+  // ---------- gem garden ----------
+  P.GEMG = { LEN: 210 }; own('gemg', P.GEMG.LEN, 999);
+  // ---------- hungry portal ----------
+  P.PORTA = { LEN: 200 }; own('porta', P.PORTA.LEN, 999);
+  // ---------- royal cafe ----------
+  P.CAFE = { LEN: 220 }; own('cafe', P.CAFE.LEN, 999);
+  // ---------- sky tower ----------
+  P.TOWR = { LEN: 200 }; own('towr', P.TOWR.LEN, 999);
+  // ---------- bubble friends ----------
+  P.BUBB = { LEN: 210 }; own('bubb', P.BUBB.LEN, 999);
+  // ---------- the castle cards ----------
+  P.PEAKS = { LEN: 210 }; own('peaks', P.PEAKS.LEN, 999);
+  // ---------- the moon tiles ----------
+  P.MOONT = { LEN: 210 }; own('moont', P.MOONT.LEN, 999);
+  // ---------- the secret word ----------
+  P.SECW = { LEN: 220 }; own('secw', P.SECW.LEN, 999);
+  // ---------- the flower square ----------
+  P.SUDO = { LEN: 230 }; own('sudo', P.SUDO.LEN, 999);
+  // ---------- frog hop ----------
+  P.SFROG = { LEN: 190 }; own('sfrog', P.SFROG.LEN, 999);
   // ---------- one arcade for all games ----------
   const inn = (st, a) => st.p.filter(p => live(p) && !a.out[p.id]);
   P.arcOpen = (st, g, p) => { if (!P.ARCS[g] || st.beat || st.les || st.ask) return false; const a = st.arc; if (a) { delete a.out[p.id]; return true; } const w = (st.ar = Object.keys(P.ARCS).map((k, i) => (st.ar || [])[i] | 0))[Object.keys(P.ARCS).indexOf(g)] | 0; st.arc = { g, n: ++st.bn, by: p.id, t: 0, ph: 'play', out: {}, lv: Math.max(Math.min(2, w >> 1), st.p.filter(live).length > 2 ? 1 : 0), E: [], en: 0, S: {} }; P.ARCS[g].make(st.arc, st); return true; };

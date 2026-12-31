@@ -44,7 +44,7 @@
     };
     // nobody slides: a little bee shows how
     const iv = setInterval(() => { if (dead || m.dead) { clearInterval(iv); return; } if (st === 'slide' && m.idle > (auto ? .4 : 4.5)) { auto = 1; touch(real[k]); } if (st === 'say' && m.idle > 14) { st = 'ok'; m.say(['so_go', 'w_' + w], end); } }, 450);
-    const mv = e => { if (st !== 'slide') return; const x = e.clientX, q = T.findIndex(b => { const r = b.getBoundingClientRect(); return x >= r.left && x <= r.right && e.clientY > r.top - 60 && e.clientY < r.bottom + 90; }); if (q >= 0) touch(q); }; E.addEventListener('pointermove', mv);
+    const mv = e => { if (st !== 'slide') return; const x = P.cx9(e), q = T.findIndex(b => { const r = P.rc9(b); return x >= r.left && x <= r.right && P.cy9(e) > r.top - 60 && P.cy9(e) < r.bottom + 90; }); if (q >= 0) touch(q); }; E.addEventListener('pointermove', mv);
     R.append(ball); { const p = P.wordPic && P.wordPic(w, m.o.W); if (p) { const q = el('div', 'pl-sop'); q.append(p); E.append(q); } } E.append(R); if (P.Ear && P.Ear.can) { const b = btn('', 'pl-som' + (P.Ear.on ? ' on' : ''), () => { if (!P.Ear.on) m.say(['so_off']); }); b.innerHTML = MIC; b.setAttribute('aria-label', 'Hear me read'); E.append(b); } if (P.Ear && P.Ear.can) { E.append(jr); jar(0); } m.E.append(E); m.so9 = () => null; if (m.o.snd.need) m.o.snd.need([...S.filter(o => o.s).map(o => 'ph_' + o.s), 'w_' + w, P.why(w), 'so_team', 'so_you', 'so_you2', ...(P.Ear && P.Ear.on ? ['so_say', 'so_mic1', 'so_mic2', 'so_mic3', 'so_mis', 'so_go'] : ['so_off'])].filter(k => k && P.LINES[k])); m.after(.25, () => hear(0));
   };
 })();

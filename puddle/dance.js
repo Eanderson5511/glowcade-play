@@ -109,7 +109,7 @@
     }
     // The mirror: what the camera sees, turned round like a mirror, with ribbons of sparkles at her hands.
     draw(Y, dt) {
-      const c = this.cv, r = this.mir.getBoundingClientRect(), dp = Math.min(1.5, devicePixelRatio || 1), w = Math.round(r.width * dp), h = Math.round(r.height * dp); if (!w) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'), v = Y.v; if (!v.videoWidth) return; const k = Math.min(w / v.videoWidth, h / v.videoHeight), W = v.videoWidth * k, H = v.videoHeight * k, x0 = (w - W) / 2, y0 = (h - H) / 2, L = Y.L, u = H, px = (x, y) => [w - (x0 + x / Y.asp * W), y0 + y * H], at = i => px(L[i][0], L[i][1]), ok = i => L[i][2] > .35, now = performance.now() / 1000;
+      const c = this.cv, r = P.rc9(this.mir), dp = Math.min(1.5, P.dp9()), w = Math.round(r.width * dp), h = Math.round(r.height * dp); if (!w) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d'), v = Y.v; if (!v.videoWidth) return; const k = Math.min(w / v.videoWidth, h / v.videoHeight), W = v.videoWidth * k, H = v.videoHeight * k, x0 = (w - W) / 2, y0 = (h - H) / 2, L = Y.L, u = H, px = (x, y) => [w - (x0 + x / Y.asp * W), y0 + y * H], at = i => px(L[i][0], L[i][1]), ok = i => L[i][2] > .35, now = performance.now() / 1000;
       if (W < w - 2 || H < h - 2) { const q = g.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#ff9fc8'); q.addColorStop(1, '#b79cf0'); g.fillStyle = q; g.fillRect(0, 0, w, h); } g.save(); g.translate(w, 0); g.scale(-1, 1); g.drawImage(v, x0, y0, W, H); g.restore(); g.lineCap = g.lineJoin = 'round';
       if (L && Y.B) {
         // her arms, legs and body in light, the way she moves

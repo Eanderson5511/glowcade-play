@@ -21,7 +21,7 @@
     tell(first) { this.kd === 'q' ? this.say([`${this.p9}z${this.ql}_${this.plan[this.i][1]}`]) : this.say(this.ask9(first)); }
     qopts() { const w = this.w, h = this.h; return this.wide() ? [0, 1, 2].map(i => [w * (.25 + i * .26), h * .86, w * .245, h * .17]) : [0, 1, 2].map(i => [w / 2, h * (.625 + i * .096), w * .86, h * .082]); }
     // three cards in a row, or on the side when the screen is wide
-    three(n = 3) { const w = this.w, h = this.h, s = this.wide() ? Math.min(w * .15, h * .27) : Math.min(w * .3, h * .17); return Array.from({ length: n }, (_, i) => this.wide() ? [w * .885, h * (.21 + i * .295), s * 1.1, s] : [w / 2 + (i - (n - 1) / 2) * s * 1.07, h * .8, s, s]); }
+    three(n = 3) { const w = this.w, h = this.h, s = this.wide() ? Math.min(w * .15, P.col9(h, 0, n)[1]) : Math.min(w * .3, h * .17); return Array.from({ length: n }, (_, i) => this.wide() ? [w * .885, P.col9(h, i, n)[0], s * 1.1, s] : [w / 2 + (i - (n - 1) / 2) * s * 1.07, h * .8, s, s]); }
     opts() { return this.kd === 'q' ? this.qopts() : this.three(this.O ? this.O.length : 3); }
     hit(L, x, y, k = 1) { return L.findIndex(q => Math.abs(q[0] - x) < q[2] * .53 * k && Math.abs(q[1] - y) < q[3] * .54 * k); }
     // picking one of the cards: wrong gives a hint and another try, never a buzzer
