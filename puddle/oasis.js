@@ -57,6 +57,7 @@
     for (const k of P.OAS9) { const [x, z] = M.at[k], q = P.DELLT[k]; put(k, x, z - .2, (l, g) => P.THING9[k](l, g), q.top); if (q.top > 1.4) front.push(P.fader(th[k].g, x, z - .2, 1.15)); }
     // where nobody has a place yet: a jar with flowers
     M.spots.slice(P.OAS9.length).forEach(([x, z], i) => { jar(x, z, 1.1, [0xc87048, 0x4fa8b8, 0xe0a04a][i % 3]); for (let j = 0; j < 7; j++) { const a = j * 2.4, r = .1 + (j % 3) * .1, h = 1.3 + (j % 3) * .12; L.add(P.cyl(1, 1, 5), 0x4f9f5e, { x: x + Math.cos(a) * r, y: h - .2, z: z + Math.sin(a) * r, sx: .018, sy: .4, sz: .018 }); L.add(B, COL[(i + j) % 6], { x: x + Math.cos(a) * r, y: h, z: z + Math.sin(a) * r, sx: .1, sy: .08, sz: .1 }); } });
+    if (M.at.to_north) { const [x, z] = M.at.to_north; put('to_north', x, z - .2, (l, g) => P.THING9.to_north(l, g), 2.4); front.push(P.fader(th.to_north.g, x, z - .2, 1.2)); }
     { const [x, z] = M.at.door; put('door', x, z - .3, (l, g) => P.THING9.to_oasis(l, g), 2.2); }
     G.add(L.mesh());
     // the caravan far away, and fireflies over the garden

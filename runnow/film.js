@@ -6,7 +6,7 @@
   const road = (s, o, y) => { const [x, z] = W.at(s, o); return V3(x, W.gy(s, o) + y, z); };
   // ---------- the start ----------
   S.open = (w, t) => {
-    const s = w.car9.s, o = {}; w.car.dome(.3); if (t < 7) { const k = t / 7; at(w, road(s - 17 + k * 6, -4 + k * 3, 8.5 - k * 3.6), road(s + 13, 0, .5), 46); o.dark = 1 - sm(t / 2.4); } else if (t < 11.5) { if (w.k1 === undefined || w.kt > t) w.k1 = s + 34; w.kt = t; at(w, road(w.k1, 4.6, .55), road(s, 1.75, .8), 40); } else if (t < 17.5) { const k = (t - 11.5) / 6; at(w, w.inCar(mix(.95, .35, k), 1.36, -2.35), w.inCar(-.12, 1.13, .4), 38); } else { delete w.k1; const k = (t - 17.5) / 7.5; at(w, road(s - 9 - k * 9, 1.6, 2.3 + k * 5), road(s + 10, 1.4, 1.1 + k * 2.5), 48); o.title = t > 18.6; o.dark = sm((t - 23.6) / 1.3); } return o;
+    const s = w.car9.s, o = {}; w.car.dome(.3); w.road.back = t < 11.5 ? 62 : 26; /* the camera stays behind while the car drives on: keep the ground under it */ if (t < 7) { const k = t / 7; at(w, road(s - 17 + k * 6, -4 + k * 3, 8.5 - k * 3.6), road(s + 13, 0, .5), 46); o.dark = 1 - sm(t / 2.4); } else if (t < 11.5) { if (w.k1 === undefined || w.kt > t) w.k1 = s + 34; w.kt = t; at(w, road(w.k1, 4.6, .55), road(s, 1.75, .8), 40); } else if (t < 17.5) { const k = (t - 11.5) / 6; at(w, w.inCar(mix(.95, .35, k), 1.36, -2.35), w.inCar(-.12, 1.13, .4), 38); } else { delete w.k1; const k = (t - 17.5) / 7.5; at(w, road(s - 9 - k * 9, 1.6, 2.3 + k * 5), road(s + 10, 1.4, 1.1 + k * 2.5), 48); o.title = t > 18.6; o.dark = sm((t - 23.6) / 1.3); } return o;
   };
   // ---------- one snack too many ----------
   const falls = w => { // a river that ends at the edge of a cliff

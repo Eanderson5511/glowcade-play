@@ -100,6 +100,20 @@
     view: a => ({ S: Object.entries(a.S).map(([id, s]) => [id, r2(s.x), r2(s.y), r2(s.z), r2(s.a), s.m, s.g, s.f, s.soft]) }),
     score: s => s.g
   };
+  // ---------- the jelly jar ----------
+  // Everybody has a jar of their own; the host only keeps the numbers. A big jelly sends the others a rainbow one, which goes with everything.
+  P.JELLY = { LEN: 180 };
+  const own = (k, len, big) => P.ARCS[k] = {
+    make(a, st) { a.r = (st.ar || [])[Object.keys(P.ARCS).indexOf(k)] | 0; },
+    enter(a, p) { a.S[p.id] = { s: 0, b: 0, w: 0 }; },
+    step(a) { return a.t > len; },
+    msg(a, p, m) { const s = a.S[p.id]; if (!s || a.ph !== 'play') return; if (m.s !== undefined) s.s = C(m.s | 0, s.s, 99999); if (m.b !== undefined) s.b = C(m.b | 0, s.b, big); if (m.g && a.t > (s.w || 0)) { s.w = a.t + 4; if (Object.keys(a.S).length > 1) say(a, 'gift', p.id, s.b); } },
+    view: a => ({ r: a.r, S: Object.entries(a.S).map(([id, s]) => [id, s.s, s.b, s.soft]) }),
+    score: s => s.s
+  };
+  own('jelly', P.JELLY.LEN, 10);
+  // ---------- rainbow tens ----------
+  P.TENS = { LEN: 240 }; own('tens', P.TENS.LEN, 999);
   // ---------- one arcade for all games ----------
   const inn = (st, a) => st.p.filter(p => live(p) && !a.out[p.id]);
   P.arcOpen = (st, g, p) => { if (!P.ARCS[g] || st.beat || st.les || st.ask) return false; const a = st.arc; if (a) { delete a.out[p.id]; return true; } const w = (st.ar = Object.keys(P.ARCS).map((k, i) => (st.ar || [])[i] | 0))[Object.keys(P.ARCS).indexOf(g)] | 0; st.arc = { g, n: ++st.bn, by: p.id, t: 0, ph: 'play', out: {}, lv: Math.max(Math.min(2, w >> 1), st.p.filter(live).length > 2 ? 1 : 0), E: [], en: 0, S: {} }; P.ARCS[g].make(st.arc, st); return true; };

@@ -2,7 +2,7 @@
 'use strict';
 (() => {
   const R = globalThis.RN, T = globalThis.THREE; if (!T || !R.paint) return; const C = R.C, pr = R.World.prototype, V3 = (x, y, z) => new T.Vector3(x, y, z), mix = (a, b, k) => a + (b - a) * k, sm = x => { x = C(x, 0, 1); return x * x * (3 - 2 * x); }, [X, Z] = R.DORM, a1 = V3(), a2 = V3();
-  R.CH2.dorm = 1; R.GR9.dorm = 'dorm'; R.GRADES.dorm = [[.012, .010, .008], [1.05, 1.0, .94], .96, .14]; const DM = R.DM;
+  R.CH2.dorm = 1; R.GR9.dorm = 'dorm'; R.GRADES.dorm = ['cozy', .35]; const DM = R.DM;
   R.NPC.ra = { n: 'The RA', g: 0, age: .12, race: { african: .7, caucasian: .3 }, skin: 6, height: .35, muscle: 0, weight: .1, face: { round: .2, eyes: .15, lipl: .2 }, hair: 'afro1', hairWay: 'bigafro', hue: '#1a1210', brow: 'brow4', suit: 'longtee', top: '#3a9a8a', trim: '#e0d8c8', low: '#3c4458', shoes: 'shoes5', extras: [{ k: 'glasses' }], voice: 'ra' };
   { const f = R.planOf; R.planOf = ph => ph === 'dorm' ? R.pl7 : f(ph); }
   // two new things a hand can do: wave, and hold the handle of a suitcase

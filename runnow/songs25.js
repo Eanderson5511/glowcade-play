@@ -30,7 +30,7 @@
   const end0 = S.end; S.end = function () { this.off25(this.sn25, .1); this.by25 = {}; return end0.call(this); };
   // what the player hears depends on where the story is; in the car the radio decides
   const P = R.Phone && R.Phone.prototype; if (!P) return; const frame0 = P.frame; P.frame = function (...a) {
-    const s = this.s, v = this.v, S9 = this.snd; if (!s || !S9) return frame0.apply(this, a); const ph = s.ph; let k = 1;
+    const s = this.s, v = this.v, S9 = this.snd; if (this.W) this.W.L.soft9 = this.set.tone ?? 1; if (!s || !S9) return frame0.apply(this, a); const ph = s.ph; let k = 1;
     if (ph === 'dorm' && s.done && s.done.a_music) { const D = R.DORM, q = R.DM.radio; k = 1 + .8 / (1 + Math.hypot(this.x - D[0] - q[0], this.z - D[1] - q[2]) / 3); }
     if (ph === 'car' || ph === 'open') { if (S9.sg) k = 0; if (ph === 'car' && this.mute5) k = 0; } if (ph === 'cave') k = .7; else if (LOUD[ph]) k *= 1.5;
     S9.at25 = { ph, T: v && v.T || 0, k }; return frame0.apply(this, a);

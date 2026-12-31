@@ -122,3 +122,7 @@ body.rnon .sidepad.rnfull{position:fixed!important;inset:0!important;width:100%!
 .rn-gc>div{width:fit-content;max-width:100%;padding:3px 9px 4px;border-radius:10px 10px 3px 10px;background:rgba(14,19,30,.46);box-shadow:inset 2px 0 0 var(--c);font-size:12.5px;line-height:1.24}
 .rn-gc b{display:inline;font-size:12px;margin-right:.45em}.rn-gc>div.bye{opacity:0;transform:translateX(14px);transition:opacity .4s,transform .4s}
 @media (orientation:landscape){.rn-gc{width:min(30%,240px)}.rn-gc>div{font-size:12px;padding:2px 8px 3px}}
+/* a card you opened lies on top of the spoken lines */
+.rn-over.on{z-index:6}
+/* on its side, the distance line starts where the green card ends */
+@media (orientation:landscape){.rn:not(.tv) .rn-goal{max-width:min(36vw,320px)}.rn:not(.tv) .rn-far{left:calc(min(36vw,320px) + 30px + env(safe-area-inset-left));right:calc(76px + env(safe-area-inset-right));width:auto;max-width:440px;transform:none}}

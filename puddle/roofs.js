@@ -28,7 +28,7 @@
       put(a, L) { this.an9 = a; this.O = mix([a, ...L]); }
       nxt() { const q = K[this.kd], A = this.A = this.R[this.cn9]; this.idle = 0; this.miss = 0; this.sh = null; this.O = null; this.gz = -9; this.pk = 0; this.got = []; this.wt9 = false; this.mode = q.tap ? this.kd : 'ask'; if (q.set) q.set(this, A); if (!q.tap) q.o(this, A); }
       // the tapping is over: now the question
-      then9(w = 1) { this.mode = 'yes'; this.wt9 = D.base === 'Oasis9'; this.after(w, () => { this.wt9 = false; K[this.kd].o(this, this.A); this.mode = 'ask'; this.idle = 0; this.tell(); }); }
+      then9(w = 1) { this.mode = 'yes'; this.wt9 = D.base === 'Oasis9' || D.base === 'North9'; this.after(w, () => { this.wt9 = false; K[this.kd].o(this, this.A); this.mode = 'ask'; this.idle = 0; this.tell(); }); }
       ask9() { const k = this.kd, q = K[k], L = [p + (this.cn9 || this.pk ? 'r_' : '_') + k]; if (q.tap && this.O) return q.then ? q.then(this, this.A) : [p + 'q_' + k]; return q.say ? q.say(this, this.A, L) : L; }
       get K9() { return K; }
       get last9() { return this.cn9 >= this.R.length - 1; }
