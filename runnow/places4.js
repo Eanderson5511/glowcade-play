@@ -4,7 +4,7 @@
   const R = globalThis.RN, C = R.C, rnd = R.hash;
   R.POOL = [900, 400, -31.3]; R.YARD = [R.HALL[0], R.HALL[1] - 6]; R.GRAVE = [-1100, 600]; const [PX, PZ] = R.POOL;
   // ---------- the long trail: metres along it (s), metres to the right (o) ----------
-  const X0 = -300, Z0 = -2000, L = 1480, tx = s => 34 * Math.sin(s / 112) + 11 * Math.sin(s / 45 + 2) - 10, td = s => 34 / 112 * Math.cos(s / 112) + 11 / 45 * Math.cos(s / 45 + 2);
+  const X0 = -300, Z0 = -2000, L = 1060, tx = s => 34 * Math.sin(s / 112) + 11 * Math.sin(s / 45 + 2) - 10, td = s => 34 / 112 * Math.cos(s / 112) + 11 / 45 * Math.cos(s / 45 + 2);
   const TR = R.trail = { L, a: s => -Math.atan(td(s)), at(s, o = 0) { const a = TR.a(s); return [X0 + tx(s) + Math.cos(a) * o, Z0 - s - Math.sin(a) * o]; }, of(x, z) { let s = Z0 - z; for (let i = 0; i < 4; i++) { const a = TR.a(s), [px, pz] = TR.at(s); s += -(x - px) * Math.sin(a) - (z - pz) * Math.cos(a); } const a = TR.a(s), [px, pz] = TR.at(s); return [s, (x - px) * Math.cos(a) - (z - pz) * Math.sin(a)]; }, gy(s, o) { const d = Math.max(0, Math.abs(o) - 6.4); return 2.5 * Math.sin(s / 41) + .55 * Math.sin(s / 14 + 1) + .07 * Math.sin(s * .5 + o * .6) + d * d * .035 * C(1 - d / 34, .2, 1); }, obs: [], trees: [], far: [], W: 5.9 };
   // things in the way: trees and rocks to steer round, logs to jump
   for (let s = 90, i = 0; s < L - 60; i++) { const h = rnd(i * 7 + 3), k = h < .28 ? 'log' : h < .80 ? 'tree' : 'rock', o = (rnd(i * 11 + 4) - .5) * 9.6; TR.obs.push({ s, k, o: k === 'log' ? o * .45 : o, w: k === 'log' ? 3.3 : k === 'rock' ? .85 : .5, r: (rnd(i * 5) - .5) * .4 }); if (k === 'tree' && rnd(i * 13) < .45) TR.obs.push({ s: s + 3, k, o: o > 0 ? o - 5.4 : o + 5.4, w: .5, r: 0 }); s += 27 + rnd(i * 17) * 15 - Math.min(9, s / 130); }

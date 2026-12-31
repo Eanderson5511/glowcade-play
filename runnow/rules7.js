@@ -14,7 +14,7 @@
   const end = st => { const c = st.cn; st.cn = null; if (STAND[c.k] || c.k === 'slow' || c.k === 'gang') st.p.forEach(p => { p.put = ++st.en; p.pp = [r2(p.x), r2(p.z), r2(p.a)]; p.mv = 0; }); EV(st, 'cend', { c: c.k }); c.fin(); };
   const step0 = R.step; R.step = (st, dt) => {
     const c = st.cn; if (!c) return step0(st, dt); if (st.over || c.ph !== st.ph) { st.cn = null; return step0(st, dt); } dt = Math.min(dt, .25); c.t += dt; const d = st.dr;
-    if (st.ph === 'car' || st.ph === 'pop') { d.s += d.sp * dt; if (st.cc) st.cc.s += d.sp * dt; if (st.man && st.man.s) st.man.s += 0; } if (st.ph === 'cart') st.ct.s += st.ct.v * dt * .8;
+    if (st.ph === 'car' || st.ph === 'pop') { const sl = c.k === 'snipe' && c.t > 6.1 && c.t < 8.5 ? .10 : 1; d.s += d.sp * dt * sl; if (st.cc) st.cc.s += d.sp * dt * sl; if (st.man && st.man.s) st.man.s += 0; } if (st.ph === 'cart') st.ct.s += st.ct.v * dt * .8;
     if (st.ph === 'woods' || st.ph === 'race') { const T9 = st.ph === 'woods' ? WD : TR, v = st.ph === 'woods' ? 4.6 : 15; st.wf += v * dt; st.p.forEach((p, i) => { p.s9 += v * dt; const w = (i % 2 ? 1 : -1) * (st.ph === 'woods' ? .55 + (i >> 1) * .35 : 1.5 + (i >> 1) * .6); p.o9 += (w - p.o9) * Math.min(1, dt * 1.5); [p.x, p.z] = T9.at(p.s9, p.o9); p.a = T9.a(p.s9); p.mv = v; }); }
     if (c.t >= c.len) end(st);
   };

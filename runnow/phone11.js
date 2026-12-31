@@ -12,7 +12,7 @@
   pr.cine11 = function (dt, k, t, s, v, w, c, U, o) {
     const me = v.me, who = v.cn[3], id = v.cn[4], n = v.cn[5], need = v.cn[6], K = this.sk7; if (K) { const x = need > 1 ? n ? `Skip ${n} of ${need}` : 'Skip' : 'Skip'; if (K.t9 !== x) { K.t9 = x; K.textContent = x; } }
     let h = o.foc || null; if (!NOT[k]) h = w.talk11(s.ph, dt) || h; if (k === 'snipe') h = o.foc || null; this.apart11(w, c, k === 'snipe' ? null : h); this.focus11(dt, c, U, h); this.wh11 = 0; this.still11 = 0;
-    if (k === 'snipe') { const T = [[.5, 'breath'], [5.2, 'shot'], [5.35, 'pop'], [7.8, 'skid']]; if (!(this.sq11 >= 0) || t < 1) this.sq11 = 0; while (this.sq11 < T.length && T[this.sq11][0] <= t) { this.snd.play(T[this.sq11][1]); if (this.sq11) { this.P.buzz(120); this.shake = .5; } this.sq11++; } return; } this.sq11 = -1;
+    if (k === 'snipe') { const T = [[.35, 'rustle'], [1.25, 'click'], [1.85, 'bolt26'], [3.2, 'breath'], [6.0, 'shot'], [6.2, 'slow'], [8.5, 'pop'], [8.7, 'skid']]; if (!(this.sq11 >= 0) || t < 1) this.sq11 = 0; while (this.sq11 < T.length && T[this.sq11][0] <= t) { this.snd.play(T[this.sq11][1]); if (T[this.sq11][0] > 5.9 && T[this.sq11][1] !== 'slow') { this.P.buzz(120); this.shake = .5; } this.sq11++; } return; } this.sq11 = -1;
   };
   pr.over11 = function () { this.wh11 = 0; this.still11 = 0; if (this.W) this.W.L.u.foc.value.w = 0; };
   // the long scenes: the ones that are about people get the same camera

@@ -7,7 +7,7 @@
   const W = R.way = { cx, a: s => -Math.atan(dx(s)), at(s, o = 0) { const a = W.a(s); return [cx(s) + Math.cos(a) * o, -s - Math.sin(a) * o]; }, of(x, z) { let s = -z; for (let i = 0; i < 3; i++) { const a = W.a(s), [px, pz] = W.at(s); s += -(x - px) * Math.sin(a) - (z - pz) * Math.cos(a); } const a = W.a(s), [px, pz] = W.at(s); return [s, (x - px) * Math.cos(a) - (z - pz) * Math.sin(a)]; },
     // how high the ground is: flat road, a small ditch, then a rising bank
     gy(s, o) { const d = Math.abs(o) - 4.6; if (d < 0) return 0; if (o > 0 && s > R.SG - 34 && s < R.SG + 34) return 0; return -.32 * Math.sin(C(d / 2.4, 0, 1) * 3.1416) + Math.max(0, d - 2.4) * .11 + .16 * Math.sin(s * .31 + o) * C(d / 4, 0, 1); } };
-  R.S0 = 4000; R.SG = 4186; R.BOOTH = 4096; // where the car stops, the gas station, the phone booth
+  R.S0 = 4070; R.SG = 4186; R.BOOTH = 4096; // where the car stops, the gas station, the phone booth
   const rnd = i => { let t = Math.imul(i ^ i >>> 15, 2246822519); t = Math.imul(t ^ t >>> 13, 3266489917); return ((t ^ t >>> 16) >>> 0) / 4294967296; }; R.hash = rnd;
   R.POST = ['Have you seen', 'Missing since', 'Last seen on Pine Road'];
   // ---------- the gas station ----------

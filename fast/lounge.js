@@ -22,7 +22,7 @@
 
   // Two signs in the middle: what each button does now, and how long until it is ready again.
   G.OVER = G.OVER || []; G.OVER.push((HU, c, s, v, p, cam, now, u) => {
-    if (p.bot || !p.fin || s.over) return; const { tease, push } = aim(s, p); if (!tease) return; const { x, y, w, h } = v; if (w < h) u *= 1.4; const k = p.lg9 > 0 ? 1 - min(1, p.lg9 / REST) : 1, W = min(w * .8, u * 74), Q = u * 10, X = x + w / 2 - W / 2;
+    if (p.bot || !p.fin || s.over) return; const { tease, push } = aim(s, p); if (!tease) return; const { x, y, w, h } = v; if (w < h) u *= 1.4; const k = p.lg9 > 0 ? 1 - min(1, p.lg9 / REST) : 1, tight = w < h && HU.o.thumbs, W = tight ? w * .55 : min(w * .8, u * 74), Q = u * 10, X = tight ? x + w * .025 : x + w / 2 - W / 2; /* upright on a phone they stay left of the buttons */
     [['Guns', 'Prank ' + tease.n, '#ff9a5a'], ['Boost', 'Help ' + push.n, '#8dff9a']].forEach(([b, t, col], i) => { const Y = y + h * .47 + i * (Q + u * 2.4); c.fillStyle = 'rgba(8,9,12,.72)'; c.beginPath(); c.roundRect(X, Y, W, Q, u * 2.4); c.fill(); if (k < 1) { c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.roundRect(X, Y, max(u * 4.8, W * k), Q, u * 2.4); c.fill(); } c.globalAlpha = k < 1 ? .55 : 1; HU.text(c, b, X + u * 3.4, Y + u * 6.9, u * 4.6, col, 'left', 1, 0); c.font = `700 ${u * 4.6}px Figtree, system-ui, sans-serif`; const f = min(1, (W - u * 32) / c.measureText(t).width); HU.text(c, k < 1 && p.lg9 > 1 ? ceil(p.lg9) + ' s' : t, X + W - u * 3.4, Y + u * 6.9, u * 4.6 * (k < 1 ? 1 : f), '#fff', 'right', 0, 0); c.globalAlpha = 1; });
   });
 })();

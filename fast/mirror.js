@@ -49,6 +49,6 @@
     }
     // the frame: chrome over black, red while a rocket is on its way
     const b = u * 1.05; c.beginPath(); round9(c, x - b, y - b, w + b * 2, h + b * 2, h * .16 + b); round9(c, x, y, w, h, h * .16); c.fillStyle = hot ? `rgba(255,59,46,${.65 + .35 * sin(now * 20)})` : '#12141b'; c.fill('evenodd'); c.strokeStyle = hot ? '#ffd9d2' : 'rgba(255,255,255,.34)'; c.lineWidth = max(1, u * .28); c.beginPath(); round9(c, x - b, y - b, w + b * 2, h + b * 2, h * .16 + b); c.stroke();
-    if (near) { const t = near.boss ? 'Boss' : near.n || 'Racer', F = u * 3.1; c.font = `800 ${F}px ${TX}`; let k = min(1, w * .6 / c.measureText(t).width); H.text(c, t, x + u * 1.4, y + h - u * 1.1, F * k, near.boss ? '#e2a8ff' : G.INK[near.i % 9], 'left', 0, .28); H.text(c, max(1, round(nd)) + ' m', x + w - u * 1.4, y + h - u * 1.1, F, nd < 14 ? '#ffd34d' : '#fff', 'right', 0, .28); } c.restore();
+    if (near) { const t = near.boss ? 'Boss' : near.n || 'Racer', F = max(u * 3.1, (H.min9 || 0) * .85); c.font = `800 ${F}px ${TX}`; let k = min(1, w * .6 / c.measureText(t).width); H.text(c, t, x + u * 1.4, y + h - u * 1.1, F * k, near.boss ? '#e2a8ff' : G.INK[near.i % 9], 'left', 0, .28, 1); H.text(c, max(1, round(nd)) + ' m', x + w - u * 1.4, y + h - u * 1.1, F, nd < 14 ? '#ffd34d' : '#fff', 'right', 0, .28, 1); } c.restore();
   };
 })();

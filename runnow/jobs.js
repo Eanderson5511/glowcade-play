@@ -64,23 +64,23 @@
     // ---------- chapter one ----------
     car(st) { S(st, Math.max(.8, 23 - (st.T ? st.T + 7 : 0)), () => jobs(st, 'car', { drv: 1, till: 50, bot: [4, 7], quiet: 1, done: s => { s.cg = 1; } })); },
     cop(st) { S(st, 1.4, () => jobs(st, 'cop', { drv: 1, till: 12.5, bot: [1.2, 1.7], hush: 1, done: s => { s.nice = 1; } })); S(st, 68.3, () => { if (st.nice && !st.rude) say(st, 'cop', 'j1'); }); },
-    pop(st) { st.pj = 0; S(st, 17.7, () => jobs(st, 'pop', { drv: 1, till: 6.2, bot: [.5, .7], hush: 1, each: s => { s.pj++; } })); },
+    pop(st) { st.pj = 0; S(st, 10.0, () => jobs(st, 'pop', { drv: 1, till: 6.2, bot: [.5, .7], hush: 1, each: s => { s.pj++; } })); },
     walk(st) { jgoal(st, 'Change the tire', 'everybody has a job'); S(st, 2.2, () => say(st, next(st), 'fix')); jobs(st, 'tire', { quiet: 1, help: 55, done: s => { let a; S(s, .8, () => { a = next(s); say(s, a, 'fl2'); }); S(s, 5.2, () => say(s, next(s, [a]), 'foot')); S(s, 5.6, () => { s.done.tire5 = 1; goal(s, 'walk', 'Walk to the gas station', 'stay together'); }); } }); },
     take(st) { S(st, 4.4, () => jobs(st, 'hide', { till: 17, bot: [1.5, 2], hush: 1, each: (s, p) => { if (p) p.hid = 1; } })); },
 
     // ---------- chapter two ----------
-    ask(st) { st.clue5 = 0; S(st, 9.5, () => jobs(st, 'look', { till: 40, bot: [3, 6], hush: 1, done: s => { s.clue5 = 1; } })); },
+    ask(st) { st.clue5 = 0; S(st, 7, () => jobs(st, 'look', { till: 36, bot: [3, 6], hush: 1, done: s => { s.clue5 = 1; } })); },
     wake(st) { S(st, 8.6, () => jobs(st, 'up', { same: 1, till: 6, bot: [.8, .7], hush: 1 })); },
-    maze(st) { st.q = st.q.filter(q => q[0] - st.t < 20); jgoal(st, 'Open the way out', 'everybody has a job'); jobs(st, 'jail', { help: 75, bot: [12, 7], quiet: 1, each: (s, p, n, id) => { s.done.recipe5 = 1; if (n === 2 || n === 4) { S(s, 1.2, () => EV(s, 'howl', { far: n < 3 ? 1 : 0 })); S(s, 4, () => say(s, next(s), 'how')); } }, done: s => { goal(s); S(s, 1.2, () => { s.f.power = 0; s.f.alarm = 1; s.wt = s.done.jear ? 9 : 5; if (s.clue5) s.wt += 4; EV(s, 'alarm'); goal(s, 'gate', 'Get to the gate', 'something heard that', 'gate'); s.idle = 0; }); S(s, 3.6, () => EV(s, 'howl')); S(s, 6, () => say(s, next(s), 'run')); } }); },
+    maze(st) { st.q = st.q.filter(q => q[0] - st.t < 20); jgoal(st, 'Open the way out', 'everybody has a job'); jobs(st, 'jail', { help: 75, bot: [12, 7], quiet: 1, each: (s, p, n, id) => { s.done.recipe5 = 1; if (n === 2 || n === 4) { S(s, 1.2, () => EV(s, 'howl', { far: n < 3 ? 1 : 0 })); S(s, 4, () => say(s, next(s), 'how')); } }, done: s => { goal(s); S(s, 1.2, () => { s.f.power = 0; s.f.alarm = 1; s.wt = s.done.jear ? 9 : 5; if (s.clue5) s.wt += 4; EV(s, 'alarm'); goal(s, 'gate', 'Get to the gate', 'something heard that', 'gate'); s.idle = 0; }); S(s, 3.6, () => EV(s, 'howl')); S(s, 4.6, () => say(s, next(s), 'run')); } }); },
     woods(st) { S(st, 6, () => jobs(st, 'slow', { help: 34, bot: [5, 7], quiet: 1, each: s => { s.wf -= 3.4; }, done: s => { s.wf -= 9; say(s, next(s), 'jal'); } })); },
     cave(st) { S(st, .9, () => jobs(st, 'cover', { till: 6.4, bot: [1, 1.1], hush: 1 })); },
 
     // ---------- chapter three ----------
     cart(st) { S(st, 9, () => jobs(st, 'cart', { help: 32, bot: [6, 6], quiet: 1, each: (s, p, n, id) => { if (id === 'k_brake') s.ct.v *= .72; } })); },
-    pie(st) { st.head = 0; S(st, 9, () => jobs(st, 'secret', { till: 40, bot: [6, 6], hush: 1, watch: s => R.stare(s.T), each: (s, p, n, id) => { s.head = n; if (id === 'p_talk') say(s, 'cop', 'j2'); if (id === 'p_wall') EV(s, 'rumble'); } })); },
+    pie(st) { st.head = 0; S(st, 6, () => jobs(st, 'secret', { till: 30, bot: [5, 4], hush: 1, watch: s => R.stare(s.T), each: (s, p, n, id) => { s.head = n; if (id === 'p_talk') say(s, 'cop', 'j2'); if (id === 'p_wall') EV(s, 'rumble'); } })); },
 
     // ---------- the last chapter ----------
-    bank(st) { st.q = st.q.filter(q => q[0] - st.t < 6); S(st, 6.4, () => { jgoal(st, 'Build a radio', 'look through what washed up'); jobs(st, 'radio', { help: 60, bot: [8, 5], quiet: 1, done: s => { goal(s); s.done.walkie = 1; const p = next(s), i = s.wi = s.p.indexOf(p); EV(s, 'walkie', { i }); let b; S(s, 1.4, () => say(s, p, 'wal')); S(s, 6, () => say(s, 'pilot', 'p1')); S(s, 9.4, () => say(s, 'pilot', 'p2')); S(s, 13.4, () => { b = next(s, [p]); say(s, b, 'mil'); }); S(s, 16.6, () => say(s, 'pilot', 'p3')); S(s, 20.4, () => say(s, 'pilot', 'p4')); S(s, 24.6, () => { EV(s, 'howl'); s.done.eyes = 1; }); S(s, 26, () => { goal(s, 'tarp', 'What is under that tarp?', 'they found us, hurry', 'tarp'); s.idle = 0; }); } }); }); },
+    bank(st) { st.q = st.q.filter(q => q[0] - st.t < 6); S(st, 6.4, () => { jgoal(st, 'Build a radio', 'look through what washed up'); jobs(st, 'radio', { help: 60, bot: [8, 5], quiet: 1, done: s => { goal(s); s.done.walkie = 1; const p = next(s), i = s.wi = s.p.indexOf(p); EV(s, 'walkie', { i }); let b; S(s, 1.4, () => say(s, p, 'wal')); S(s, 6, () => say(s, 'pilot', 'p1')); S(s, 14, () => say(s, 'pilot', 'p3')); S(s, 25, () => say(s, 'pilot', 'p4')); S(s, 35, () => { EV(s, 'howl'); s.done.eyes = 1; }); S(s, 36.4, () => { goal(s, 'tarp', 'What is under that tarp?', 'they found us, hurry', 'tarp'); s.idle = 0; }); } }); }); },
     race(st) { st.skip5 = 0; st.wf -= 3 * (st.head || 0); S(st, 6.5, () => jobs(st, 'gang', { help: 26, bot: [4, 5], quiet: 1, each: (s, p, n, id) => { s.wf -= 4; if (id === 'g_flare') S(s, 1.4, () => say(s, 'pilot', 'j1')); if (id === 'g_net' || id === 'g_cut' || id === 'g_horn') s.skip5 = (s.skip5 || 0) + 1; } })); },
     grave(st) { S(st, 3.4, () => jobs(st, 'bye', { same: 1, till: 14, bot: [2, 1.4], hush: 1 })); }
   };
@@ -91,8 +91,7 @@
     goal(s); S(s, 1.6, () => { s.f.power = 0; s.f.sign = 0; EV(s, 'dark'); }); S(s, 3.4, () => say(s, next(s), 'out')); S(s, 5, () => { jgoal(s, 'Get the lights back', 'everybody has a job'); jobs(s, 'dark', { quiet: 1, help: 55, bot: [9, 6], done: q => { goal(q); q.man = null; S(q, .8, () => { q.f.power = 1; EV(q, 'power'); }); S(q, 2.2, () => EV(q, 'scare', { i: q.p.indexOf(q.pw5 || q.p[0]), at: 'store' })); S(q, 6, () => { goal(q, 'wall', 'What is on that wall?', 'behind you', 'wall'); q.idle = 0; }); } }); }); S(s, 8, () => { const m = R.st9.at.man1; s.man = { on: 1, x: m[0], z: m[1], a: 1.57, still: 1 }; EV(s, 'glass'); }); S(s, 14, () => { if (s.jb && !s.done.shoo) say(s, next(s), 'dark'); }); } }); };
   R.shop5 = inside;
   DO.shoo = st => { st.man = null; EV(st, 'gone', { i: -1 }); }; DO.power = (st, p) => { st.pw5 = p; };
-  DO.count = (st, p) => { S(st, .9, () => { st.seven = { x: R.st9.at.mid[0], z: R.st9.at.mid[1] }; EV(st, 'seven', { i: st.p.indexOf(p) }); say(st, p && !p.gone ? p : next(st), 'ct7'); }); };
-  DO.photo = (st, p) => { say(st, p, 'pho'); }; DO.dial = st => { S(st, 1.4, () => say(st, 'radio', 'j1')); };
+    DO.photo = (st, p) => { say(st, p, 'pho'); }; DO.dial = st => { S(st, 1.4, () => say(st, 'radio', 'j1')); };
   // a hidden thing makes the next job quicker, and a friend you wake wakes up
   const clue = (st, p, n) => { const w = [0, 1, 2, 3, 4, 5].filter(i => i !== st.bk && !(st.bo || []).includes(i)); st.bo = st.bo || []; if (w.length) { const b = w[Math.random() * w.length | 0]; st.bo.push(b); EV(st, 'clue', { b, i: st.p.indexOf(p) }); } else EV(st, 'clue', { b: st.bk, yes: 1, i: st.p.indexOf(p) }); if (st.g[0] && st.g[0].id === 'book') st.g[0].spots = st.g[0].spots.filter(q => !st.bo.includes(+q[2])); };
   for (const q of R.JOB.clue[1]) DO[q[0]] = clue;
