@@ -73,6 +73,10 @@
   const RUM = { boost: [260, .35, .6], hit: [170, .7, .5], big: [320, 1, .8], wreck: [520, 1, 1], land: [110, .6, .3], thump: [150, .7, .4], danger: [180, .2, .5], quake: [360, .9, .5], go: [240, .5, .8], duel: [90, .2, .7], win: [500, .5, .9], end: [200, .5, .4] };
   const shake = (p, k) => { const r = RUM[k], v = p && p.vibrationActuator; if (!r || !v) return; try { if (v.playEffect) { const q = v.playEffect('dual-rumble', { startDelay: 0, duration: r[0], strongMagnitude: r[1], weakMagnitude: r[2] }); if (q && q.catch) q.catch(() => { }); } else if (v.pulse) v.pulse(r[1], r[0]); } catch (e) { } };
 
+  // The faces of the people you race with: the console makes them and the switches (GC.cam), this game says where they stand. In the garage beside your name, in a race in the free corner by the Taunt button, off the road, the map and the buttons.
+  GC.fastCam = box => { const C = GC.cam, at = GC.el('div', 'fcam'), bar = GC.el('div', 'fcamg'); if (!C || !C.home) return () => { }; if (C.switches) bar.append(C.switches()); let was = 2; const count = () => { const m = C.me || {}, n = (C.list ? C.list() : []).length + (m.cam || m.mic ? 1 : 0); at.style.setProperty('--n', Math.max(1, n)); at.classList.toggle('many', n > 2); }, off = C.on && C.on(count), iv = setInterval(() => { if (box.isConnected) return; clearInterval(iv); if (typeof off === 'function') off(); C.home(null); }, 1200);
+    return (to, race) => { if (was === race && at.isConnected) return; was = race; at.classList.toggle('race', !!race); if (race) { bar.remove(); to.append(at); } else { bar.append(at); to.append(bar); } count(); C.home(at); }; };
+
   GC.fastPad = { read, names, shake, hum: k => { if (on && now() - seen < 20000) for (const p of all()) shake(p, k); }, on: () => on, // r: what the race does with it: going() is the race running, look() what the player has, put(x, y, buttons, taps), fold(menu open), names(for the buttons)
     race: r => { race = r; if (on && r.names) r.names(names(cur.p)); wake(); return () => { if (race === r) race = null; }; } };
 })();

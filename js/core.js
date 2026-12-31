@@ -30,6 +30,8 @@ GC.VERSION = '0.6.0'; GC.games = []; GC.only = document.documentElement.hasAttri
   GC.Net = Net; GC.wsUrl = () => (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
   GC.store = { get(k, d) { try { const v = localStorage.getItem('gc.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('gc.' + k, JSON.stringify(v)); } catch (e) { } } };
   GC.el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; for (const k of kids.flat()) if (k != null && k !== false) e.append(k); return e; };
+  // Ask for all files of a game at once. They still run one after another, in their order, but nobody waits for each trip to the page and back.
+  const asked = {}; GC.ahead = urls => { const t = document.createElement('link'); if (!t.relList || !t.relList.supports || !t.relList.supports('preload')) return; for (const u of urls) if (!asked[u]) { asked[u] = 1; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = u; document.head.append(l); } };
   GC.btn = (t, cls, fn) => { const b = GC.el('button', cls, t); b.type = 'button'; b.addEventListener('click', e => { e.stopPropagation(); fn(e); }); return b; };
   GC.face = (i, px, o = {}) => { const c = document.createElement('canvas'), d = Math.min(3, window.devicePixelRatio || 1); c.width = c.height = px * d; c.style.width = c.style.height = px + 'px'; c.className = 'face'; const g = c.getContext('2d'); g.scale(d, d); A.glim(g, px / 2, px * .6, px * .3, i, { glow: 0, t: 1, ...o }); return c; };
 })();

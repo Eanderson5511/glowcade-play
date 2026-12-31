@@ -55,6 +55,8 @@
       // Where solid things stand beside the road (walls.js, measured by tests/solid.mjs): nobody gets further left than lo or further right than hi.
       this.lo = new Float32Array(n).fill(-99); this.hi = new Float32Array(n).fill(99); const q9 = (G.WALLS || {})[def.id]; if (q9 && q9[0] === n) for (const [A, t, e] of [[this.lo, q9[1], -1], [this.hi, q9[2], 1]]) { let i = 0; t.replace(/(\d*)([^\d])/g, (_, c, k) => { const v = k === ' ' ? 99 * e : (k.codePointAt(0) - 400) / 4; for (let j = 0; j < (+c || 1) && i < n; j++) { A[i++] = v; if (i < n) A[i++] = v; } });
         for (let p = 0; p < 2; p++) { for (let i = n - 1; i >= 0; i--) { const v = A[wrap(i + 1)] + .8 * e; if ((A[i] - v) * e > 0) A[i] = v; } for (let i = 0; i < n; i++) { const v = A[wrap(i - 1)] + 1.6 * e; if ((A[i] - v) * e > 0) A[i] = v; } } } // a wall never starts with a corner: it leads you round
+      // How far from the middle anybody gets. On a bridge, in a tunnel and on a loop that is less than on open ground, and the edge leads in before it starts, so nobody is thrown sideways at the door.
+      const ed = this.ed = Float32Array.from({ length: n }, (_, i) => this.W[i] / 2 + (this.kind[i] === 'bridge' || this.kind[i] === 'tunnel' || this.stick[i] ? -.8 : 5)); for (let p = 0; p < 2; p++) { for (let i = n - 1; i >= 0; i--) ed[i] = Math.min(ed[i], ed[this.run && i === n - 1 ? i : (i + 1) % n] + .4); for (let i = 0; i < n; i++) ed[i] = Math.min(ed[i], ed[this.run && !i ? i : (i + n - 1) % n] + 1.6); }
       const inside = (s, d, m) => { const i = this.ix(s), a = this.lo[i] + m, b = this.hi[i] - m; return a > b ? (a + b) / 2 : cl(d, a, b); }; this.inside = inside; for (const q of this.pads) q.d = inside(q.s, q.d, 4);
       this.crates = []; for (const [a, k0 = 4] of def.crates || []) { const s = this.at(a), w = this.width(s) * .74, k = k0 > 2 ? k0 + 1 : k0; for (let i = 0; i < k; i++) this.crates.push({ s, d: k > 1 ? (i / (k - 1) - .5) * w : 0 }); }
       this.stars = []; for (const [a, d0, d1 = d0, k = 6, h = 0] of def.stars || []) for (let i = 0; i < k; i++) this.stars.push({ s: this.mod(this.at(a) + i * 9), d: lerp(d0, d1, k > 1 ? i / (k - 1) : 0) * WIDE, h: h ? 1 + h * Math.sin(Math.PI * (i + .5) / k) : 1.1 });
@@ -74,7 +76,9 @@
     mod(s) { if (this.run) return s < 0 ? 0 : s > this.len ? this.len : s; s %= this.len; return s < 0 ? s + this.len : s; }
     // Calls f(thing, number) for the crates or stars that may be near s. A long one-way road looks only in its own 60 metres.
     about(name, s, f) { const L = this[name]; if (!this.run) return L.forEach(f); const M = this.ab9 = this.ab9 || {}, B = M[name] = M[name] || (() => { const b = Array.from({ length: Math.ceil(this.len / 60) + 1 }, () => []); L.forEach((q, k) => { for (let i = Math.max(0, (q.s - 30) / 60 | 0); i <= (q.s + 30) / 60; i++) b[i] && b[i].push(k); }); return b; })(), l = B[Math.max(0, s / 60 | 0)] || []; for (const k of l) f(L[k], k); }
-    width(s) { return this.W[this.ix(s)]; }
+    // Between two measured spots the edge runs in a straight line. (It went in steps before, and a car that slid along it was shoved sideways half a metre at a time.)
+    mid(A, s) { const i = this.ix(s), n = this.n, j = i + 1 < n ? i + 1 : this.run ? i : 0, f = Math.max(0, Math.min(1, (this.run ? s : this.mod(s)) / DS - i)); return A[i] + (A[j] - A[i]) * f; }
+    width(s) { return this.mid(this.W, s); }
     bend(s) { return this.kr[this.ix(s)]; }
     // The signed way from a to b along the lap.
     gapTo(a, b) { if (this.run) return b - a; let g = (b - a) % this.len; if (g > this.len / 2) g -= this.len; if (g < -this.len / 2) g += this.len; return g; }
