@@ -113,7 +113,7 @@ void main(){
     float we = surf.z * wx.z; pu = min(1., we * 1.4) * smoothstep(.54, .66, z1.g) * smoothstep(.85, .97, n.y); b *= 1. - .30 * we - .45 * pu; sp += we * .5 + pu * 1.6; ga = mix(ga, 90., pu); dp *= 1. - pu; }
   #endif
   if (dp > 0. && fine > 0.) { vec2 ux = dFdx(vu), uy = dFdy(vu); const vec3 y = vec3(.3, .59, .11); float h0 = dot(a.rgb, y), hx = dot(texture2D(map, vu + ux).rgb, y) - h0, hy = dot(texture2D(map, vu + uy).rgb, y) - h0; vec3 sx = dFdx(vp), sy = dFdy(vp), r1 = cross(sy, n), r2 = cross(n, sx); float det = dot(sx, r1); vec3 g = sign(det) * ((hx * dp + dFdx(fo)) * r1 + (hy * dp + dFdy(fo)) * r2); n = normalize(abs(det) * n - g + n * 1e-9); }
-  N = n; E = e; L = mix(gnd, amb, n.y * .5 + .5); S = vec3(0.);
+  N = n; E = e; L = mix(gnd, amb, n.y * .5 + .5) * (.78 + .22 * smoothstep(-.6, .9, n.y)); S = vec3(0.);
   for (int i = 0; i < ${LAMPS}; i++) { vec3 d = lp[i].xyz - vp; float r = length(d); d /= max(r, .001); float f = max(0., 1. - r / lp[i].w); if (f > 0.) { f *= f / (1. + r * r * .18); lite(d, lc[i].rgb * f); } }
   { vec3 d = kp - vp; float r = length(d); d /= max(r, .001); float c = dot(-d, kd), f = smoothstep(kq.x, kq.y, c); if (f > 0. && dot(kc, kc) > 0.) { f *= max(0., 1. - r / kq.z); f *= sh > 0. ? shade(ks, vk, .0035 + .010 * (1. - clamp(dot(n, d) * 1.6, 0., 1.))) : 1.; lite(d, kc * f); } }
   { vec3 d = fp - vp; float r = length(d); d /= max(r, .001); float c = dot(-d, fd), f = smoothstep(fq.x, fq.y, c) * (.55 + .45 * smoothstep(fq.y, 1., c)) + .05 * smoothstep(.2, .9, c); if (f > 0. && dot(fc, fc) > 0.) { f *= max(0., 1. - r / fq.z) / (1. + r * r * .015); f *= sh > 0. ? shade(fs, vf, .0025 + .006 * (1. - clamp(dot(n, d) * 1.6, 0., 1.))) : 1.; lite(d, fc * f); } }
@@ -123,6 +123,10 @@ void main(){
   float mx = max(L.r, max(L.g, L.b)), ov = max(0., mx - 1.1); if (ov > 0.) L *= (1.1 + ov / (1. + ov * 1.5)) / mx; mx = max(S.r, max(S.g, S.b)); ov = max(0., mx - .7); if (ov > 0.) S *= (.7 + ov / (1. + ov * 2.)) / mx;
   #endif
   vec3 c = b * L + S * (sp + wet * .6) * .35 + b * glow;
+  { vec3 vd9 = vp - fp; float vr = length(vd9); float ca = dot(vd9 / max(vr, .001), fd);
+    float cone = smoothstep(.80, .985, ca) * exp(-vr * .16) * smoothstep(0., 1.2, vr);
+    float dust = step(.965, hash(floor(vp * 7.) + floor(t * 2.))) * cone;
+    c += fc * (cone * .055 + dust * .10); }
   #ifdef BONES
   if (vm > 2.5) c += (amb + gnd) * pow(max(0., dot(n, normalize(e + vec3(.25, .55, .1)))), 160.) * 2.2;
   #endif
@@ -130,7 +134,7 @@ void main(){
   mx = max(c.r, max(c.g, c.b)); ov = max(0., mx - .3); if (ov > 0.) c *= (.3 + ov / (1. + ov * 2.4)) / mx;
   #endif
   #ifdef SURF
-  if (pu > 0.) { float fr = .05 + .95 * pow(1. - max(0., dot(n, e)), 4.); vec3 rd = reflect(-e, n); c = mix(c, mix(fogc, zen, clamp(rd.y * 1.4, 0., 1.)) * 1.25 + sunc * pow(max(0., dot(rd, sund)), 24.) * 2., pu * fr); }
+  if (pu > 0.) { float fr = .05 + .95 * pow(1. - max(0., dot(n, e)), 4.); vec3 rd = reflect(-e, n); c = mix(c, mix(fogc, zen, clamp(rd.y * 1.4, 0., 1.)) * 1.45 + sunc * pow(max(0., dot(rd, sund)), 24.) * 2.6 + fc * pow(max(0., dot(rd, -fd)), 18.) * .8, pu * clamp(fr * 1.15, 0., 1.)); }
   #endif
   if (!(c.r + c.g + c.b < 900.)) c = vec3(0.); float f = 1. - exp(-pow(max(0., vd * fogd * (1. + mist.x * exp(-max(0., vp.y - mist.y) * 1.1))), 1.6)); c = mix(c, fogc + sunc * pow(max(0., dot(-e, sund)), 8.), clamp(f, 0., 1.));
 
@@ -168,7 +172,7 @@ void main(){
       this.film = quad(`varying vec2 u;uniform sampler2D a,glow,old;uniform vec2 r;uniform float t,ex,dark,white,dizzy,fear,tape,night,wetl,red,blur;uniform vec4 md;uniform float mst;uniform vec3 msh,mhi;uniform vec4 foc;${H}
 // the feeling of the moment, like a film: exposure, contrast, colour, lifted blacks, and a tint for the shadows and for the bright parts. Skin takes half of the tint
 vec3 mood(vec3 c){vec3 x=clamp(c*md.x,0.,1.);x+=(md.y-1.)*4.*x*(1.-x)*(x-.5);float y=dot(x,vec3(.2126,.7152,.0722));x=y+(x-y)*md.z;float d=c.r-c.b,skin=step(c.g,c.r)*step(c.b,c.g)*clamp(d*3.,0.,1.)*clamp(1.-abs((c.g-c.b)/(d+1e-4)-.45)*2.5,0.,1.);x+=(1.-.5*skin)*(msh*(1.-y)*(1.-y)+mhi*y*y*(3.-2.*y));x=md.w+x*(1.-md.w);return clamp(mix(c,x,mst),0.,1.);}
-vec3 curve(vec3 x){x*=ex;vec3 c=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
+vec3 curve(vec3 x){x*=ex*.94;vec3 c=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
 void main(){vec2 q=u-.5;float d2=dot(q,q);vec2 p=u;p+=q*d2*(.03+.1*fear);if(dizzy>0.){p+=dizzy*vec2(sin(u.y*5.+t*1.7)*.035+sin(t*.9)*.02,cos(u.x*4.+t*1.3)*.03);p=mix(p,.5+(p-.5)*(1.-.08*sin(t*1.1)),dizzy);}
 if(wetl>0.){float w=n1(vec2(u.x*14.,u.y*3.+t*.35));p.y+=wetl*.03*smoothstep(.55,.9,w);p.x+=wetl*.02*(w-.5);}
 float e=(.0011+.005*fear+.012*dizzy)*(.4+d2*4.);vec3 c=vec3(texture2D(a,p+q*e*2.).r,texture2D(a,p).g,texture2D(a,p-q*e*2.).b);if(dizzy>0.){vec2 o=vec2(sin(t*1.9),cos(t*1.4))*.03*dizzy;c=mix(c,.5*(texture2D(a,p+o).rgb+texture2D(a,p-o).rgb),.6*min(1.,dizzy));}
@@ -190,7 +194,7 @@ void main(){vec2 p=u;float y=p.y*r.y;float tear=step(.9985,h(vec2(floor(t*2.),fl
     // whoever is behind the camera is left out of this one picture, but still throws a shadow
     behind(li) { const e = this.cam.matrixWorld.elements, c = this.cam.position, H = this.hid9 = []; for (const m of li.folk || []) { if (!m.visible || !m.mid) continue; const w = m.matrixWorld.elements, x = w[12] + w[4] * .8 - c.x, y = w[13] + w[5] * .8 - c.y, z = w[14] + w[6] * .8 - c.z; if (x * e[8] + y * e[9] + z * e[10] > .62) { m.visible = false; H.push(m); } } return H; }
     draw(S, li, dt) {
-      if (this.lost) return; this.size(); const G = this.R, U = this.u; this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(); U.t.value = (U.t.value + dt) % 600; { const w = this.md || (this.md = { k: 'night', st: .5, s: 0 }), g = R.MOODS[w.k], k = w.s && this.gn ? 1 - Math.exp(-dt * 2.6 / w.s) : 1, m = U.md.value, go = (v, a, q) => { v[a] += (q - v[a]) * k; }; this.gn = 1; go(m, 'x', g[0]); go(m, 'y', g[1]); go(m, 'z', g[2]); go(m, 'w', g[3]); ['x', 'y', 'z'].forEach((a, i) => { go(U.msh.value, a, g[4][i]); go(U.mhi.value, a, g[5][i]); }); go(U.mst, 'value', w.st * (this.soft9 ?? 1)); } li.u.fine.value = this.q > .75 ? 1 : 0; li.u.t.value = U.t.value; if (this.test.nodraw) return; li.u.sh.value = this.shadows; this.far(li); li.pick(this.cam.position, U.t.value); this.n9 = (this.n9 || 0) + 1; if (this.shadows) { if (li.live || this.n9 % 3 === 1 || !li.done9) { this.shadow(S, li, 'k'); li.done9 = 1; } else li.u.ks.value = this.ks.texture; if (this.ms < 20 || this.n9 % 2 || !li.done8) { this.shadow(S, li, 'f'); li.done8 = 1; } else li.u.fs.value = this.fs.texture; } else { li.u.ks.value = li.u.fs.value = white; }
+      if (this.lost) return; if (globalThis.GlowGFX) GlowGFX.frame(dt * 1000); this.size(); const G = this.R, U = this.u; this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(); U.t.value = (U.t.value + dt) % 600; { const w = this.md || (this.md = { k: 'night', st: .5, s: 0 }), g = R.MOODS[w.k], k = w.s && this.gn ? 1 - Math.exp(-dt * 2.6 / w.s) : 1, m = U.md.value, go = (v, a, q) => { v[a] += (q - v[a]) * k; }; this.gn = 1; go(m, 'x', g[0]); go(m, 'y', g[1]); go(m, 'z', g[2]); go(m, 'w', g[3]); ['x', 'y', 'z'].forEach((a, i) => { go(U.msh.value, a, g[4][i]); go(U.mhi.value, a, g[5][i]); }); go(U.mst, 'value', w.st * (this.soft9 ?? 1)); } li.u.fine.value = this.q > .75 ? 1 : 0; li.u.t.value = U.t.value; if (this.test.nodraw) return; li.u.sh.value = this.shadows; this.far(li); li.pick(this.cam.position, U.t.value); this.n9 = (this.n9 || 0) + 1; if (this.shadows) { if (li.live || this.n9 % 3 === 1 || !li.done9) { this.shadow(S, li, 'k'); li.done9 = 1; } else li.u.ks.value = this.ks.texture; if (this.ms < 20 || this.n9 % 2 || !li.done8) { this.shadow(S, li, 'f'); li.done8 = 1; } else li.u.fs.value = this.fs.texture; } else { li.u.ks.value = li.u.fs.value = white; }
       G.setRenderTarget(this.buf); G.setClearColor(li.u.fogc.value, 1); G.clear(); if (this.sky && R.skyOn(li, this.cam, this.sky)) G.render(this.sky.s, this.pc); const H9 = this.behind(li); G.render(S, this.cam); for (const m of H9) m.visible = true; const go = (p, a, x, y, to) => { p.u.a.value = a.texture; p.u.d.value.set(x, y); G.setRenderTarget(to); G.render(p.s, this.pc); }, w = this.w9, h = this.h9; go(this.pick, this.buf, 1 / w, 1 / h, this.g1); go(this.soft, this.g1, 2 / w, 0, this.g2); go(this.soft, this.g2, 0, 2 / h, this.g1); U.a.value = this.buf.texture; U.glow.value = this.g1.texture; U.old.value = this.old.texture; G.setRenderTarget(this.old2); G.render(this.film.s, this.pc); [this.old, this.old2] = [this.old2, this.old]; this.show.u.a.value = this.old.texture; G.setRenderTarget(null); G.render(this.show.s, this.pc);
       if (this.test.q) return; if (this.slow26) return this.slow26(dt); this.ms += (Math.min(120, dt * 1000) - this.ms) * .04; if (this.ms > 24) { this.fast = 0; if (++this.slow > 26) { this.slow = 0; if (this.q > .58) { this.q *= .86; try { localStorage.setItem('gc.runnow.q', this.q.toFixed(2)); } catch (e) { } } else if (this.shadows) this.shadows = 0; } } else { this.slow = 0; if (this.ms < 18.5 && this.q < 1 && ++this.fast > 500) { this.fast = 0; this.q = Math.min(1, this.q * 1.08); try { localStorage.setItem('gc.runnow.q', this.q.toFixed(2)); } catch (e) { } } }
     }
