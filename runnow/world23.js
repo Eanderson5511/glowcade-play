@@ -6,7 +6,7 @@
   R.HAND.hush = (p, s) => { const m = p.at('jaw', V3()), k = s === 'L' ? 1 : -1; p.handTo(s, V3(k * .03, m.y - .035, m.z + .075), V3(k, -.9, .1)); p.palm(s, V3(-.25 * k, 1, 0), V3(-k, .1, -.3)); p.curl(s, .9); };
   // the lunch bag, and what is in it
   const bag = [{ k: 'box', x: 0, y: -.05, z: 0, w: .13, h: .17, d: .08, c: '#b08a58', ao: 0 }, { k: 'box', x: 0, y: .115, z: .012, w: .13, h: .035, d: .055, c: '#9c7848', ao: 0, lean: .06 }];
-  R.PROPS.lunch23 = bag; if (R.ACT) { R.ACTG.lunch23 = [bag, [0, -.05, .03]]; R.ACTG.gun23 = [R.PROPS.gun, [0, .0, .04]]; R.ACT.gift23 = ['take', 'lunch23']; R.ACT.g_shot = ['aimback', 'gun23']; }
+  R.PROPS.lunch23 = bag; if (R.ACT) { R.ACTG.lunch23 = [bag, { R: [[-.066, .03, 0], [.25, .05, 1], [1, 0, -.15], 1, .55, 0, .75] }]; R.ACTG.gun23 = [R.PROPS.gun, { R: [[0, .012, .022], [.20, -.05, 1], [1, 0, -.2], 0, 1.35, .013] }]; R.ACT.gift23 = ['take', 'lunch23']; R.ACT.g_shot = ['aimback', 'gun23']; }
   pr.keep23 = function () { if (!this.kp23) { const p = this.kp23 = new R.Person(this.S, this.li, R.NPC.keep); p.g.visible = false; p.style = { slow: 7, sway: .5, slouch: .08 }; } return this.kp23; };
   // the parking lot: people on their way to breakfast, and two who can't stop talking
   const LOT = [['s3', 7.25, 1.1, 0], ['s4', 6.05, -1.2, 9], ['s2', 7.25, 1.0, 27], ['s5', 10.6, -.9, 16]], CHAT = [['s1', -9.2, 5.9, 1.5708], ['s4', -8.15, 5.9, -1.5708]];

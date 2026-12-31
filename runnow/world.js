@@ -3,6 +3,8 @@
 (() => {
   const R = globalThis.RN, T = globalThis.THREE; if (!T || !R.paint) return; const C = R.C, W = R.way, V3 = (x, y, z) => new T.Vector3(x, y, z), sm = x => { x = C(x, 0, 1); return x * x * (3 - 2 * x); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), a1 = V3(), a2 = V3(), a3 = V3();
   R.specOf = c => ({ ...R.CAST[c.who], ...(c.spec || {}) });
+  // eyes sit on a head that turns on a neck: look over your shoulder and they come along, so nobody looks down their own collar
+  R.neck27 = (p, l, yaw) => { const n = p.at('head', a2), dx = l.x - n.x, dz = l.z - n.z, a = C(yaw, -2.4, 2.4) * .9, c = Math.cos(a), s = Math.sin(a), k = C(Math.abs(yaw) - .5, 0, 1.2) / 1.2; l.x = n.x + dx * c + dz * s + s * .07 * k; l.z = n.z - dx * s + dz * c + c * .07 * k; l.y += .035 * k; };
   R.World = class {
     constructor(view, base, o = {}) {
       R.texBase = base + 'tex/'; this.base = base; this.o = o; this.L = new R.Look(view, { lines: o.lines || 430 }); this.li = new R.Light(); this.li.live = 1; this.st = new R.Stage(this.li); this.S = this.st.S; this.cam = this.L.cam; this.P = []; this.t = 0; this.flash = 1; this.step9 = 0;
@@ -73,7 +75,7 @@
     ev(e) { if (e.k === 'eyes') this.eyeT = 26; if (e.k === 'eat' && this.P[e.i]) this.P[e.i].bite = 0; if (e.k === 'toss' && this.P[e.i]) { this.P[e.i].tossT = 1; this.P[e.i].toss = 0; const f = this.head(this.P[e.i]), q = this.P[e.h], h = q ? this.head(q) : null; setTimeout(() => { if (this.dead) return; const d = h ? h.clone().sub(f) : V3(-Math.sin(e.a) * 1.6, .1, -Math.cos(e.a) * 1.6); for (let i = 0; i < 7; i++) this.bits.push({ x: f.x, y: f.y - .05, z: f.z, vx: d.x * 2.6 + (Math.random() - .5) * .5, vy: d.y * 2.6 + 1.7 + Math.random() * .4, vz: d.z * 2.6 + (Math.random() - .5) * .5, s: .022, a: i, l: 1.6 }); }, 260); } }
     draw(dt) { this.P.forEach(p => { if (p.g.visible) p.tick(dt); }); if (this.cop.g.visible) this.cop.tick(dt); if (this.man.g.visible) this.man.tick(dt); this.st.tick(dt, this.cam); this.L.draw(this.S, this.li, dt); }
     // where one person's eyes are: in the car, or walking
-    eye(i, yaw, pitch, dt) { const p = this.P[i], c = this.cam; if (!p) return; p.g.updateMatrixWorld(); const l = p.at('eyeL', a1), r = p.at('eyeR', a2); l.add(r).multiplyScalar(.5); l.z += .045; l.y += .015; l.applyMatrix4(p.g.matrixWorld); c.position.copy(l); const g = this.car.g.rotation; c.rotation.set(pitch + g.x * .5, yaw + g.y, g.z * .6, 'YXZ'); this.eyeAt = c.position.clone(); }
+    eye(i, yaw, pitch, dt) { const p = this.P[i], c = this.cam; if (!p) return; p.g.updateMatrixWorld(); const l = p.at('eyeL', a1), r = p.at('eyeR', a2); l.add(r).multiplyScalar(.5); l.z += .045; l.y += .015; R.neck27(p, l, yaw); l.applyMatrix4(p.g.matrixWorld); c.position.copy(l); const g = this.car.g.rotation; c.rotation.set(pitch + g.x * .5, yaw + g.y, g.z * .6, 'YXZ'); this.eyeAt = c.position.clone(); }
     end() { this.dead = 1; this.P.forEach(p => p.end()); if (this.cop) { this.cop.end(); this.man.end(); } this.st.end(); this.L.end(); }
   };
 })();

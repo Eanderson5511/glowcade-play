@@ -3,7 +3,7 @@
 (() => {
   const R = globalThis.RN, C = R.C, { el, btn } = GC, pr = R.Phone.prototype, warm0 = pr.warm;
   pr.warm = function (n = '') { warm0.call(this, n); if (!this.w19 && this.s) { this.w19 = 1; this.snd.need([...new Set(this.s.cast.map(c => c.voice)), 'cook', 'stu', 'lou', 'gw', 'gm', 'mom', 'dad'].map(w => w + 19)); } };
-  const ev0 = pr.ev5; pr.ev5 = function (e, mine) { if (e.k === 'bag19') { this.snd.play('thud', e.i === this.v.me ? [.5, 0] : this.near(e.i)); if (e.i === this.v.me) this.P.buzz(24); return 1; } return ev0.call(this, e, mine); };
+  const ev0 = pr.ev5; pr.ev5 = function (e, mine) { if (e.k === 'bag19') { this.snd.play('thud', e.i === this.v.me ? [.5, 0] : this.near(e.i)); if (e.i === this.v.me) this.P.buzz(24); this.W && this.W.act21 && this.W.act21(e.i, 'l_bag', 0); return 1; } if (e.k === 'take28') { this.snd.play('rustle', e.i === this.v.me ? [.7, 0] : this.near(e.i)); if (e.i === this.v.me) this.P.buzz(18); this.W && this.W.act21 && this.W.act21(e.i, 'd_bag', 0); return 1; } if (e.k === 'shut28') { this.W && this.W.act21 && this.W.act21(e.i, 'l_shut', 0); setTimeout(() => { this.snd.play('thud', [.8, 0]); }, 1500); return 1; } return ev0.call(this, e, mine); };
   // pick who came for you, then how you say goodbye. Everybody picks alone, and "Nobody today" is as good as any
   pr.bye19 = function (on) {
     if (!on) { if (this.by19) { this.by19.remove(); this.by19 = null; } return; } if (this.by19) return; const B = this.by19 = el('div', 'rn-ask rn-bye on'), send = (w, h) => { B.done = 1; this.P.send({ k: 'bye', w, h }); this.P.buzz(15); B.textContent = ''; B.append(el('p', '', R.BYE[w][1] ? 'They’re on their way over.' : 'Alright. More room for snacks.')); };

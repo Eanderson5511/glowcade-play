@@ -25,7 +25,7 @@
   const VS = `
 precision highp float;
 #ifdef BONES
-uniform vec4 bones[84], hw, hc4;
+uniform vec4 bones[96], hw, hc4;
 attribute vec4 bi, bw; attribute float mt; varying float vm, vh; varying vec4 vq;
 #endif
 #ifdef MORPH
@@ -142,7 +142,7 @@ void main(){
 }`;
   const white = (() => { const t = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; })(); R.white = white;
   // o: map, tint, glow, cut (0: see-through parts are speckled), shine, side, sway, bones, morph, rep
-  R.paint = (li, o = {}) => { const u = { ...li.u, map: { value: o.map || white }, tint: { value: new T.Color(...(o.tint || [1, 1, 1])) }, glow: { value: new T.Color(...(o.glow || [0, 0, 0])) }, cut: { value: o.cut ?? .5 }, shine: { value: o.shine || 0 }, us: { value: new T.Vector2(...(o.rep || [1, 1])) }, uo: { value: new T.Vector2(0, 0) }, sway: { value: o.sway || 0 }, rim: { value: o.rim || 0 }, bump: { value: o.bump ?? .012 }, alpha: { value: o.alpha ?? 1 } }; if (o.bones) { u.hw = { value: new T.Vector4(0, 0, 0, -9) }; u.hc4 = { value: new T.Vector4() }; } if (o.bones) u.bones = { value: Array.from({ length: 84 }, () => new T.Vector4()) }; if (o.morph) u.mo = { value: new T.Vector3() }; const d = {}; if (o.bones) d.BONES = 1; if (o.morph) d.MORPH = 1; if (o.blend) d.BLEND = 1; if (o.soft) d.SOFT = 1; if (o.surf && !o.bones && !o.blend && !o.soft && !o.glow) { d.SURF = 1; u.surf = { value: new T.Vector4(...o.surf) }; } const m = new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: FS, defines: d, side: o.side === 2 ? T.DoubleSide : T.FrontSide, transparent: !!o.blend, depthWrite: !o.blend }); m.o = o; return m; };
+  R.paint = (li, o = {}) => { const u = { ...li.u, map: { value: o.map || white }, tint: { value: new T.Color(...(o.tint || [1, 1, 1])) }, glow: { value: new T.Color(...(o.glow || [0, 0, 0])) }, cut: { value: o.cut ?? .5 }, shine: { value: o.shine || 0 }, us: { value: new T.Vector2(...(o.rep || [1, 1])) }, uo: { value: new T.Vector2(0, 0) }, sway: { value: o.sway || 0 }, rim: { value: o.rim || 0 }, bump: { value: o.bump ?? .012 }, alpha: { value: o.alpha ?? 1 } }; if (o.bones) { u.hw = { value: new T.Vector4(0, 0, 0, -9) }; u.hc4 = { value: new T.Vector4() }; } if (o.bones) u.bones = { value: Array.from({ length: 96 }, () => new T.Vector4()) }; if (o.morph) u.mo = { value: new T.Vector3() }; const d = {}; if (o.bones) d.BONES = 1; if (o.morph) d.MORPH = 1; if (o.blend) d.BLEND = 1; if (o.soft) d.SOFT = 1; if (o.surf && !o.bones && !o.blend && !o.soft && !o.glow) { d.SURF = 1; u.surf = { value: new T.Vector4(...o.surf) }; } const m = new T.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: FS, defines: d, side: o.side === 2 ? T.DoubleSide : T.FrontSide, transparent: !!o.blend, depthWrite: !o.blend }); m.o = o; return m; };
   // the same corners, but writing how far away they are
   const shadowOf = m => { if (m.sh9) return m.sh9; const s = new T.ShaderMaterial({ uniforms: m.uniforms, vertexShader: VS.replace('gl_Position =', 'vd = v.z; gl_Position ='), fragmentShader: 'precision highp float; varying vec2 vu; varying vec4 vc; varying float vd; uniform sampler2D map; uniform float cut; void main(){ if (texture2D(map, vu).a * vc.a < max(cut, .4)) discard; float z = clamp(-vd / 60., 0., .9999); float h = floor(z * 255.) / 255.; gl_FragColor = vec4(h, (z - h) * 255., 0., 1.); }', defines: m.defines, side: T.DoubleSide }); return m.sh9 = s; };
   R.shadowOf = shadowOf;
