@@ -142,7 +142,7 @@
     constructor(w) {
       this.w = w; const F = this.F = w.big ? FORM.big : FORM.kid, L = new P.Lump(); body(L, w, F); this.g = new T.Group(); this.in = new T.Group(); this.g.add(this.in);
       const J = [[0, F.hip, 0, -1], [0, F.chest, 0, HIP], [-F.sx, F.sh, 0, CH], [-F.sx * 1.12, F.el, 0, AL], [F.sx, F.sh, 0, CH], [F.sx * 1.12, F.el, 0, AR], [-F.hx, F.hip, 0, HIP], [-F.hx, F.kn, 0, TL], [F.hx, F.hip, 0, HIP], [F.hx, F.kn, 0, TR]]; const B = this.b = J.map(() => new T.Bone()); J.forEach((j, i) => { const u = j[3] < 0 ? [0, 0, 0] : J[j[3]]; B[i].position.set(j[0] - u[0], j[1] - u[1], j[2] - u[2]); if (j[3] >= 0) B[j[3]].add(B[i]); }); this.rest = F.hip;
-      const m = this.m = new T.SkinnedMesh(L.geo(1), P.mat()); m.add(B[0]); m.bind(new T.Skeleton(B)); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.boundingSphere = m.geometry.boundingSphere.clone(); this.in.add(m); this.in.scale.setScalar(w.size || 1); this.tall = (F.neck + F.head * 2.1) * (w.size || 1);
+      const m = this.m = new T.SkinnedMesh(L.geo(1), P.mat()); m.add(B[0]); m.bind(new T.Skeleton(B)); m.castShadow = true; m.receiveShadow = true; m.boundingSphere = m.geometry.boundingSphere.clone(); m.boundingSphere.radius = m.boundingSphere.radius * 1.9 + .8; /* wide enough for every pose; far people cost nothing */ this.in.add(m); this.in.scale.setScalar(w.size || 1); this.tall = (F.neck + F.head * 2.1) * (w.size || 1);
       const h = this.h = new T.Group(), r = this.r = F.head * (w.headk || 1); h.position.set(0, F.neck - F.chest + .012, 0); B[CH].add(h); const S = this.hs = new T.Group(); S.position.set(0, r * .9, -.006); h.add(S);
       const kid = !w.big, sk = skull(kid), HL = new P.Lump(), s = w.skin, shade = (x, y, z) => { const e = z < -.4 ? Math.exp(-((Math.abs(x) - .34) ** 2 * 22 + (y - .05) ** 2 * 30)) * .1 : 0, low = y < -.72 ? .12 : 0; return P.mix(s, P.mix(s, 0x2a0d05, .6), e + low); };
       HL.add(warp(new T.SphereGeometry(1, 48, 36), sk), shade, { s: r }); const nz = -.93 * r; // nose: a soft round button, wider where the skin is darker and the hair coily
@@ -190,6 +190,8 @@
     }
     // Something held in the right hand.
     hold(o) { if (this.held) this.b[FR].remove(this.held); this.held = o; if (o) { const F = this.F; o.position.set(F.sx * .05, F.wr - F.el - .045 * F.limb, -.02); this.b[FR].add(o); } }
+    // Two little sticks for the bells, one in each hand; without a paint they go away again.
+    sticks(mat) { if (this.st9) { for (const [b, o] of this.st9) { b.remove(o); o.geometry.dispose(); } this.st9 = null; } if (mat) this.st9 = [[FL, -1], [FR, 1]].map(([i, d]) => { const F = this.F, k = F.limb, L = new P.Lump(), z = .15 * k, y = -.12 * k; L.add(P.pipe([[0, .02 * k, -.03 * k], [0, y, z]], .0075 * k, 4, 6), 0xf4dcb4); L.add(P.ball(10, 8), 0xff5fae, { y, z, s: .024 * k }); const o = L.mesh({ mat, cast: false }); o.position.set(d * F.sx * .17, F.wr - F.el - .045 * k, 0); this.b[i].add(o); return [this.b[i], o]; }); }
     end() { this.g.parent && this.g.parent.remove(this.g); this.m.geometry.dispose(); this.tx.dispose(); }
   };
 })();
