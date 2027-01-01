@@ -148,3 +148,6 @@ body.rnon .sidepad.rnfull{position:fixed!important;inset:0!important;width:100%!
 @media (orientation:landscape) and (max-height:520px){.rn-sheet{padding-top:calc(48px*var(--z))}}
 @media (orientation:landscape){.rn[data-ph=cart] .rn-bal{left:56%}}
 .rn-tvl>:not(h1),.rn-crew{zoom:var(--z)}
+
+/* phone is the controller, laptop shows split screen */
+.rn.controller9{background:radial-gradient(120% 90% at 50% 0%,#1d2c40,#0a0e15)}.rn.controller9 .rn-view{opacity:.18}.rn.controller9 .rn-sub{bottom:calc(190px + env(safe-area-inset-bottom))}
