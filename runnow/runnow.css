@@ -151,3 +151,28 @@ body.rnon .sidepad.rnfull{position:fixed!important;inset:0!important;width:100%!
 
 /* phone is the controller, laptop shows split screen */
 .rn.controller9{background:radial-gradient(120% 90% at 50% 0%,#1d2c40,#0a0e15)}.rn.controller9 .rn-view{opacity:.18}.rn.controller9 .rn-sub{bottom:calc(190px + env(safe-area-inset-bottom))}
+
+/* retro controller: GameCube purple, PS1 gray symbols, N64 colors. No logos. */
+.rn-cbar,.rn-themes,.rn-sym{display:none}
+.rn.controller9 .rn-cbar{display:flex;position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));gap:10px;z-index:6;pointer-events:auto}
+.rn-cbtn{flex:1;min-height:64px;border-radius:18px;font-weight:900!important;font-size:17px!important;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);box-shadow:0 5px 0 rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.35)}
+.rn-cbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.rn-cbtn.trig{flex:1.25;border-radius:22px 22px 12px 12px}
+.rn.controller9 .rn-themes{display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));gap:8px;z-index:6;pointer-events:auto}
+.rn-theme{padding:10px 16px;border-radius:999px;background:rgba(20,20,28,.75);font-weight:900!important}
+.rn-theme.on{background:#ffd23a;color:#1c1204}
+.rn.controller9 .rn-sym{display:flex;position:absolute;right:18px;bottom:calc(64px + env(safe-area-inset-bottom));gap:12px;font-size:26px;font-weight:900;z-index:5}
+.sy-tri{color:#3ecf6e}.sy-cir{color:#ff5a4e}.sy-x{color:#5aa2ff}.sy-sq{color:#ff8ad8}
+.rn.theme-gc.controller9{background:radial-gradient(120% 90% at 50% 0%,#5b4bc4,#241a5e 70%,#120c33)}
+.rn.theme-gc .rn-cbtn.trig{background:linear-gradient(#8f7ff0,#4b3aa8)}
+.rn.theme-gc .rn-cbtn.pause{background:linear-gradient(#b9b3d9,#6f68a8)}
+.rn.theme-gc .rn-cbtn.start{background:linear-gradient(#ff7a5c,#d63a26)}
+.rn.theme-gc .rn-b.use.on{background:#2fbf4f!important;color:#fff!important}
+.rn.theme-ps.controller9{background:radial-gradient(120% 90% at 50% 0%,#c9c9c9,#8a8a8a 70%,#555)}
+.rn.theme-ps .rn-cbtn{background:linear-gradient(#e8e8e8,#a8a8a8);color:#222;text-shadow:none}
+.rn.theme-ps .rn-cbtn.start{background:linear-gradient(#666,#333);color:#fff}
+.rn.theme-n64.controller9{background:radial-gradient(120% 90% at 50% 0%,#d8d8d8,#9a9a9a 70%,#666)}
+.rn.theme-n64 .rn-cbtn.trig.l{background:linear-gradient(#5aa2ff,#2456c8)}
+.rn.theme-n64 .rn-cbtn.trig.r{background:linear-gradient(#3ecf6e,#159947)}
+.rn.theme-n64 .rn-cbtn.pause{background:linear-gradient(#ffd23a,#e0a800);color:#332600;text-shadow:none}
+.rn.theme-n64 .rn-cbtn.start{background:linear-gradient(#ff6b5e,#c81e1e)}
