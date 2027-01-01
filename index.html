@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en" data-page data-only data-v="f41d55891f" data-n="149" data-d="Jan 1, 12:35 PM"><head><meta charset="utf-8"><title>Glowcade</title>
+<html lang="en" data-page data-only data-v="cd2f9d5bc2" data-n="150" data-d="Jan 1, 1:15 PM"><head><meta charset="utf-8"><title>Glowcade</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#101a28"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Glowcade">
-<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="css/style.css?v=f41d55891f"><link rel="stylesheet" href="css/fast.css?v=f41d55891f"><link rel="stylesheet" href="css/smartpad.css?v=f41d55891f"></head>
+<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="css/style.css?v=cd2f9d5bc2"><link rel="stylesheet" href="css/fast.css?v=cd2f9d5bc2"><link rel="stylesheet" href="css/smartpad.css?v=cd2f9d5bc2"></head>
 <body><div id="app"><p style="color:#fff6e3;font:700 20px system-ui;text-align:center;padding:20vh 8%">Loading...</p></div>
 <script>
 // Written the old way on purpose: this has to run in the old browsers of some TVs and projectors.
@@ -19,7 +19,11 @@
 <script>
 (function(){
  var q=new URLSearchParams(location.search);
- var ultra=/Android/i.test(navigator.userAgent)&&localStorage.getItem('gc.safe')!=='0'&&!q.has('tv')&&!q.has('pad')&&!q.has('inner')&&!q.has('c');
+ var ultra=/Android/i.test(navigator.userAgent)&&localStorage.getItem('gc.safe')!=='0'&&!q.has('tv')&&!q.has('pad')&&!q.has('inner')&&!q.has('join');
+ // v150: a stale join code in an old link must not strand this phone waiting for a host.
+ // Safe mode ignores ?c=, clears it, and starts at the games (solo). Typing a code in
+ // the Join box adds &join=1, which is an explicit join and still works.
+ if(ultra&&q.has('c')){try{sessionStorage.removeItem('gc.in')}catch(e){}try{history.replaceState(null,'','./?games')}catch(e){}q.delete('c');}
  window.__GC_ULTRA=ultra;
  if(ultra){try{localStorage.setItem('gc.gfx','potato')}catch(e){}
   // Cache bust: drop old service worker + caches once per version, force fresh files.
