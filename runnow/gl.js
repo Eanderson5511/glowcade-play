@@ -125,7 +125,7 @@ void main(){
   vec3 c = b * L + S * (sp + wet * .6) * .35 + b * glow;
   { vec3 vd9 = vp - fp; float vr = length(vd9); float ca = dot(vd9 / max(vr, .001), fd);
     float cone = smoothstep(.80, .985, ca) * exp(-vr * .16) * smoothstep(0., 1.2, vr);
-    float dust = step(.965, hash(floor(vp * 7.) + floor(t * 2.))) * cone;
+    float dust = step(.965, hash(floor(vp.xz * 7.) + floor(t * 2.))) * cone;
     c += fc * (cone * .055 + dust * .10); }
   #ifdef BONES
   if (vm > 2.5) c += (amb + gnd) * pow(max(0., dot(n, normalize(e + vec3(.25, .55, .1)))), 160.) * 2.2;
