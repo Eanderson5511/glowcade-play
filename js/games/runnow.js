@@ -2,12 +2,28 @@
 'use strict';
 (() => {
   const { el } = GC, NAME = 'Mile 307', BASE = ((document.currentScript && document.currentScript.src) || '').replace(/js\/games\/[^/]*$/, '') + 'runnow/', V = '?v=' + (document.documentElement.dataset.v || 1), got = {}, phones = () => document.body.classList.contains('phones');
-  // Load in parallel, run in order: async=false scripts download together but execute in list order.
-  // Before v139 this loaded 108 files one by one, which looked frozen on Packing the car.
-  let loadNote = null;
-  const one = (f, tries) => got[f] = got[f] || new Promise((ok, no) => { const s = document.createElement('script'); s.async = false; let done = 0; const to = setTimeout(() => fail(new Error('Slow load: ' + f)), 25000); const fail = e => { if (done) return; done = 1; clearTimeout(to); delete got[f]; s.remove(); if ((tries || 0) < 1) { got[f] = null; one(f, 1).then(ok, no); } else no(e); }; s.onload = () => { if (done) return; done = 1; clearTimeout(to); if (loadNote) loadNote(); ok(); }; s.onerror = () => fail(new Error('Could not load the game')); s.src = BASE + f + '.js' + V; document.head.append(s); });
-  const all = (L, note) => { const todo = L.filter(f => !got[f]); let n = L.length - todo.length; loadNote = note ? () => note(++n, L.length) : null; if (note) note(n, L.length); GC.ahead(todo.map(f => BASE + f + '.js' + V)); return Promise.all(L.map(f => one(f))).then(r => { loadNote = null; return r; }, e => { loadNote = null; throw e; }); }, css = () => { if (document.getElementById('rncss')) return; const l = document.createElement('link'); l.id = 'rncss'; l.rel = 'stylesheet'; l.href = BASE + 'runnow.css' + V; document.head.append(l); };
-
+  // Load in parallel with fetch so progress moves, then run in order in small chunks so the screen stays alive.
+  // v139 used async=false scripts: progress only counted after execution, so a slow first file showed 0 of 108 frozen.
+  let loadP = null; const loadNotes = new Set();
+  const fetchOne = async (f, tries) => {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
+    try { const r = await fetch(BASE + f + '.js' + V, { cache: 'force-cache', signal: ctl.signal }); if (!r.ok) throw new Error('Could not load ' + f); return await r.text(); }
+    catch (e) { if ((tries || 0) < 2) return fetchOne(f, (tries || 0) + 1); throw new Error('Could not load the game. Check Wi-Fi and tap Try again.'); }
+    finally { clearTimeout(to); }
+  };
+  const all = (L, note) => {
+    if (note) loadNotes.add(note);
+    if (!loadP) loadP = (async () => {
+      let done = 0; const tell = () => loadNotes.forEach(n => { try { n(done, L.length); } catch (e) { } }); tell();
+      const texts = await Promise.all(L.map(async f => { const t = await fetchOne(f); done++; tell(); return t; }));
+      for (let i = 0; i < texts.length; i++) {
+        const s = document.createElement('script'); s.textContent = texts[i] + '\n//# sourceURL=' + L[i] + '.js'; document.head.append(s); s.remove();
+        if (i % 8 === 7) await new Promise(r => setTimeout(r, 0));
+      }
+      return texts;
+    })().catch(e => { loadP = null; throw e; });
+    return loadP.finally(() => { if (note) loadNotes.delete(note); });
+  };
   const FILES = ['text', 'text2', 'text3', 'text4', 'text5', 'text6', 'text18', 'text19', 'text20', 'gl', 'folk', 'wear', 'cast', 'kit', 'places', 'places2', 'places3', 'places4', 'move', 'beast', 'ladies', 'army', 'road', 'signs', 'car', 'take26', 'rules', 'rules2', 'rules3', 'rules4', 'jobs', 'rules6', 'rules7', 'text8', 'rules8', 'text11', 'rules9', 'rules11', 'rules12', 'rules13', 'rules14', 'text17', 'rules17', 'rules18', 'rules19', 'talk', 'rules20', 'rules21', 'text22', 'rules22', 'text23', 'rules23', 'text26', 'rules26', 'rules27', 'rules28', 'beds', 'sound', 'world', 'film', 'world2', 'world3', 'world4', 'world5', 'world6', 'world7', 'world8', 'world9', 'world11', 'world13', 'world14', 'world15', 'world16', 'world17', 'world18', 'world19', 'gait', 'gait26', 'acts27', 'world21', 'world23', 'air25', 'world26', 'world27', 'world28', 'learn', 'maker', 'phone', 'phone8', 'phone9', 'phone11', 'phone12', 'phone13', 'phone14', 'phone15', 'phone16', 'phone17', 'phone18', 'phone19', 'phone20', 'phone21', 'phone22', 'phone23', 'phone24', 'songs25', 'smooth26', 'fit26', 'tv'];
   const poster = new Image(); poster.src = BASE + 'poster.webp'; let tv = null, tvs = []; const shut = () => { if (tv) tv.end(); tv = null; tvs.forEach(t => t.end()); tvs = []; }, capId = () => GC.host && GC.host.capId ? GC.host.capId() : '', seat = id => { const p = GC.host && GC.host.players && GC.host.players.find(p => p.id === id); return p ? p.loc || '' : ''; };
   const here9 = () => { const p = GC.host && GC.host.players && GC.host.players.find(p => /^screen/.test(p.tok || '') && p.on); return p ? p.id : ''; };
