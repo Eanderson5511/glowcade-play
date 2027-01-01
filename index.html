@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en" data-page data-only data-v="1804ce820e" data-n="151" data-d="Jan 1, 1:40 PM"><head><meta charset="utf-8"><title>Glowcade</title>
+<html lang="en" data-page data-only data-v="353289a8dc" data-n="152" data-d="Jan 1, 2:52 PM"><head><meta charset="utf-8"><title>Glowcade</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#101a28"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Glowcade">
-<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="css/style.css?v=1804ce820e"><link rel="stylesheet" href="css/fast.css?v=1804ce820e"><link rel="stylesheet" href="css/smartpad.css?v=1804ce820e"></head>
+<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="css/style.css?v=353289a8dc"><link rel="stylesheet" href="css/fast.css?v=353289a8dc"><link rel="stylesheet" href="css/smartpad.css?v=353289a8dc"></head>
 <body><div id="app"><p style="color:#fff6e3;font:700 20px system-ui;text-align:center;padding:20vh 8%">Loading...</p></div>
 <script>
 // Written the old way on purpose: this has to run in the old browsers of some TVs and projectors.
@@ -19,7 +19,8 @@
 <script>
 (function(){
  var q=new URLSearchParams(location.search);
- var androidSafe=/Android/i.test(navigator.userAgent)&&localStorage.getItem('gc.safe')!=='0'&&!q.has('tv')&&!q.has('pad')&&!q.has('inner');
+ var phoneShell=(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<700));
+ var androidSafe=phoneShell&&localStorage.getItem('gc.safe')!=='0'&&!q.has('tv')&&!q.has('pad')&&!q.has('inner');
  // v151 loop guard: only a code typed in the Join box in the last 5 minutes is an
  // explicit join. A stale ?join=1&c= link (pad.js rewrote the URL on an old join)
  // must never send this phone to Joining/Waiting again. Solo lock wins too.
@@ -48,13 +49,12 @@
   var b=document.createElement('button');b.textContent='Reload Glowcade';
   b.style.cssText='background:#ffb52e;color:#1c1204;border:0;border-radius:99px;padding:14px 22px;font:800 18px system-ui';
   b.onclick=function(){location.replace('./?games&fresh='+Date.now())};d.appendChild(b);document.body.appendChild(d);}
- window.addEventListener('error',function(e){if(ultra)overlay('Safe mode is on. Tap Reload to try again.')});
- window.addEventListener('unhandledrejection',function(){if(ultra)overlay('Safe mode is on. Tap Reload to try again.')});
+ window.addEventListener('error',function(e){var a=document.getElementById('app');if(ultra&&a&&/Loading\.\.\./.test(a.textContent))overlay('Safe mode is on. Tap Reload to try again.')});
  // Watchdog: parent frame heartbeat; if boot stalls 12s, offer reload instead of frozen Loading.
  setTimeout(function(){var a=document.getElementById('app');
   if(ultra&&a&&/Loading\.\.\./.test(a.textContent)&&!a.querySelector('button'))overlay('Loading took too long. Safe mode is on.')},12000);
  var ALL=["js/art.js", "js/hold.js", "js/core.js", "js/net.js", "js/audio.js", "js/snd.js", "js/lag.js", "js/dream.js", "js/maker.js", "js/three.js", "js/gfx.js", "js/games/puddle.js", "js/games/fastmenu.js", "js/games/fastcup.js", "js/games/faststory.js", "js/games/fastcard.js", "js/games/fastpad.js", "js/games/fast.js", "js/games/runnow.js", "js/retro.js", "js/retro-more.js", "js/modstudio.js", "js/qrcode.js", "js/seats.js", "js/voice.js", "js/chat.js", "js/howto.js", "js/title.js", "js/host.js", "js/pad.js", "js/fresh.js", "js/smartpad.js", "js/start.js"];
- var SKIP=ultra?{'js/audio.js':1,'js/snd.js':1,'js/lag.js':1,'js/dream.js':1,'js/maker.js':1,'js/qrcode.js':1,'js/seats.js':1,'js/voice.js':1,'js/chat.js':1,'js/retro.js':1,'js/retro-more.js':1,'js/modstudio.js':1,'js/howto.js':1}:{};
+ var SKIP=ultra?{'js/audio.js':1,'js/snd.js':1,'js/lag.js':1,'js/dream.js':1,'js/maker.js':1,'js/qrcode.js':1,'js/seats.js':1,'js/voice.js':1,'js/chat.js':1,'js/retro.js':1,'js/retro-more.js':1,'js/modstudio.js':1,'js/howto.js':1,'js/three.js':1,'js/gfx.js':1,'js/title.js':1}:{};
  var list=ALL.filter(function(f){return !SKIP[f]});
  // safe.js stubs right after core.js
  var ci=list.indexOf('js/core.js');list.splice(ci+1,0,'js/safe.js');

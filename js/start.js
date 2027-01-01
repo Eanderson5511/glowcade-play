@@ -14,7 +14,7 @@
 
   // The page's own screens, one after the other: the title, the games, the game on phones. The phone's own Back goes through them as well.
   function begin() {
-    const root = document.getElementById('app'), at = () => history.state && history.state.v || (/[?&](games|go=)/.test(location.search) ? 'games' : 'title'), show = v => { if (v === 'games') home(); else GC.title.run(root, () => go('games')); }; let now = '';
+    const root = document.getElementById('app'), at = () => history.state && history.state.v || (window.__GC_ULTRA || /[?&](games|go=)/.test(location.search) ? 'games' : 'title'), show = v => { if (v === 'games') home(); else GC.title.run(root, () => go('games')); }; let now = '';
     const go = v => { history.pushState({ v, in: 1 }, '', v === 'title' ? './' : './?games'); if (v !== 'phones') { now = v; show(v); } else now = v; };
     GC.title.again = () => { now = 'title'; GC.title.run(root, () => go('games')); };
     // The phone's Back is one step back inside the game as well: it closes a page, pauses, and only leaves the room from its first screen.

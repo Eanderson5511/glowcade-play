@@ -181,7 +181,7 @@
       box.append(block);
     });
   }
-  function scan() {
+  function scanInner() {
     try { const stored = localStorage.getItem('gc.smartChoice'); if (stored && stored !== choice && ['smart', 'gameboy', 'classic', 'hidden'].includes(stored)) { choice = stored; document.querySelectorAll('.smart-rn,.smart-show,.smart-pl').forEach(e => e.remove()); document.querySelectorAll('.pbody .smart-head,.pbody .smart-note,.fpad .smart-head').forEach(e => e.remove()); document.querySelectorAll('[data-smart]').forEach(e => { e.dataset.smart = ''; }); document.querySelectorAll('.smart-choice-block').forEach(e => e.remove()); fireResize(); } } catch (e) {}
     applyTheme(); document.body.dataset.smartChoice = choice; document.body.classList.toggle('gb-on', gb());
     decorateSettings();
@@ -199,8 +199,24 @@
     document.querySelectorAll('.rn').forEach(decorateRunnow);
     decoratePrincess();
   }
+  // v152: scan() mutates the DOM it observes. Without a guard the observer
+  // re-triggered scan forever and froze every game on Play (stack captured in
+  // headless Chromium: scan -> MutationObserver -> scan). Disconnect while
+  // scanning, coalesce bursts, never re-enter.
+  let scanning = false, scanQueued = false, observer = null;
+  function scan() {
+    if (scanning) { scanQueued = true; return; }
+    scanning = true;
+    if (observer) observer.disconnect();
+    try { scanInner(); } finally {
+      scanning = false;
+      if (observer) observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      if (scanQueued) { scanQueued = false; setTimeout(scan, 50); }
+    }
+  }
   window.GC = window.GC || {}; GC.smartPresets = PRESETS; GC.smartSettings = settings; GC.smartChoice = () => choice; GC.setSmartChoice = setChoice; applySet(); GC.smartScan = scan;
   addEventListener('storage', scan); addEventListener('orientationchange', fireResize);
-  new MutationObserver(() => scan()).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  setInterval(scan, 700); scan();
+  let scanTimer = 0; observer = new MutationObserver(() => { if (!scanning && !scanTimer) scanTimer = setTimeout(() => { scanTimer = 0; scan(); }, 150); });
+  observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  scan();
 })();
