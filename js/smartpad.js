@@ -86,8 +86,14 @@
     }));
   }
   function decorateRunnow(rn) {
-    if (!rn.classList.contains('controller9')) { const old = rn.querySelector('.smart-rn'); if (old) old.remove(); rn.dataset.smart = ''; return; }
-    if (rn.dataset.smart) return; rn.dataset.smart = '1';
+    // TV big-screen view gets no controller. Everywhere else the smart
+    // controller shows: full screen in TV split pad mode, and as a
+    // translucent dock over the game in solo phone play.
+    if (rn.classList.contains('tv')) { const old = rn.querySelector('.smart-rn'); if (old) old.remove(); const sh = rn.querySelector('.smart-show'); if (sh) sh.remove(); rn.dataset.smart = ''; rn.classList.remove('smart-solo-on'); return; }
+    const mode = rn.classList.contains('controller9') ? 'tvpad' : 'solo';
+    if (rn.dataset.smart === mode && rn.querySelector('.smart-rn')) return;
+    rn.dataset.smart = mode;
+    rn.querySelectorAll('.smart-rn,.smart-show').forEach(e => e.remove());
     const touch = rn.querySelector('.rn-touch');
     const sendTouch = (side, x, y, ev, end) => {
       if (!touch) return; const r = touch.getBoundingClientRect(), cx = r.left + r.width * (side === 'move' ? .22 : .78), cy = r.top + r.height * .62;
@@ -96,7 +102,8 @@
     };
     const btnBy = cls => rn.querySelector('.rn-b.' + cls);
     const use = btnBy('use'), run = btnBy('run'), light = btnBy('light'), back = btnBy('back');
-    const wrap = el('div', 'smart-rn');
+    const solo = mode === 'solo';
+    const wrap = el('div', 'smart-rn' + (solo ? ' smart-solo' : ''));
     wrap.append(head('adventure', {
       aimLabel: 'L LIGHT', itemLabel: 'R RUN + USE',
       aimDown: () => light && light.click(), itemDown: ev => { proxyDown(run)(ev); proxyDown(use)(ev); }, itemUp: ev => { proxyUp(run)(ev); proxyUp(use)(ev); },
@@ -110,6 +117,14 @@
     const defs = [['RUN', run], ['USE', use], ['LIGHT', light], ['LOOK BACK', back]];
     defs.forEach(([label, target], i) => acts.append(holder(label, 'smart-act c' + i, label === 'LIGHT' ? () => target && target.click() : proxyDown(target), proxyUp(target))));
     mid.append(sticks, acts); wrap.append(mid, el('div', 'smart-note', 'Button labels adapt to your game')); rn.append(wrap);
+    if (solo) {
+      let hidden = false; try { hidden = localStorage.getItem('gc.smartSoloHide') === '1'; } catch (e) {}
+      const show = clicker('🎮 Controller', 'smart-show', () => setHidden(false));
+      const setHidden = h => { hidden = h; wrap.style.display = h ? 'none' : ''; show.style.display = h ? '' : 'none'; rn.classList.toggle('smart-solo-on', !h); try { localStorage.setItem('gc.smartSoloHide', h ? '1' : '0'); } catch (e) {} };
+      const small = wrap.querySelector('.smart-small');
+      if (small) small.append(clicker('Hide', 'smart-pill hide', () => setHidden(true)));
+      rn.append(show); setHidden(hidden);
+    } else rn.classList.remove('smart-solo-on');
   }
   function decoratePrincess() {
     const pl = document.querySelector('.plw'); if (!pl || pl.dataset.smart) return; pl.dataset.smart = '1';

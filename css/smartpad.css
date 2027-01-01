@@ -80,3 +80,36 @@ body.smart-flip .smart-trigs{flex-direction:row-reverse}
 .smart-set-row button{flex:1;min-height:52px}
 @media (max-width:380px){.smart-tab{padding:8px 7px;font-size:11px}.smart-act{min-height:64px}.smart-stick{width:min(42vw,150px)}}
 @media (min-width:700px){.smart-stick{width:min(24vw,190px)}.smart-act{min-height:92px}}
+/* Mile 307 solo phone play: smart controller dock over the game.
+   World and job card stay visible above it. Hide pill brings it back. */
+.smart-rn.smart-solo{inset:auto 0 0 0;z-index:8;max-height:58dvh;overflow:visible;pointer-events:none;padding-top:22px;background:linear-gradient(180deg,transparent,rgba(5,8,31,.52) 16%,rgba(5,8,31,.9) 46%)}
+.smart-solo .smart-head{background:transparent;padding:2px 8px;gap:5px;pointer-events:none}
+.smart-solo .smart-title,.smart-solo .smart-note{display:none}
+.smart-solo button,.smart-solo .smart-stick{pointer-events:auto}
+.smart-solo .smart-mid{display:flex;align-items:flex-end;gap:4px}
+.smart-solo .smart-sticks{flex:1.12;padding:4px 6px calc(8px + env(safe-area-inset-bottom))}
+.smart-solo .smart-stick{width:calc(min(34vw,134px)*var(--smart-stick));background:radial-gradient(circle at 50% 42%,rgba(35,42,94,.88),rgba(7,10,36,.88) 68%)}
+.smart-solo .smart-acts{flex:1;padding:4px 10px calc(10px + env(safe-area-inset-bottom))}
+.smart-solo .smart-act{min-height:calc(56px*var(--smart-scale))}
+.smart-solo .smart-tab,.smart-solo .smart-trig,.smart-solo .smart-pill{padding:calc(7px*var(--smart-scale)) calc(10px*var(--smart-scale))}
+.smart-show{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:9;border:2px solid var(--smart-cyan);background:linear-gradient(180deg,#141b4d,#090d2b);color:#fff;border-radius:999px;padding:12px 18px;font-weight:900;font-size:15px;letter-spacing:.03em;box-shadow:0 0 16px rgba(25,232,255,.55),inset 0 1px 0 rgba(255,255,255,.3);touch-action:none;-webkit-tap-highlight-color:transparent;font-family:Figtree,system-ui,sans-serif}
+/* Old buttons the dock replaces, and game prompts lifted above the dock */
+.rn.smart-solo-on .rn-b.run,.rn.smart-solo-on .rn-b.light,.rn.smart-solo-on .rn-b.back{display:none!important}
+.rn.smart-solo-on .rn-sub{bottom:calc(56dvh + env(safe-area-inset-bottom))}
+.rn.smart-solo-on .rn-b.use{bottom:calc(56dvh + 6px + env(safe-area-inset-bottom))}
+.rn.smart-solo-on .rn-b.job{bottom:calc(56dvh + 88px + env(safe-area-inset-bottom))!important}
+.rn.smart-solo-on .rn-b.eat{bottom:calc(56dvh + 6px + env(safe-area-inset-bottom))}
+.rn.smart-solo-on .rn-b.toss{bottom:calc(56dvh + 88px + env(safe-area-inset-bottom))}
+/* Menus, questions and lobby keep the whole screen */
+.rn:has(.rn-ask.on) .smart-solo,.rn:has(.rn-over.on) .smart-solo,.rn[data-ph=crew] .smart-solo,.rn.scene .smart-solo{display:none!important}
+@media (orientation:landscape){
+ .smart-rn.smart-solo{max-height:72dvh;padding-top:14px}
+ .smart-solo .smart-tabs{display:none}
+ .smart-solo .smart-head{flex-direction:row;align-items:center}
+ .smart-solo .smart-trigs{flex:1}
+ .smart-solo .smart-stick{width:calc(min(27vh,112px)*var(--smart-stick))}
+ .smart-solo .smart-act{min-height:calc(42px*var(--smart-scale))}
+ .rn.smart-solo-on .rn-sub{bottom:calc(64dvh + env(safe-area-inset-bottom));left:16%;right:16%}
+ .rn.smart-solo-on .rn-b.use{bottom:calc(64dvh + 4px + env(safe-area-inset-bottom))}
+ .rn.smart-solo-on .rn-b.job{bottom:calc(64dvh + 80px + env(safe-area-inset-bottom))!important}
+}
