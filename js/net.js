@@ -80,7 +80,7 @@
   let tick = Date.now(); setInterval(() => { const t = Date.now(), late = t - tick - 1000; tick = t; for (const p of [...hub.pads.values()]) { if (late > 400) p.seen += late; if (t - p.seen > 7000) p.line.close(); } }, 1000);
 
   // ---------- looks like a WebSocket to core.js ----------
-  const known = new Set(), FAR = new URLSearchParams(location.search).has('far'), near = c => { if (FAR) return null; for (const w of [window, parent, ...Array.from({ length: parent.length }, (_, i) => parent[i])]) try { if (w !== window && w.GC && w.GC.hub && w.GC.hub.code === c) return w.GC.hub; } catch (e) { } return null; };
+  const known = new Set(), FAR = new URLSearchParams(location.search).has('far'), near = c => { if (FAR) return null; for (const w of [window, parent, ...Array.from({ length: parent.length }, (_, i) => parent[i])]) try { if ((w !== window || window.__GC_ULTRA) && w.GC && w.GC.hub && w.GC.hub.code === c && w.GC.hub.sock) return w.GC.hub; } catch (e) { } return null; };
   class Sock {
     constructor() { this.readyState = 0; setTimeout(() => { if (this.readyState) return; this.readyState = 1; this.onopen && this.onopen(); }, 0); }
     get bufferedAmount() { return this.line ? this.line.busy : 0; }

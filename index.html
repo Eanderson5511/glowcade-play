@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en" data-page data-only data-v="cd2f9d5bc2" data-n="150" data-d="Jan 1, 1:15 PM"><head><meta charset="utf-8"><title>Glowcade</title>
+<html lang="en" data-page data-only data-v="1804ce820e" data-n="151" data-d="Jan 1, 1:40 PM"><head><meta charset="utf-8"><title>Glowcade</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#101a28"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Glowcade">
-<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="css/style.css?v=cd2f9d5bc2"><link rel="stylesheet" href="css/fast.css?v=cd2f9d5bc2"><link rel="stylesheet" href="css/smartpad.css?v=cd2f9d5bc2"></head>
+<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="css/style.css?v=1804ce820e"><link rel="stylesheet" href="css/fast.css?v=1804ce820e"><link rel="stylesheet" href="css/smartpad.css?v=1804ce820e"></head>
 <body><div id="app"><p style="color:#fff6e3;font:700 20px system-ui;text-align:center;padding:20vh 8%">Loading...</p></div>
 <script>
 // Written the old way on purpose: this has to run in the old browsers of some TVs and projectors.
@@ -19,11 +19,22 @@
 <script>
 (function(){
  var q=new URLSearchParams(location.search);
- var ultra=/Android/i.test(navigator.userAgent)&&localStorage.getItem('gc.safe')!=='0'&&!q.has('tv')&&!q.has('pad')&&!q.has('inner')&&!q.has('join');
- // v150: a stale join code in an old link must not strand this phone waiting for a host.
- // Safe mode ignores ?c=, clears it, and starts at the games (solo). Typing a code in
- // the Join box adds &join=1, which is an explicit join and still works.
- if(ultra&&q.has('c')){try{sessionStorage.removeItem('gc.in')}catch(e){}try{history.replaceState(null,'','./?games')}catch(e){}q.delete('c');}
+ var androidSafe=/Android/i.test(navigator.userAgent)&&localStorage.getItem('gc.safe')!=='0'&&!q.has('tv')&&!q.has('pad')&&!q.has('inner');
+ // v151 loop guard: only a code typed in the Join box in the last 5 minutes is an
+ // explicit join. A stale ?join=1&c= link (pad.js rewrote the URL on an old join)
+ // must never send this phone to Joining/Waiting again. Solo lock wins too.
+ var typed=false;try{var tj=JSON.parse(sessionStorage.getItem('gc.joinTyped')||'null');
+  typed=!!(tj&&tj.c&&tj.c===(q.get('c')||'').toUpperCase()&&Date.now()-tj.t<300000);}catch(e){}
+ var soloLock=false;try{soloLock=sessionStorage.getItem('gc.soloLock')==='1'||q.has('solo')}catch(e){}
+ if(androidSafe&&(q.has('c')||q.has('join'))&&(!typed||soloLock)){
+  try{var lp=JSON.parse(sessionStorage.getItem('gc.loop')||'{"n":0,"t":0}');
+   if(Date.now()-lp.t>120000)lp={n:0,t:Date.now()};lp.n++;lp.t=Date.now();
+   sessionStorage.setItem('gc.loop',JSON.stringify(lp));}catch(e){}
+  try{sessionStorage.removeItem('gc.in');sessionStorage.removeItem('gc.joinTyped');
+   sessionStorage.setItem('gc.soloLock','1')}catch(e){}
+  try{history.replaceState(null,'','./?games&solo=1')}catch(e){}
+  q.delete('c');q.delete('join');}
+ var ultra=androidSafe&&!(q.has('join')&&typed&&!soloLock);
  window.__GC_ULTRA=ultra;
  if(ultra){try{localStorage.setItem('gc.gfx','potato')}catch(e){}
   // Cache bust: drop old service worker + caches once per version, force fresh files.
