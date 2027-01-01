@@ -247,3 +247,6 @@ body:has(.smart-solo-on) .pz9,body:has(.smart-panel) .pz9,body:has(.controller9)
  .host .ui.lobby>.joinbox{width:min(calc(var(--u)*42),88vw);max-width:88vw}
  .host .joinbox .code,.host .joinbox .code.five{font-size:calc(var(--u)*5.4)}
 }
+.howto .loadnote{font-weight:800;opacity:.85;margin-top:calc(var(--u)*2)}
+.howto .backgames{margin-top:calc(var(--u)*2);background:rgba(255,246,227,.16);font-weight:700;padding:14px 26px;border-radius:99px;font-size:17px;min-height:48px}
+.pad .acts button:disabled{opacity:.65}
