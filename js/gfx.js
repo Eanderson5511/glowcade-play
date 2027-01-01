@@ -12,7 +12,7 @@
     arcade: { exposure: 1.05, sky: [0x6a58c8, 0xc78fe6, 0xffc4dc], sun: 0xfff0d0, fog: 0xe8d4f5, env: .5 },
   };
   const TIERS = {
-    potato: { px: .75, shadow: 0, tex: 64, parts: 60, shafts: 0, aniso: 1, env: 0 },
+    potato: { px: .6, shadow: 0, tex: 32, parts: 24, shafts: 0, aniso: 1, env: 0 },
     low: { px: 1, shadow: 512, tex: 128, parts: 300, shafts: 2, aniso: 1, env: 0 },
     medium: { px: 1.5, shadow: 1024, tex: 256, parts: 1200, shafts: 6, aniso: 4, env: 128 },
     high: { px: 1.75, shadow: 2048, tex: 256, parts: 3500, shafts: 12, aniso: 8, env: 256 },
@@ -25,12 +25,13 @@
       const q = new URLSearchParams(location.search).get('gfx');
       if (TIERS[q]) return q;
       const saved = localStorage.getItem('gc.gfx');
-      if (TIERS[saved] && !(phone && /Android/i.test(ua) && (saved === 'medium' || saved === 'high'))) return saved;
+      if (/Android/i.test(ua) && localStorage.getItem('gc.safe') !== '0') return 'potato'; // v148 safe mode default Android
+      if (TIERS[saved]) return saved;
     } catch (e) { }
     if (!phone) return 'high';
     if (/iPhone|iPad/i.test(ua)) return 'medium';
     const mem = navigator.deviceMemory || 0, cores = navigator.hardwareConcurrency || 4;
-    return 'low'; // Android phones start smooth, watcher can only step down
+    return 'potato';
   };
   const G = { moods: MOODS, tiers: TIERS, tier: guess(), reduced, phone };
   G.caps = () => TIERS[G.tier];
@@ -382,7 +383,7 @@
       vigCache[key] = v;
     }
     g.drawImage(v, 0, 0, w, h);
-    if (G.tier !== 'low') G.noise2d(g, w, h, .035);
+    if (G.tier === 'medium' || G.tier === 'high') G.noise2d(g, w, h, .035);
   };
   G.softCard2d = (g, x, y, w, h, r = 22) => {
     g.fillStyle = 'rgba(30,24,80,.12)';
