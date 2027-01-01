@@ -19,7 +19,7 @@
       const texts = await Promise.all(L.map(async f => { const t = await fetchOne(f); done++; tell(); return t; }));
       for (let i = 0; i < texts.length; i++) {
         const s = document.createElement('script'); s.textContent = texts[i] + '\n//# sourceURL=' + L[i] + '.js'; document.head.append(s); s.remove();
-        await new Promise(r => setTimeout(r, 0)); // v148 yield every file, Back stays tappable
+        await new Promise(r => { const t0 = performance.now(); const step = () => performance.now() - t0 >= 8 || !window.requestIdleCallback ? r() : requestIdleCallback(step, { timeout: 50 }); step(); }); // v149 8ms time-slice
       }
       return texts;
     })().catch(e => { loadP = null; throw e; });

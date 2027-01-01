@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en" data-page data-only data-v="acc68b2e5d" data-n="148" data-d="Jan 1, 12:20 PM"><head><meta charset="utf-8"><title>Glowcade</title>
+<html lang="en" data-page data-only data-v="f41d55891f" data-n="149" data-d="Jan 1, 12:35 PM"><head><meta charset="utf-8"><title>Glowcade</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#101a28"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Glowcade">
-<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="css/style.css?v=acc68b2e5d"><link rel="stylesheet" href="css/fast.css?v=acc68b2e5d"><link rel="stylesheet" href="css/smartpad.css?v=acc68b2e5d"></head>
+<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="css/style.css?v=f41d55891f"><link rel="stylesheet" href="css/fast.css?v=f41d55891f"><link rel="stylesheet" href="css/smartpad.css?v=f41d55891f"></head>
 <body><div id="app"><p style="color:#fff6e3;font:700 20px system-ui;text-align:center;padding:20vh 8%">Loading...</p></div>
 <script>
 // Written the old way on purpose: this has to run in the old browsers of some TVs and projectors.
@@ -10,10 +10,44 @@
 (function () { function at(n) { n = Math.trunc(n) || 0; if (n < 0) n += this.length; return n < 0 || n >= this.length ? undefined : this[n]; } var L = [Array.prototype, String.prototype], T = window.Uint8Array && Object.getPrototypeOf(Uint8Array.prototype); if (T) L.push(T); for (var i = 0; i < L.length; i++) if (!L[i].at) Object.defineProperty(L[i], 'at', { value: at, writable: true, configurable: true }); if (!String.prototype.replaceAll) Object.defineProperty(String.prototype, 'replaceAll', { value: function (a, b) { return a instanceof RegExp ? this.replace(a, b) : typeof b === 'function' ? this.replace(new RegExp(String(a).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), b) : this.split(a).join(b); }, writable: true, configurable: true }); if (!Object.hasOwn) Object.hasOwn = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); }; })();
 (function () { var bad = ''; try { new Function('var a = {}; return a?.b ?? 1; class A { x = 1 }')(); } catch (e) { bad = 'old'; } if (!bad && !window.WebGL2RenderingContext) bad = '3d'; if (!bad) return; var d = document.createElement('div'); d.setAttribute('style', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:99;background:#101a28;color:#fff6e3;font:600 28px/1.4 sans-serif;text-align:center;padding:12% 8%'); d.innerHTML = '<b style="font-size:1.6em;color:#ffb52e">Glowcade needs a newer browser</b><br><br>' + (bad === 'old' ? 'This screen\u2019s browser is too old to run the games.' : 'This screen\u2019s browser cannot draw 3D games.') + '<br>Connect a laptop to this screen, or cast a phone to it and open the same address there.'; document.body.appendChild(d); if (bad === '3d') setTimeout(function () { d.parentNode && d.parentNode.removeChild(d); }, 9000); })();
 </script>
-<script src="js/art.js?v=acc68b2e5d"></script><script src="js/hold.js?v=acc68b2e5d"></script><script src="js/core.js?v=acc68b2e5d"></script><script src="js/net.js?v=acc68b2e5d"></script><script src="js/audio.js?v=acc68b2e5d"></script><script src="js/snd.js?v=acc68b2e5d"></script><script src="js/lag.js?v=acc68b2e5d"></script>
-<script src="js/dream.js?v=acc68b2e5d"></script><script src="js/maker.js?v=acc68b2e5d"></script>
-<script src="js/three.js?v=acc68b2e5d"></script>
-<script src="js/gfx.js?v=acc68b2e5d"></script>
-<script src="js/games/puddle.js?v=acc68b2e5d"></script><script src="js/games/fastmenu.js?v=acc68b2e5d"></script><script src="js/games/fastcup.js?v=acc68b2e5d"></script><script src="js/games/faststory.js?v=acc68b2e5d"></script><script src="js/games/fastcard.js?v=acc68b2e5d"></script><script src="js/games/fastpad.js?v=acc68b2e5d"></script><script src="js/games/fast.js?v=acc68b2e5d"></script><script src="js/games/runnow.js?v=acc68b2e5d"></script>
-<script src="js/retro.js?v=acc68b2e5d"></script><script src="js/retro-more.js?v=acc68b2e5d"></script><script src="js/modstudio.js?v=acc68b2e5d"></script><script src="js/qrcode.js?v=acc68b2e5d"></script><script src="js/seats.js?v=acc68b2e5d"></script><script src="js/voice.js?v=acc68b2e5d"></script><script src="js/chat.js?v=acc68b2e5d"></script><script src="js/howto.js?v=acc68b2e5d"></script><script src="js/title.js?v=acc68b2e5d"></script><script src="js/host.js?v=acc68b2e5d"></script><script src="js/pad.js?v=acc68b2e5d"></script><script src="js/fresh.js?v=acc68b2e5d"></script><script src="js/smartpad.js?v=acc68b2e5d"></script><script src="js/start.js?v=acc68b2e5d"></script>
-</body></html>
+
+
+
+
+
+
+<script>
+(function(){
+ var q=new URLSearchParams(location.search);
+ var ultra=/Android/i.test(navigator.userAgent)&&localStorage.getItem('gc.safe')!=='0'&&!q.has('tv')&&!q.has('pad')&&!q.has('inner')&&!q.has('c');
+ window.__GC_ULTRA=ultra;
+ if(ultra){try{localStorage.setItem('gc.gfx','potato')}catch(e){}
+  // Cache bust: drop old service worker + caches once per version, force fresh files.
+  try{var k='gc.bust.'+document.documentElement.dataset.v;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');
+   if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){});
+   if(window.caches)caches.keys().then(function(ks){ks.forEach(function(c){if(/^glowcade-/.test(c))caches.delete(c)})}).catch(function(){});}}catch(e){}}
+ var shown=false;
+ function overlay(msg){if(shown)return;shown=true;var d=document.createElement('div');
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:#101a28;color:#fff6e3;font:700 20px system-ui;text-align:center;padding:18vh 8%';
+  d.innerHTML='<div style="font-size:28px;color:#ffb52e">Glowcade hit a bump</div><p>'+msg+'</p>';
+  var b=document.createElement('button');b.textContent='Reload Glowcade';
+  b.style.cssText='background:#ffb52e;color:#1c1204;border:0;border-radius:99px;padding:14px 22px;font:800 18px system-ui';
+  b.onclick=function(){location.replace('./?games&fresh='+Date.now())};d.appendChild(b);document.body.appendChild(d);}
+ window.addEventListener('error',function(e){if(ultra)overlay('Safe mode is on. Tap Reload to try again.')});
+ window.addEventListener('unhandledrejection',function(){if(ultra)overlay('Safe mode is on. Tap Reload to try again.')});
+ // Watchdog: parent frame heartbeat; if boot stalls 12s, offer reload instead of frozen Loading.
+ setTimeout(function(){var a=document.getElementById('app');
+  if(ultra&&a&&/Loading\.\.\./.test(a.textContent)&&!a.querySelector('button'))overlay('Loading took too long. Safe mode is on.')},12000);
+ var ALL=["js/art.js", "js/hold.js", "js/core.js", "js/net.js", "js/audio.js", "js/snd.js", "js/lag.js", "js/dream.js", "js/maker.js", "js/three.js", "js/gfx.js", "js/games/puddle.js", "js/games/fastmenu.js", "js/games/fastcup.js", "js/games/faststory.js", "js/games/fastcard.js", "js/games/fastpad.js", "js/games/fast.js", "js/games/runnow.js", "js/retro.js", "js/retro-more.js", "js/modstudio.js", "js/qrcode.js", "js/seats.js", "js/voice.js", "js/chat.js", "js/howto.js", "js/title.js", "js/host.js", "js/pad.js", "js/fresh.js", "js/smartpad.js", "js/start.js"];
+ var SKIP=ultra?{'js/audio.js':1,'js/snd.js':1,'js/lag.js':1,'js/dream.js':1,'js/maker.js':1,'js/qrcode.js':1,'js/seats.js':1,'js/voice.js':1,'js/chat.js':1,'js/retro.js':1,'js/retro-more.js':1,'js/modstudio.js':1,'js/howto.js':1}:{};
+ var list=ALL.filter(function(f){return !SKIP[f]});
+ // safe.js stubs right after core.js
+ var ci=list.indexOf('js/core.js');list.splice(ci+1,0,'js/safe.js');
+ var i=0;
+ function idle(cb){if(window.requestIdleCallback)requestIdleCallback(cb,{timeout:60});else setTimeout(cb,0)}
+ function next(){if(i>=list.length)return;var f=list[i++];var sc=document.createElement('script');
+  sc.src=f+'?v='+document.documentElement.dataset.v+(ultra?'&fresh=1':'');
+  sc.onload=function(){idle(next)};sc.onerror=function(){overlay('A file did not load: '+f)};document.head.appendChild(sc)}
+ idle(next);
+})();
+</script></body></html>
