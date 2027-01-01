@@ -20,7 +20,7 @@
     const humans = st.g.p.map((p, i) => i).filter(i => !st.g.p[i].bot && !st.g.p[i].gone).slice(0, 4), list = humans.length ? humans : [0];
     while (tvs.length < list.length) { const t = new RN.TV(st.g, BASE); t.fit9 = () => {}; t.box.style.zIndex = 55; t.box.style.border = '2px solid #000'; if (t.snd) t.snd.vol = tvs.length ? 0 : t.snd.vol; tvs.push(t); }
     while (tvs.length > list.length) tvs.pop().end();
-    const dir = GC.host.splitDir || (innerWidth >= innerHeight ? 'side' : 'stack'), n = list.length, cols = n === 1 ? 1 : dir === 'side' ? (n <= 2 ? n : 2) : 1, rows = Math.ceil(n / cols);
+    if (GC.gfx && list.length > 1) GC.gfx.setTier('low'); const dir = GC.host.splitDir || (innerWidth >= innerHeight ? 'side' : 'stack'), n = list.length, cols = n === 1 ? 1 : dir === 'side' ? (n <= 2 ? n : 2) : 1, rows = Math.ceil(n / cols);
     tvs.forEach((t, k) => { t.only = list[k]; const col = k % cols, row = Math.floor(k / cols); Object.assign(t.box.style, { left: (col * 100 / cols) + '%', top: 'calc((100dvh - 84px) * ' + (row / rows) + ')', width: (100 / cols) + '%', height: 'calc((100dvh - 84px) / ' + rows + ')' }); t.see(); });
     if (window.RN_TEST) window.rnTVs = tvs;
   };
