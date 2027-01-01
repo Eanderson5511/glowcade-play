@@ -45,4 +45,15 @@
     return threeP;
   };
   GC.ultra = true;
+  GC.iosLight = !!window.__GC_IOS_LIGHT;
+  // v153 iOS memory watchdog: Safari kills the tab ("problem repeatedly occurred")
+  // when GPU memory spikes. On pressure signals, drop graphics to potato and
+  // shrink every live canvas backing store; games' own size() refits next frame.
+  if (GC.iosLight) {
+    const shed = () => { try { if (GC.gfx && GC.gfx.smooth) GC.gfx.smooth(); } catch (e) { }
+      document.querySelectorAll('canvas').forEach(c => { if (c.width > 900 || c.height > 1400) { c.width = Math.min(c.width, 900); c.height = Math.min(c.height, 1400); } }); };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) shed(); });
+    window.addEventListener('pagehide', shed);
+    if (performance && performance.memory) setInterval(() => { const m = performance.memory; if (m.usedJSHeapSize > .8 * m.jsHeapSizeLimit) shed(); }, 5000);
+  }
 })();

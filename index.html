@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en" data-page data-only data-v="353289a8dc" data-n="152" data-d="Jan 1, 2:52 PM"><head><meta charset="utf-8"><title>Glowcade</title>
+<html lang="en" data-page data-only data-v="a496a2140e" data-n="153" data-d="Jan 1, 3:35 PM"><head><meta charset="utf-8"><title>Glowcade</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#101a28"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Glowcade">
-<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="css/style.css?v=353289a8dc"><link rel="stylesheet" href="css/fast.css?v=353289a8dc"><link rel="stylesheet" href="css/smartpad.css?v=353289a8dc"></head>
+<meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png"><link rel="stylesheet" href="css/style.css?v=a496a2140e"><link rel="stylesheet" href="css/fast.css?v=a496a2140e"><link rel="stylesheet" href="css/smartpad.css?v=a496a2140e"></head>
 <body><div id="app"><p style="color:#fff6e3;font:700 20px system-ui;text-align:center;padding:20vh 8%">Loading...</p></div>
 <script>
 // Written the old way on purpose: this has to run in the old browsers of some TVs and projectors.
@@ -35,6 +35,8 @@
    sessionStorage.setItem('gc.soloLock','1')}catch(e){}
   try{history.replaceState(null,'','./?games&solo=1')}catch(e){}
   q.delete('c');q.delete('join');}
+ var iosLight=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ window.__GC_IOS_LIGHT=iosLight&&localStorage.getItem('gc.safe')!=='0';
  var ultra=androidSafe&&!(q.has('join')&&typed&&!soloLock);
  window.__GC_ULTRA=ultra;
  if(ultra){try{localStorage.setItem('gc.gfx','potato')}catch(e){}
