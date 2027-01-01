@@ -250,3 +250,8 @@ body:has(.smart-solo-on) .pz9,body:has(.smart-panel) .pz9,body:has(.controller9)
 .howto .loadnote{font-weight:800;opacity:.85;margin-top:calc(var(--u)*2)}
 .howto .backgames{margin-top:calc(var(--u)*2);background:rgba(255,246,227,.16);font-weight:700;padding:14px 26px;border-radius:99px;font-size:17px;min-height:48px}
 .pad .acts button:disabled{opacity:.65}
+
+/* v147 Packing recovery + one Pause */
+.rnback{min-height:48px;padding:12px 22px;border-radius:99px;background:rgba(255,246,227,.16);font-weight:800}
+body:has(.pz9) .ptop .pzb{display:none!important}
+.ptop{padding-right:calc(12px + env(safe-area-inset-right))}
