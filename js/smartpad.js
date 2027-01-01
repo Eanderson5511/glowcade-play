@@ -9,6 +9,7 @@
   };
   const THEMES = [['neon', 'Neon'], ['gc', 'GameCube'], ['ps', 'PS1'], ['n64', 'N64']];
   let theme = 'neon'; try { theme = localStorage.getItem('gc.smartTheme') || localStorage.getItem('gc.theme307') || 'neon'; if (theme === 'gc' || theme === 'ps' || theme === 'n64') {} else theme = 'neon'; } catch (e) {}
+  let choice = 'smart'; try { choice = localStorage.getItem('gc.smartChoice') || 'smart'; if (!['smart', 'classic', 'hidden'].includes(choice)) choice = 'smart'; } catch (e) {}
   const applyTheme = () => { document.body.dataset.smartTheme = theme; document.querySelectorAll('.smart-theme').forEach(b => b.textContent = 'Theme: ' + (THEMES.find(t => t[0] === theme) || THEMES[0])[1]); };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const lit = (e, on) => e.classList.toggle('smart-lit', !!on);
@@ -133,14 +134,54 @@
     wrap.append(head('princess', { aimDown: click('.pl-b.mag'), itemDown: click('.pl-b.bag'), map: click('.pl-b.kmp'), start: () => { const g = pl.querySelector('.pl-go'); if (g) g.click(); else resume(); } }));
     pl.append(wrap);
   }
+  function setChoice(c) {
+    choice = c;
+    try { localStorage.setItem('gc.smartChoice', c); if (c === 'smart') localStorage.setItem('gc.smartSoloHide', '0'); } catch (e) {}
+    document.body.dataset.smartChoice = c;
+    document.querySelectorAll('.smart-rn,.smart-show,.smart-pl').forEach(e => e.remove());
+    document.querySelectorAll('.pbody .smart-head,.pbody .smart-note,.fpad .smart-head').forEach(e => e.remove());
+    document.querySelectorAll('[data-smart]').forEach(e => { e.dataset.smart = ''; });
+    document.querySelectorAll('.rn').forEach(r => r.classList.remove('smart-solo-on'));
+    document.querySelectorAll('.smart-choice-block').forEach(e => e.remove());
+    scan();
+  }
+  // Controller choice inside the in-game pause Settings screen.
+  function decorateSettings() {
+    document.querySelectorAll('.h9c.wide .h9s').forEach(box => {
+      if (box.querySelector('.smart-choice-block')) return;
+      const seg = (label, opts, cur, fn) => {
+        const row = el('div', 'smart-choice-row'); row.append(el('b', '', label));
+        const g = el('div', 'smart-choice-seg');
+        for (const [k, t] of opts) { const b = clicker(t, 'smart-choice-btn' + (k === cur ? ' on' : ''), () => fn(k)); b.setAttribute('aria-pressed', k === cur); g.append(b); }
+        row.append(g); return row;
+      };
+      const block = el('div', 'smart-choice-block');
+      block.append(
+        seg('Controller', [['smart', 'Smart'], ['classic', 'Classic'], ['hidden', 'Hidden']], choice, setChoice),
+        seg('Controller theme', THEMES, theme, k => { theme = k; try { localStorage.setItem('gc.smartTheme', theme); if (theme !== 'neon') localStorage.setItem('gc.theme307', theme); } catch (e) {} applyTheme(); document.querySelectorAll('.rn').forEach(r => { r.classList.remove('theme-gc', 'theme-ps', 'theme-n64'); if (theme !== 'neon') r.classList.add('theme-' + theme); }); document.querySelectorAll('.smart-choice-block').forEach(e => e.remove()); scan(); }),
+        clicker('⚙ Controller size settings', 'smart-pill set', settings)
+      );
+      box.append(block);
+    });
+  }
   function scan() {
-    applyTheme();
+    applyTheme(); document.body.dataset.smartChoice = choice;
+    decorateSettings();
+    if (choice === 'classic') return;
+    if (choice === 'hidden') {
+      // No controller on screen. A small pill brings Smart back.
+      document.querySelectorAll('.rn:not(.tv)').forEach(rn => {
+        if (rn.querySelector('.smart-show')) return;
+        rn.append(clicker('🎮 Controller', 'smart-show', () => setChoice('smart')));
+      });
+      return;
+    }
     document.querySelectorAll('.pbody.v-stick,.pbody.v-one').forEach(decorateGeneric);
     document.querySelectorAll('.pbody.v-race').forEach(decorateRace);
     document.querySelectorAll('.rn').forEach(decorateRunnow);
     decoratePrincess();
   }
-  window.GC = window.GC || {}; GC.smartPresets = PRESETS; GC.smartSettings = settings; applySet(); GC.smartScan = scan;
+  window.GC = window.GC || {}; GC.smartPresets = PRESETS; GC.smartSettings = settings; GC.smartChoice = () => choice; GC.setSmartChoice = setChoice; applySet(); GC.smartScan = scan;
   new MutationObserver(() => scan()).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   setInterval(scan, 700); scan();
 })();

@@ -113,3 +113,13 @@ body.smart-flip .smart-trigs{flex-direction:row-reverse}
  .rn.smart-solo-on .rn-b.use{bottom:calc(64dvh + 4px + env(safe-area-inset-bottom))}
  .rn.smart-solo-on .rn-b.job{bottom:calc(64dvh + 80px + env(safe-area-inset-bottom))!important}
 }
+/* Controller choice in pause Settings */
+.smart-choice-block{display:flex;flex-direction:column;gap:12px;margin-top:14px;padding:14px;border:2px solid rgba(25,232,255,.4);border-radius:18px;background:linear-gradient(180deg,rgba(20,27,77,.9),rgba(7,10,36,.92));color:#fff;font-family:Figtree,system-ui,sans-serif}
+.smart-choice-row{display:flex;flex-direction:column;gap:7px}
+.smart-choice-row>b{font-weight:900;letter-spacing:.03em}
+.smart-choice-seg{display:flex;gap:7px;flex-wrap:wrap}
+.smart-choice-btn{flex:1;min-height:48px;border:2px solid rgba(25,232,255,.35);background:linear-gradient(180deg,#141b4d,#090d2b);color:#dfe9ff;border-radius:14px;padding:10px 8px;font-weight:900;font-size:14px;touch-action:none;-webkit-tap-highlight-color:transparent}
+.smart-choice-btn.on{border-color:var(--smart-cyan);color:#fff;background:linear-gradient(180deg,#123a6e,#0a1d4d);box-shadow:0 0 16px var(--smart-cyan),inset 0 0 14px rgba(25,232,255,.45)}
+.smart-choice-block .smart-pill{align-self:flex-start}
+/* Hidden choice: old controller buttons go too, pill brings Smart back */
+body[data-smart-choice=hidden] .rn:not(.tv) .rn-b.run,body[data-smart-choice=hidden] .rn:not(.tv) .rn-b.light,body[data-smart-choice=hidden] .rn:not(.tv) .rn-b.back{display:none!important}
