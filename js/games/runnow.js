@@ -5,6 +5,7 @@
   // Load in parallel with fetch so progress moves, then run in order in small chunks so the screen stays alive.
   // v139 used async=false scripts: progress only counted after execution, so a slow first file showed 0 of 108 frozen.
   let loadP = null; const loadNotes = new Set();
+  const css = () => { if (document.getElementById('rncss')) return; const l = document.createElement('link'); l.id = 'rncss'; l.rel = 'stylesheet'; l.href = BASE + 'runnow.css' + V; document.head.append(l); };
   const fetchOne = async (f, tries) => {
     const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
     try { const r = await fetch(BASE + f + '.js' + V, { cache: 'force-cache', signal: ctl.signal }); if (!r.ok) throw new Error('Could not load ' + f); return await r.text(); }
