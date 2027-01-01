@@ -24,12 +24,12 @@
   const holder = (label, cls, down, up) => pressable(el('button', cls, label), down, up);
   const SET0 = { scale: 1, stick: 1, gap: 1, glow: 1, flip: 0 };
   let set = { ...SET0 }; try { set = { ...SET0, ...JSON.parse(localStorage.getItem('gc.smartSet') || '{}') }; } catch (e) {}
-  const applySet = () => { const r = document.documentElement.style; r.setProperty('--smart-scale', set.scale); r.setProperty('--smart-stick', set.stick); r.setProperty('--smart-gap', set.gap); r.setProperty('--smart-glow', set.glow); document.body.classList.toggle('smart-flip', !!set.flip); try { localStorage.setItem('gc.smartSet', JSON.stringify(set)); } catch (e) {} };
+  const applySet = () => { const cl=(v,a,b)=>Math.max(a,Math.min(b,+v||1)); set.scale=cl(set.scale,.75,1.15); set.stick=cl(set.stick,.75,1.1); set.gap=cl(set.gap,.6,1.25); set.glow=cl(set.glow,.3,2); const r = document.documentElement.style; r.setProperty('--smart-scale', set.scale); r.setProperty('--smart-stick', set.stick); r.setProperty('--smart-gap', set.gap); r.setProperty('--smart-glow', set.glow); document.body.classList.toggle('smart-flip', !!set.flip); try { localStorage.setItem('gc.smartSet', JSON.stringify(set)); } catch (e) {} };
   function settings() {
     document.querySelectorAll('.smart-set').forEach(e => e.remove());
     const wrap = el('div', 'smart-set'), card = el('div', 'smart-set-card'); card.append(el('h2', '', 'Controller settings'), el('div', 'smart-note', 'It adjusts to your phone. You can adjust it too.'));
     const slider = (label, key, min, max) => { const l = el('label', '', label), i = el('input'); i.type = 'range'; i.min = min; i.max = max; i.step = .05; i.value = set[key]; i.setAttribute('aria-label', label); i.oninput = () => { set[key] = +i.value; applySet(); }; card.append(l, i); };
-    slider('Button size', 'scale', .75, 1.35); slider('Stick size', 'stick', .75, 1.3); slider('Spacing', 'gap', .6, 1.6); slider('Glow brightness', 'glow', .3, 2);
+    slider('Button size', 'scale', .75, 1.15); slider('Stick size', 'stick', .75, 1.1); slider('Spacing', 'gap', .6, 1.25); slider('Glow brightness', 'glow', .3, 2);
     const row = el('div', 'smart-set-row');
     row.append(clicker(set.flip ? 'Left hand: on' : 'Left hand: off', 'smart-pill', e => { set.flip = set.flip ? 0 : 1; applySet(); settings(); }),
       clicker('Reset to auto', 'smart-pill', () => { set = { ...SET0 }; applySet(); settings(); }),
@@ -52,10 +52,10 @@
     const small = el('div', 'smart-small');
     small.append(clicker('▦ ' + (o.mapLabel || p.map), 'smart-pill map', o.map || help), clicker('❚❚ PAUSE', 'smart-pill pause', o.pause || pause), clicker('▶ START', 'smart-pill start', o.start || resume));
     const th = clicker('', 'smart-theme', () => { const i = THEMES.findIndex(t => t[0] === theme); theme = THEMES[(i + 1) % THEMES.length][0]; try { localStorage.setItem('gc.smartTheme', theme); if (theme !== 'neon') localStorage.setItem('gc.theme307', theme); } catch (e) {} applyTheme(); document.querySelectorAll('.rn').forEach(r => { r.classList.remove('theme-gc', 'theme-ps', 'theme-n64'); if (theme !== 'neon') r.classList.add('theme-' + theme); }); });
-    small.append(th, clicker('⚙ Controller settings', 'smart-pill set', settings)); h.append(tabs, trigs, small); applyTheme(); return h;
+    small.append(th, clicker('⚙ Settings', 'smart-pill set', settings)); h.append(tabs, trigs, small); applyTheme(); return h;
   }
   function stick(label, icon, onMove) {
-    const s = el('div', 'smart-stick'); s.append(el('i', '', icon), el('b', '', label)); const nub = s.firstChild; let id = null, cx = 0, cy = 0;
+    const s = el('div', 'smart-stick'); const nub0 = el('i'); nub0.append(el('span', '', icon), el('b', '', label)); s.append(nub0); const nub = s.firstChild; let id = null, cx = 0, cy = 0;
     const move = ev => { const r = s.getBoundingClientRect(), dx = ev.clientX - cx, dy = ev.clientY - cy, m = r.width * .32, d = Math.hypot(dx, dy) || 1, k = Math.min(1, m / d); nub.style.transform = `translate(${dx * k}px,${dy * k}px)`; if (onMove) onMove(Math.max(-1, Math.min(1, dx / m)), Math.max(-1, Math.min(1, dy / m)), ev); };
     s.addEventListener('pointerdown', ev => { ev.preventDefault(); id = ev.pointerId; try { s.setPointerCapture(id); } catch (x) {} const r = s.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; s.classList.add('dn'); lit(s, 1); move(ev); });
     s.addEventListener('pointermove', ev => { if (ev.pointerId === id) move(ev); });

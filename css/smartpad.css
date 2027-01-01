@@ -123,3 +123,76 @@ body.smart-flip .smart-trigs{flex-direction:row-reverse}
 .smart-choice-block .smart-pill{align-self:flex-start}
 /* Hidden choice: old controller buttons go too, pill brings Smart back */
 body[data-smart-choice=hidden] .rn:not(.tv) .rn-b.run,body[data-smart-choice=hidden] .rn:not(.tv) .rn-b.light,body[data-smart-choice=hidden] .rn:not(.tv) .rn-b.back{display:none!important}
+/* v136: grid layout, no overlap. Solo = compact dock over game.
+   TV/pad = full-screen controller only (game is on the big screen). */
+.smart-head,.smart-rn,.smart-rn *,.smart-pl,.smart-pl *{box-sizing:border-box}
+.smart-head{display:grid;gap:calc(7px*var(--smart-gap))}
+.smart-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(7px*var(--smart-gap))}
+.smart-trigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(7px*var(--smart-gap))}
+.smart-small{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(7px*var(--smart-gap))}
+.smart-tab,.smart-trig,.smart-pill,.smart-theme{min-height:44px;padding:6px 4px;font-size:12px;line-height:1.15;white-space:normal;overflow:hidden;min-width:0}
+.smart-trig{font-size:14px}
+.smart-stick::before{top:4px;font-size:10px}.smart-stick::after{bottom:4px;font-size:10px}
+.smart-stick i{inset:20%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.smart-stick i span{font-size:20px;line-height:1;pointer-events:none}
+.smart-stick b{position:static;font-size:11px;line-height:1.1;letter-spacing:.08em}
+body.smart-flip .smart-mid,body.smart-flip .smart-sticks{direction:rtl}
+body.smart-flip .smart-mid>*,body.smart-flip .smart-stick{direction:ltr}
+/* Solo dock */
+.smart-rn.smart-solo{display:grid;grid-template-rows:auto auto;gap:6px;max-height:none;overflow:hidden;padding:10px 8px calc(8px + env(safe-area-inset-bottom))}
+.smart-solo .smart-head{gap:6px;padding:0}
+.smart-solo .smart-tabs{display:none}
+.smart-solo .smart-small{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.smart-solo .smart-pill,.smart-solo .smart-theme{font-size:10.5px;padding:4px 2px}
+.smart-solo .smart-trig{min-height:46px}
+.smart-solo .smart-mid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:10px;align-items:start}
+.smart-solo .smart-sticks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(8px*var(--smart-gap));padding:0;justify-items:center}
+.smart-solo .smart-stick{width:min(calc(104px*var(--smart-stick)),100%,24dvh)}
+.smart-solo .smart-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(8px*var(--smart-gap));padding:0;justify-items:center;align-content:start}
+.smart-solo .smart-act{width:min(calc(76px*var(--smart-scale)),100%,17dvh);min-height:0;aspect-ratio:1;padding:4px;font-size:calc(13px*var(--smart-scale))}
+@media (orientation:landscape){
+ .smart-solo .smart-head{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:stretch}
+ .smart-solo .smart-stick{width:min(calc(88px*var(--smart-stick)),100%,20dvh)}
+ .smart-solo .smart-act{width:min(calc(64px*var(--smart-scale)),100%,13.5dvh);font-size:12px}
+}
+/* TV/pad: full-screen controller, big spaced buttons, no game behind it */
+.smart-rn:not(.smart-solo){display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;height:100dvh;overflow:hidden;padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));background:radial-gradient(120% 90% at 50% 0%,#1b1460,var(--smart-bg) 72%)}
+.smart-rn:not(.smart-solo) .smart-head{background:transparent;padding:0}
+.smart-rn:not(.smart-solo) .smart-trig{min-height:54px;font-size:16px}
+.smart-rn:not(.smart-solo) .smart-mid{display:grid;gap:16px;align-items:center;min-height:0}
+.smart-rn:not(.smart-solo) .smart-sticks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(12px*var(--smart-gap));padding:0;justify-items:center}
+.smart-rn:not(.smart-solo) .smart-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(12px*var(--smart-gap));padding:0;justify-items:center;align-content:center}
+.smart-rn:not(.smart-solo) .smart-act{min-height:0;aspect-ratio:1;padding:6px;font-size:calc(18px*var(--smart-scale))}
+.smart-rn:not(.smart-solo) .smart-stick i span{font-size:30px}
+.smart-rn:not(.smart-solo) .smart-stick b{font-size:14px}
+@media (orientation:portrait){
+ .smart-rn:not(.smart-solo) .smart-mid{grid-template-rows:auto auto;align-content:center}
+ .smart-rn:not(.smart-solo) .smart-stick{width:min(calc(min(44vw,19dvh)*var(--smart-stick)),100%,200px)}
+ .smart-rn:not(.smart-solo) .smart-act{width:min(calc(min(44vw,19dvh)*var(--smart-scale)),100%,200px)}
+}
+@media (orientation:landscape){
+ .smart-rn:not(.smart-solo) .smart-title,.smart-rn:not(.smart-solo) .smart-tabs,.smart-rn:not(.smart-solo) .smart-note{display:none}
+ .smart-rn:not(.smart-solo){grid-template-rows:auto minmax(0,1fr)}
+ .smart-rn:not(.smart-solo) .smart-head{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:stretch}
+ .smart-rn:not(.smart-solo) .smart-mid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+ .smart-rn:not(.smart-solo) .smart-stick{width:min(calc(min(26vw,52dvh)*var(--smart-stick)),100%,220px)}
+ .smart-rn:not(.smart-solo) .smart-act{width:min(calc(min(19vw,26dvh)*var(--smart-scale)),100%,180px)}
+}
+/* v136b: TV/pad matches reference Smart Game Controller layout */
+.smart-rn:not(.smart-solo) .smart-title,.smart-rn:not(.smart-solo) .smart-note{display:none}
+.smart-rn:not(.smart-solo){grid-template-rows:auto minmax(0,1fr)}
+@media (orientation:portrait){
+ .smart-rn:not(.smart-solo) .smart-stick{width:min(calc(min(44vw,18dvh)*var(--smart-stick)),100%,210px)}
+ .smart-rn:not(.smart-solo) .smart-act{width:min(calc(min(44vw,18dvh)*var(--smart-scale)),100%,210px)}
+}
+@media (orientation:landscape){
+ .smart-rn:not(.smart-solo){display:grid;grid-template-columns:minmax(0,32fr) minmax(0,34fr) minmax(0,34fr);grid-template-rows:54px minmax(0,1fr) auto;grid-template-areas:"aim tabs item" "move acts acts" "move small look";gap:8px 12px;align-items:center}
+ .smart-rn:not(.smart-solo) .smart-head,.smart-rn:not(.smart-solo) .smart-trigs,.smart-rn:not(.smart-solo) .smart-mid,.smart-rn:not(.smart-solo) .smart-sticks{display:contents}
+ .smart-rn:not(.smart-solo) .smart-trig.l{grid-area:aim}.smart-rn:not(.smart-solo) .smart-trig.r{grid-area:item}
+ .smart-rn:not(.smart-solo) .smart-tabs{grid-area:tabs;display:grid}
+ .smart-rn:not(.smart-solo) .smart-small{grid-area:small;align-self:end}
+ .smart-rn:not(.smart-solo) .smart-stick:first-child{grid-area:move;justify-self:center;width:min(calc(min(27vw,56dvh)*var(--smart-stick)),100%,230px)}
+ .smart-rn:not(.smart-solo) .smart-stick:last-child{grid-area:look;justify-self:end;align-self:end;width:min(calc(min(19vw,36dvh)*var(--smart-stick)),100%,160px)}
+ .smart-rn:not(.smart-solo) .smart-acts{grid-area:acts;align-self:center}
+ .smart-rn:not(.smart-solo) .smart-act{width:min(calc(min(15.5vw,23dvh)*var(--smart-scale)),100%,170px)}
+}
