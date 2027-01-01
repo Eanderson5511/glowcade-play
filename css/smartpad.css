@@ -196,3 +196,86 @@ body.smart-flip .smart-mid>*,body.smart-flip .smart-stick{direction:ltr}
  .smart-rn:not(.smart-solo) .smart-acts{grid-area:acts;align-self:center}
  .smart-rn:not(.smart-solo) .smart-act{width:min(calc(min(15.5vw,23dvh)*var(--smart-scale)),100%,170px)}
 }
+
+/* Game Boy mode: game in the top half inside a dark bezel, controller
+   shell in the bottom half. Side by side when the phone is sideways.
+   Same buttons and labels as Smart, in a gray shell with purple buttons. */
+body.gb-on{background:linear-gradient(180deg,#d6d6c4,#b9b9a4)}
+.gb{--smart-cyan:#8e24aa;--smart-purple:#6a1b9a;--smart-pink:#c2185b;box-sizing:border-box;font-family:Figtree,system-ui,sans-serif}
+.gb .smart-head{background:transparent}
+.gb .smart-title{color:#3a3a32;text-shadow:none;letter-spacing:.22em}
+.gb .smart-tabs{display:none}
+.gb .smart-trig{background:linear-gradient(180deg,#8d8d7d,#6f6f60);border-color:#55554a;color:#fff;border-radius:10px 10px 16px 16px;box-shadow:0 3px 0 #55554a}
+.gb .smart-pill,.gb .smart-theme{background:linear-gradient(180deg,#efefe2,#cfcfbc);border-color:#8d8d7d;color:#3a3a32;box-shadow:0 3px 0 #8d8d7d}
+.gb .smart-theme{display:none}
+.gb .smart-small{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gb .smart-pill.map,.gb .smart-pill.start{transform:rotate(-8deg);border-radius:999px}
+.gb .smart-stick{background:radial-gradient(circle at 50% 42%,#4a4a42,#23231f 72%);border-color:#55554a;border-radius:24%;box-shadow:0 4px 0 #55554a,inset 0 0 22px rgba(0,0,0,.55)}
+.gb .smart-stick::before,.gb .smart-stick::after{color:#cfcfbc}
+.gb .smart-stick i{background:radial-gradient(circle at 38% 30%,#5c5c52,#2c2c26 72%);border-color:rgba(255,255,255,.3);border-radius:24%}
+.gb .smart-act{border-color:rgba(0,0,0,.25);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.gb .smart-act.c0{background:radial-gradient(circle at 35% 28%,#e0407a,#a4133c 72%)}
+.gb .smart-act.c1{background:radial-gradient(circle at 35% 28%,#ba68c8,#6a1b9a 72%)}
+.gb .smart-act.c2{background:radial-gradient(circle at 35% 28%,#e0407a,#a4133c 72%)}
+.gb .smart-act.c3{background:radial-gradient(circle at 35% 28%,#ba68c8,#6a1b9a 72%)}
+.gb .smart-note{color:#55554a}
+.gb .smart-lit{box-shadow:0 0 0 3px #fff,0 0 22px #e0407a,0 0 42px #8e24aa,inset 0 0 22px rgba(255,255,255,.65)!important}
+.gb-screen{display:grid;place-items:center;margin:6px 14px 0;padding:26px 10px;border:8px solid #1c1c22;border-radius:16px;background:linear-gradient(180deg,#9bbc0f,#306230);color:#0f380f;font-weight:900;letter-spacing:.14em;text-align:center}
+/* Solo Mile 307 and Princess: shrink the game box to the top half.
+   The game refits itself on the resize event. Controller shell below. */
+body.gb-on .rn:not(.tv):not(.controller9),body.gb-on .plw:not(.tv){
+ left:10px;top:calc(8px + env(safe-area-inset-top));width:calc(100% - 20px);
+ height:calc(50dvh - 16px - env(safe-area-inset-top));
+ border:7px solid #1c1c22;border-radius:16px;box-sizing:border-box;overflow:hidden;
+ box-shadow:0 6px 18px rgba(0,0,0,.35)}
+body.gb-on .rn:has(.rn-ask.on),body.gb-on .rn:has(.rn-over.on),body.gb-on .rn[data-ph=crew],body.gb-on .rn.scene{
+ left:0;top:0;width:100%;height:100dvh;border:0;border-radius:0}
+.smart-rn.gb.smart-solo,.smart-pl.gb{
+ position:fixed;left:0;right:0;top:50dvh;bottom:0;z-index:30;max-height:none;height:50dvh;
+ display:grid;grid-template-rows:auto minmax(0,1fr);gap:6px;overflow:hidden;pointer-events:auto;
+ padding:10px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+ background:linear-gradient(180deg,#d6d6c4,#b9b9a4);border-top:3px solid #8d8d7d;border-radius:0 0 28px 28px}
+.smart-pl.gb .smart-head{padding:0}
+.smart-pl.gb .smart-title{display:none}
+.gb.smart-solo .smart-mid,.smart-pl.gb .smart-mid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:10px;align-items:center;min-height:0}
+.gb.smart-solo .smart-sticks,.smart-pl.gb .smart-sticks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;justify-items:center}
+.gb.smart-solo .smart-stick,.smart-pl.gb .smart-stick{width:min(calc(132px*var(--smart-stick)),100%,21dvh)}
+.gb.smart-solo .smart-acts,.smart-pl.gb .smart-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;justify-items:center;align-content:center}
+.gb.smart-solo .smart-act,.smart-pl.gb .smart-act{width:min(calc(76px*var(--smart-scale)),100%,13.5dvh);min-height:0;aspect-ratio:1;padding:4px;font-size:calc(13px*var(--smart-scale))}
+.gb .smart-note{display:none}
+/* Game prompts stay inside the top-half game box in Game Boy mode */
+body.gb-on .rn.smart-solo-on .rn-sub{bottom:8px}
+body.gb-on .rn.smart-solo-on .rn-b.use,body.gb-on .rn.smart-solo-on .rn-b.eat{bottom:10px}
+body.gb-on .rn.smart-solo-on .rn-b.job,body.gb-on .rn.smart-solo-on .rn-b.toss{bottom:92px!important}
+/* TV pad: the whole phone is the Game Boy shell, game is on the TV */
+.smart-rn.gb:not(.smart-solo){background:linear-gradient(180deg,#d6d6c4,#b9b9a4);border-radius:28px}
+@media (orientation:portrait){.smart-rn.gb:not(.smart-solo){grid-template-rows:auto auto minmax(0,1fr)}}
+/* Racing and arcade pad: shell fills the controller half */
+body.gb-on .pbody.v-stick,body.gb-on .pbody.v-one,body.gb-on .v-race .fpad{background:linear-gradient(180deg,#d6d6c4,#b9b9a4)}
+body.gb-on .pbody.v-stick .zone{background:radial-gradient(circle at 50% 55%,rgba(0,0,0,.14),rgba(255,255,255,.25) 65%);border-color:#8d8d7d;box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+body.gb-on .pbody.v-stick .zone::after{color:#3a3a32;text-shadow:none}
+body.gb-on .v-race .smart-head{background:linear-gradient(180deg,rgba(214,214,196,.96),rgba(214,214,196,.4) 82%,transparent)}
+body.gb-on .v-race .fz span{color:#3a3a32;text-shadow:none}
+/* One phone, game plus controller in two frames: half and half.
+   Own-picture games keep the overlay and split inside the pad frame. */
+body.split.gb-on:not(.own) #app{display:flex;flex-direction:column;padding:6px;box-sizing:border-box;background:linear-gradient(180deg,#d6d6c4,#b9b9a4)}
+body.split.gb-on:not(.own) iframe:first-child{height:calc(50dvh - 12px);aspect-ratio:auto;flex:none;border:7px solid #1c1c22;border-radius:16px;box-sizing:border-box;background:#000}
+body.split.gb-on:not(.own) iframe:last-child{flex:1;min-height:0}
+@media (orientation:landscape){
+ body.gb-on .rn:not(.tv):not(.controller9),body.gb-on .plw:not(.tv){
+  left:calc(8px + env(safe-area-inset-left));top:8px;width:calc(50vw - 16px - env(safe-area-inset-left));
+  height:calc(100dvh - 16px)}
+ body.gb-on .rn:has(.rn-ask.on),body.gb-on .rn:has(.rn-over.on),body.gb-on .rn[data-ph=crew],body.gb-on .rn.scene{left:0;top:0;width:100%;height:100dvh}
+ .smart-rn.gb.smart-solo,.smart-pl.gb{left:50vw;right:0;top:0;bottom:0;height:100dvh;border-top:0;border-left:3px solid #8d8d7d;border-radius:0 28px 28px 0}
+ .gb.smart-solo .smart-stick,.smart-pl.gb .smart-stick{width:min(calc(120px*var(--smart-stick)),100%,34dvh)}
+ .gb.smart-solo .smart-act,.smart-pl.gb .smart-act{width:min(calc(68px*var(--smart-scale)),100%,22dvh)}
+ .gb-screen{display:none}
+ body.split.gb-on:not(.own) #app{flex-direction:row}
+ body.split.gb-on:not(.own) iframe:first-child{flex:1;height:auto;width:auto}
+ body.split.gb-on:not(.own) iframe:last-child{flex:1}
+}
+.gb-head .smart-title{display:none}
+body.gb-on .plw .pl-b{display:none!important}
+body.gb-on .plw .pl-b.skip.on{display:grid!important}
+body.gb-on .pbody.v-stick .zone{min-height:118px}
+@media (orientation:portrait){body.gb-on .v-race .fz{margin-top:104px;flex-basis:30%}}

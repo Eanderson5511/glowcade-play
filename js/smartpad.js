@@ -9,7 +9,9 @@
   };
   const THEMES = [['neon', 'Neon'], ['gc', 'GameCube'], ['ps', 'PS1'], ['n64', 'N64']];
   let theme = 'neon'; try { theme = localStorage.getItem('gc.smartTheme') || localStorage.getItem('gc.theme307') || 'neon'; if (theme === 'gc' || theme === 'ps' || theme === 'n64') {} else theme = 'neon'; } catch (e) {}
-  let choice = 'smart'; try { choice = localStorage.getItem('gc.smartChoice') || 'smart'; if (!['smart', 'classic', 'hidden'].includes(choice)) choice = 'smart'; } catch (e) {}
+  let choice = 'smart'; try { choice = localStorage.getItem('gc.smartChoice') || 'smart'; if (!['smart', 'gameboy', 'classic', 'hidden'].includes(choice)) choice = 'smart'; } catch (e) {}
+  const gb = () => choice === 'gameboy';
+  const fireResize = () => { try { dispatchEvent(new Event('resize')); } catch (e) {} setTimeout(() => { try { dispatchEvent(new Event('resize')); } catch (e) {} }, 380); };
   const applyTheme = () => { document.body.dataset.smartTheme = theme; document.querySelectorAll('.smart-theme').forEach(b => b.textContent = 'Theme: ' + (THEMES.find(t => t[0] === theme) || THEMES[0])[1]); };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const lit = (e, on) => e.classList.toggle('smart-lit', !!on);
@@ -40,8 +42,8 @@
   const resume = () => { if (window.GC && GC.pad && GC.pad.send) GC.pad.send({ k: 'h9', d: 'go' }); };
   const help = () => { if (window.GC && GC.howto && GC.howto.open) GC.howto.open(); };
   function head(mode, o = {}) {
-    const p = PRESETS[mode] || PRESETS.arcade, h = el('div', 'smart-head');
-    h.append(el('div', 'smart-title', 'SMART GAME CONTROLLER'));
+    const p = PRESETS[mode] || PRESETS.arcade, h = el('div', 'smart-head' + (gb() ? ' gb-head' : ''));
+    h.append(el('div', 'smart-title', gb() ? 'GAME BOY' : 'SMART GAME CONTROLLER'));
     const tabs = el('div', 'smart-tabs');
     for (const [k, label] of [['adventure', '▲ ADVENTURE'], ['racing', '⚑ RACING'], ['arcade', '⚔ ACTION']]) {
       const on = (mode === 'princess' ? 'adventure' : mode) === k;
@@ -50,7 +52,7 @@
     const trigs = el('div', 'smart-trigs');
     trigs.append(holder('◎ ' + (o.aimLabel || p.aim), 'smart-trig l', o.aimDown, o.aimUp), holder('⚗ ' + (o.itemLabel || p.item), 'smart-trig r', o.itemDown, o.itemUp));
     const small = el('div', 'smart-small');
-    small.append(clicker('▦ ' + (o.mapLabel || p.map), 'smart-pill map', o.map || help), clicker('❚❚ PAUSE', 'smart-pill pause', o.pause || pause), clicker('▶ START', 'smart-pill start', o.start || resume));
+    small.append(clicker(gb() ? 'SELECT ' + (o.mapLabel || p.map) : '▦ ' + (o.mapLabel || p.map), 'smart-pill map', o.map || help), clicker('❚❚ PAUSE', 'smart-pill pause', o.pause || pause), clicker('▶ START', 'smart-pill start', o.start || resume));
     const th = clicker('', 'smart-theme', () => { const i = THEMES.findIndex(t => t[0] === theme); theme = THEMES[(i + 1) % THEMES.length][0]; try { localStorage.setItem('gc.smartTheme', theme); if (theme !== 'neon') localStorage.setItem('gc.theme307', theme); } catch (e) {} applyTheme(); document.querySelectorAll('.rn').forEach(r => { r.classList.remove('theme-gc', 'theme-ps', 'theme-n64'); if (theme !== 'neon') r.classList.add('theme-' + theme); }); });
     small.append(th, clicker('⚙ Settings', 'smart-pill set', settings)); h.append(tabs, trigs, small); applyTheme(); return h;
   }
@@ -104,7 +106,8 @@
     const btnBy = cls => rn.querySelector('.rn-b.' + cls);
     const use = btnBy('use'), run = btnBy('run'), light = btnBy('light'), back = btnBy('back');
     const solo = mode === 'solo';
-    const wrap = el('div', 'smart-rn' + (solo ? ' smart-solo' : ''));
+    const wrap = el('div', 'smart-rn' + (solo ? ' smart-solo' : '') + (gb() ? ' gb' : ''));
+    if (gb() && !solo) wrap.append(el('div', 'gb-screen', 'GAME BOY · Look at the TV'));
     wrap.append(head('adventure', {
       aimLabel: 'L LIGHT', itemLabel: 'R RUN + USE',
       aimDown: () => light && light.click(), itemDown: ev => { proxyDown(run)(ev); proxyDown(use)(ev); }, itemUp: ev => { proxyUp(run)(ev); proxyUp(use)(ev); },
@@ -118,7 +121,8 @@
     const defs = [['RUN', run], ['USE', use], ['LIGHT', light], ['LOOK BACK', back]];
     defs.forEach(([label, target], i) => acts.append(holder(label, 'smart-act c' + i, label === 'LIGHT' ? () => target && target.click() : proxyDown(target), proxyUp(target))));
     mid.append(sticks, acts); wrap.append(mid, el('div', 'smart-note', 'Button labels adapt to your game')); rn.append(wrap);
-    if (solo) {
+    if (solo && gb()) { rn.classList.add('smart-solo-on'); }
+    else if (solo) {
       let hidden = false; try { hidden = localStorage.getItem('gc.smartSoloHide') === '1'; } catch (e) {}
       const show = clicker('🎮 Controller', 'smart-show', () => setHidden(false));
       const setHidden = h => { hidden = h; wrap.style.display = h ? 'none' : ''; show.style.display = h ? '' : 'none'; rn.classList.toggle('smart-solo-on', !h); try { localStorage.setItem('gc.smartSoloHide', h ? '1' : '0'); } catch (e) {} };
@@ -130,20 +134,33 @@
   function decoratePrincess() {
     const pl = document.querySelector('.plw'); if (!pl || pl.dataset.smart) return; pl.dataset.smart = '1';
     const click = sel => () => { const b = pl.querySelector(sel); if (b) b.click(); };
-    const wrap = el('div', 'smart-pl');
-    wrap.append(head('princess', { aimDown: click('.pl-b.mag'), itemDown: click('.pl-b.bag'), map: click('.pl-b.kmp'), start: () => { const g = pl.querySelector('.pl-go'); if (g) g.click(); else resume(); } }));
+    const wrap = el('div', 'smart-pl' + (gb() ? ' gb' : ''));
+    wrap.append(head('princess', { aimLabel: 'L MAGIC WORDS', itemLabel: 'R BAG', aimDown: click('.pl-b.mag'), itemDown: click('.pl-b.bag'), map: click('.pl-b.kmp'), start: () => { const g = pl.querySelector('.pl-go'); if (g) g.click(); else resume(); } }));
+    if (gb()) {
+      const held = new Set();
+      const moveKeys = (x, y, ev, end) => { const want = new Set(); if (!end) { if (x < -.35) want.add('a'); if (x > .35) want.add('d'); if (y < -.35) want.add('w'); if (y > .35) want.add('s'); }
+        for (const k of [...held]) if (!want.has(k)) { held.delete(k); document.dispatchEvent(new KeyboardEvent('keyup', { key: k, bubbles: true })); }
+        for (const k of want) if (!held.has(k)) { held.add(k); document.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); } };
+      const mid = el('div', 'smart-mid'), sticks = el('div', 'smart-sticks'), acts = el('div', 'smart-acts');
+      sticks.append(stick('MOVE', '✿', moveKeys), stick('LOOK', '👁', moveKeys));
+      [['JUMP', '.pl-b.jump'], ['TALK', '.pl-b.talk'], ['ACTION', '.pl-b.act'], ['WARDROBE', '.pl-b.ward']].forEach(([label, sel], i) => {
+        const t = () => pl.querySelector(sel);
+        acts.append(holder(label, 'smart-act c' + i, ev => { const b = t(); if (b) proxyDown(b)(ev); }, ev => { const b = t(); if (b) proxyUp(b)(ev); }));
+      });
+      mid.append(sticks, acts); wrap.append(mid);
+    }
     pl.append(wrap);
   }
   function setChoice(c) {
     choice = c;
     try { localStorage.setItem('gc.smartChoice', c); if (c === 'smart') localStorage.setItem('gc.smartSoloHide', '0'); } catch (e) {}
-    document.body.dataset.smartChoice = c;
+    document.body.dataset.smartChoice = c; document.body.classList.toggle('gb-on', gb());
     document.querySelectorAll('.smart-rn,.smart-show,.smart-pl').forEach(e => e.remove());
     document.querySelectorAll('.pbody .smart-head,.pbody .smart-note,.fpad .smart-head').forEach(e => e.remove());
     document.querySelectorAll('[data-smart]').forEach(e => { e.dataset.smart = ''; });
     document.querySelectorAll('.rn').forEach(r => r.classList.remove('smart-solo-on'));
     document.querySelectorAll('.smart-choice-block').forEach(e => e.remove());
-    scan();
+    scan(); fireResize();
   }
   // Controller choice inside the in-game pause Settings screen.
   function decorateSettings() {
@@ -157,7 +174,7 @@
       };
       const block = el('div', 'smart-choice-block');
       block.append(
-        seg('Controller', [['smart', 'Smart'], ['classic', 'Classic'], ['hidden', 'Hidden']], choice, setChoice),
+        seg('Controller', [['smart', 'Smart'], ['gameboy', 'Game Boy'], ['classic', 'Classic'], ['hidden', 'Hidden']], choice, setChoice),
         seg('Controller theme', THEMES, theme, k => { theme = k; try { localStorage.setItem('gc.smartTheme', theme); if (theme !== 'neon') localStorage.setItem('gc.theme307', theme); } catch (e) {} applyTheme(); document.querySelectorAll('.rn').forEach(r => { r.classList.remove('theme-gc', 'theme-ps', 'theme-n64'); if (theme !== 'neon') r.classList.add('theme-' + theme); }); document.querySelectorAll('.smart-choice-block').forEach(e => e.remove()); scan(); }),
         clicker('⚙ Controller size settings', 'smart-pill set', settings)
       );
@@ -165,7 +182,8 @@
     });
   }
   function scan() {
-    applyTheme(); document.body.dataset.smartChoice = choice;
+    try { const stored = localStorage.getItem('gc.smartChoice'); if (stored && stored !== choice && ['smart', 'gameboy', 'classic', 'hidden'].includes(stored)) { choice = stored; document.querySelectorAll('.smart-rn,.smart-show,.smart-pl').forEach(e => e.remove()); document.querySelectorAll('.pbody .smart-head,.pbody .smart-note,.fpad .smart-head').forEach(e => e.remove()); document.querySelectorAll('[data-smart]').forEach(e => { e.dataset.smart = ''; }); document.querySelectorAll('.smart-choice-block').forEach(e => e.remove()); fireResize(); } } catch (e) {}
+    applyTheme(); document.body.dataset.smartChoice = choice; document.body.classList.toggle('gb-on', gb());
     decorateSettings();
     if (choice === 'classic') return;
     if (choice === 'hidden') {
@@ -182,6 +200,7 @@
     decoratePrincess();
   }
   window.GC = window.GC || {}; GC.smartPresets = PRESETS; GC.smartSettings = settings; GC.smartChoice = () => choice; GC.setSmartChoice = setChoice; applySet(); GC.smartScan = scan;
+  addEventListener('storage', scan); addEventListener('orientationchange', fireResize);
   new MutationObserver(() => scan()).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   setInterval(scan, 700); scan();
 })();
