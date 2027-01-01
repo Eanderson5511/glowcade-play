@@ -12,6 +12,7 @@
     arcade: { exposure: 1.05, sky: [0x6a58c8, 0xc78fe6, 0xffc4dc], sun: 0xfff0d0, fog: 0xe8d4f5, env: .5 },
   };
   const TIERS = {
+    potato: { px: .75, shadow: 0, tex: 64, parts: 60, shafts: 0, aniso: 1, env: 0 },
     low: { px: 1, shadow: 512, tex: 128, parts: 300, shafts: 2, aniso: 1, env: 0 },
     medium: { px: 1.5, shadow: 1024, tex: 256, parts: 1200, shafts: 6, aniso: 4, env: 128 },
     high: { px: 1.75, shadow: 2048, tex: 256, parts: 3500, shafts: 12, aniso: 8, env: 256 },
@@ -24,12 +25,12 @@
       const q = new URLSearchParams(location.search).get('gfx');
       if (TIERS[q]) return q;
       const saved = localStorage.getItem('gc.gfx');
-      if (TIERS[saved]) return saved;
+      if (TIERS[saved] && !(phone && /Android/i.test(ua) && (saved === 'medium' || saved === 'high'))) return saved;
     } catch (e) { }
     if (!phone) return 'high';
     if (/iPhone|iPad/i.test(ua)) return 'medium';
     const mem = navigator.deviceMemory || 0, cores = navigator.hardwareConcurrency || 4;
-    return (mem && mem <= 4) || cores <= 4 ? 'low' : 'medium';
+    return 'low'; // Android phones start smooth, watcher can only step down
   };
   const G = { moods: MOODS, tiers: TIERS, tier: guess(), reduced, phone };
   G.caps = () => TIERS[G.tier];
@@ -37,14 +38,17 @@
   G.setTier = t => { if (!TIERS[t]) return; G.tier = t; try { localStorage.setItem('gc.gfx', t); } catch (e) { } };
   // The watcher: a smoothed frame time. Slow for three seconds steps down one tier, never up mid-game.
   let ema = 16, slowFor = 0, warm = 0;
+  let badFrames = 0;
+  G.smooth = () => { if (G.tier !== 'potato') { G.setTier('potato'); try { const e = document.createElement('div'); e.textContent = 'Smooth mode on'; e.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:999;background:#14202c;color:#fff6e3;padding:10px 16px;border-radius:99px;font:700 14px system-ui'; document.body.append(e); setTimeout(() => e.remove(), 3500); } catch (err) { } } return G.tier; };
   G.frame = dtMs => {
+    if (dtMs > 500) { if (++badFrames >= 3) { badFrames = 0; return G.smooth(); } return G.tier; }
     if (!(dtMs > 0) || dtMs > 250) return G.tier;
     warm += dtMs; if (warm < 2000) return G.tier;
     ema = ema * .92 + dtMs * .08;
     if (ema > 20) { slowFor += dtMs; } else slowFor = 0;
     if (slowFor > 3000) {
       slowFor = 0; ema = 16;
-      if (G.tier === 'high') G.setTier('medium'); else if (G.tier === 'medium') G.setTier('low');
+      if (G.tier === 'high') G.setTier('medium'); else if (G.tier === 'medium') G.setTier('low'); else if (G.tier === 'low') G.smooth();
     }
     return G.tier;
   };
