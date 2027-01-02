@@ -1,10 +1,10 @@
-// Glowcade front page v167. Light on purpose: still picture + CSS glow +
+// Glowcade front page v168. Light on purpose: still picture + CSS glow +
 // a few canvas confetti pieces. No boot video, no game code. Picture buttons
 // hyperlink to each game's own repo, carrying mode / join code / controller
 // settings in the query so the game page can pick them up.
 'use strict';
 (() => {
-  const VERSION = 167;
+  const VERSION = 168;
   const GAMES = {
     princess: 'https://eanderson5511.github.io/glowcade-princess/',
     racing: 'https://eanderson5511.github.io/glowcade-racing/',
@@ -170,6 +170,9 @@
       const p = v.play(); if (p) p.catch(end);
     }, 300));
   }
+  // ---- "See how it works": a short film of the real pages, with words in it and no sound. Right at the top until somebody has seen it, further down after that. ----
+  const tutSeen = store.get('gc.tut', '') === '1'; $('how1').hidden = tutSeen; $('how2').hidden = !tutSeen;
+  document.querySelectorAll('[data-how]').forEach(b => b.addEventListener('click', () => Way.film('how/glowcade.mp4', { name: 'How Glowcade works', poster: 'how/glowcade.webp' }).then(() => { $('how1').hidden = true; $('how2').hidden = false; })));
   document.getElementById('film').addEventListener('click', () => {
     const box = document.createElement('div'), x = document.createElement('button'), v = film(innerHeight > innerWidth ? 'boot/up.mp4' : 'boot/wide.mp4', true);
     box.className = 'big-film'; x.type = 'button'; x.textContent = 'Close';
