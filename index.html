@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-v="159">
+<html lang="en" data-v="160">
 <head>
 <meta charset="utf-8">
 <title>Glowcade</title>
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" as="image" imagesrcset="boot/up.webp 1080w, boot/up-2160.webp 2160w" imagesizes="34vw" media="(max-height: 500px)">
 <link rel="preload" as="image" imagesrcset="boot/wide.webp 1920w, boot/wide-3840.webp 3840w" imagesizes="(min-width: 600px) 105vh, 165vw" media="(min-height: 501px)">
-<link rel="stylesheet" href="css/holder.css?v=159">
+<link rel="stylesheet" href="css/holder.css?v=160">
 </head>
 <body>
 <main class="wrap">
@@ -26,16 +26,20 @@
     </picture>
     <canvas id="confetti" aria-hidden="true"></canvas>
     <button type="button" id="film" class="film" aria-label="Watch the start movie with sound">▶ Movie</button>
-    <span class="ver" aria-label="Version 159">v159</span>
+    <span class="ver" aria-label="Version 160">v160</span>
   </header>
   <div class="body">
 
-  <nav class="modes" aria-label="How are you playing?">
-    <button type="button" data-mode="solo" aria-pressed="true" aria-label="Play on this screen" id="soloBtn">📱 Phone</button>
-    <button type="button" data-mode="tv" aria-pressed="false" aria-label="Play on the TV">📺 TV</button>
-    <button type="button" data-mode="friends" aria-pressed="false" aria-label="Play with friends">👥 Friends</button>
-  </nav>
-  <p class="mode-note" id="modeNote">Pick a game. It opens right here.</p>
+  <nav class="ways" id="ways" aria-label="How do you want to play?"></nav>
+  <div class="who"><p class="mode-note" id="modeNote">Pick a game. It opens right here.</p>
+    <div class="seg" id="whoSeg" role="group" aria-label="Alone or with friends"><button type="button" data-who="solo" aria-pressed="true">Alone</button><button type="button" data-who="friends" aria-pressed="false">With friends</button></div>
+    <div class="seg" id="screenSeg" role="group" aria-label="The picture on the TV" hidden><button type="button" data-screen="auto" aria-pressed="true">Game decides</button><button type="button" data-screen="split" aria-pressed="false">Split screen</button><button type="button" data-screen="whole" aria-pressed="false">One big screen</button></div></div>
+  <section class="panel remote" id="remotePanel" aria-labelledby="remH" hidden>
+    <h2 id="remH">This phone is the remote</h2>
+    <p>Open Glowcade on your TV or computer and pick a game there. Type the code it shows, or scan it with this phone's camera.</p>
+    <div id="joinHere"></div>
+    <p class="fine">No computer? <button type="button" id="castBtn" class="linklike">Show the game from this phone on the TV</button></p>
+  </section>
 
   <section class="games" aria-label="Games">
     <a class="card" data-game="princess" href="https://eanderson5511.github.io/glowcade-princess/">
@@ -52,10 +56,10 @@
       <span class="card-s">Your own games, from NES to PS1</span></a>
   </section>
 
-  <section class="panel" aria-labelledby="joinH">
+  <section class="panel" id="joinPanel" aria-labelledby="joinH">
     <h2 id="joinH">Join a game</h2>
     <p>Got a code from the TV or a friend? Type it, pick the game, tap Join.</p>
-    <div class="join-row">
+    <div class="join-row" id="joinRow">
       <input id="joinCode" inputmode="text" autocomplete="off" autocapitalize="characters"
              spellcheck="false" maxlength="8" placeholder="CODE" aria-label="Join code">
       <select id="joinGame" aria-label="Game to join">
@@ -80,7 +84,13 @@
   <section class="panel" aria-labelledby="setH">
     <h2 id="setH">Controller settings</h2>
     <p>Saved on this phone. Sent to every game you open.</p>
-    <div class="set-row"><span id="themeL">Theme</span>
+    <div class="set-row"><span id="lookL">Buttons like</span>
+      <div class="seg" role="group" aria-labelledby="lookL" id="lookSeg">
+        <button type="button" data-look="gameboy" aria-pressed="false">Game Boy</button>
+        <button type="button" data-look="xbox" aria-pressed="true">Xbox</button>
+        <button type="button" data-look="ps" aria-pressed="false">PlayStation</button>
+      </div></div>
+    <div class="set-row"><span id="themeL">Color</span>
       <div class="seg" role="group" aria-labelledby="themeL" id="themeSeg">
         <button type="button" data-theme="neon" aria-pressed="true">Neon</button>
         <button type="button" data-theme="gc" aria-pressed="false">GameCube</button>
@@ -95,10 +105,11 @@
       </div></div>
   </section>
 
-  <footer>Glowcade v159 · Games open from their own pages, so each one loads fast.</footer>
+  <footer>Glowcade v160 · Games open from their own pages, so each one loads fast.</footer>
   </div>
 </main>
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/glowcade-*"},"eagerness":"moderate"}]}</script>
-<script src="js/holder.js?v=159" defer></script>
+<script src="js/way.js?v=160"></script>
+<script src="js/holder.js?v=160" defer></script>
 </body>
 </html>
