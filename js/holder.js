@@ -1,10 +1,10 @@
-// Glowcade front page v165. Light on purpose: still picture + CSS glow +
+// Glowcade front page v166. Light on purpose: still picture + CSS glow +
 // a few canvas confetti pieces. No boot video, no game code. Picture buttons
 // hyperlink to each game's own repo, carrying mode / join code / controller
 // settings in the query so the game page can pick them up.
 'use strict';
 (() => {
-  const VERSION = 165;
+  const VERSION = 166;
   const GAMES = {
     princess: 'https://eanderson5511.github.io/glowcade-princess/',
     racing: 'https://eanderson5511.github.io/glowcade-racing/',
@@ -17,9 +17,7 @@
   const NOTES = {
     solo: 'Pick a game. It opens right here.',
     friends: 'Pick a game. It gives you a code, and each friend plays on their own phone.',
-    tv: 'Pick a game. It opens full screen with a code, and phones become the remotes.',
-    cast: 'Share this phone\'s screen with the TV, then pick a game.',
-    remote: 'The game stays on the TV or computer. Your whole phone is the controller.'
+    tv: 'Pick a game. It opens full screen with a code, and phones become the remotes.'
   };
   const params = new URLSearchParams(location.search);
   const phone = matchMedia('(pointer: coarse)').matches;
@@ -31,10 +29,12 @@
 
   // The three ways to play (js/way.js, the same in every game). On a computer or TV: this screen alone, or phones as remotes.
   const Way = window.GlowWay;
-  let who = store.get('gc.holderMode', 'solo') === 'friends' ? 'friends' : 'solo', cast = phone && Way.project.on; // cast = the Desktop version
-  let big = params.has('tv') || store.get('gc.holderScreen', '') === 'remote' || !phone && store.get('gc.holderMode', '') === 'tv';
-  if (phone && params.has('tv')) { who = 'friends'; cast = true; setTimeout(() => Way.project.start(), 0); }           // an old link for the big screen, opened on a phone
-  const onTv = () => phone ? cast : big, asRemote = () => phone && !cast && Way.get().way === 'remote';
+  // On a phone the TV means one of two things: this phone is the remote, or its own screen is shared (the Desktop version). On a computer: this is the big screen.
+  let who = store.get('gc.holderMode', 'solo') === 'friends' ? 'friends' : 'solo', more = false;
+  let tv = phone ? (Way.project.on ? 'share' : Way.get().way === 'remote' ? 'remote' : '') : params.has('tv') || store.get('gc.holderScreen', '') === 'remote' || store.get('gc.holderMode', '') === 'tv' ? 'big' : '';
+  if (phone && params.has('tv')) { tv = 'share'; more = true; setTimeout(() => Way.project.start(), 0); }   // an old link for the big screen, opened on a phone
+  const hold = () => { const h = store.get('gc.hold', 'handheld'); return ['handheld', 'sides', 'touch'].includes(h) ? h : 'handheld'; };
+  if (phone && Way.get().way !== 'remote') store.set('gc.hold', Way.get().way);
   // Version 157 of the games kept this word with quotes around it, so the picked theme was lost here.
   const plain = s => String(s).replace(/"/g, '');
   let theme = plain(store.get('gc.smartTheme', 'neon'));
@@ -43,7 +43,7 @@
   if (!SIZES[size]) size = 'normal';
 
   Way.project.sideways = () => false;   // this page is fine upright, the games ask to turn the phone
-  const wideBtn = document.getElementById('wideBtn');
+  const $ = id => document.getElementById(id);
   const codeInput = document.getElementById('joinCode');
   const cleanCode = () => (codeInput.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 
@@ -51,13 +51,14 @@
     const q = new URLSearchParams();
     q.set('from', 'holder');
     q.set('v', VERSION);
+    const lobby = tv === 'big' || tv === 'share' && more;
     if (join) { q.set('join', '1'); q.set('c', join); }
-    else if (onTv() && !(phone && who === 'solo')) { q.set('mode', 'tv'); q.set('tv', '1'); }
-    else if (who === 'friends') { q.set('mode', 'friends'); }
+    else if (lobby) { q.set('mode', 'tv'); q.set('tv', '1'); }
+    else if (who === 'friends' && !tv) { q.set('mode', 'friends'); }
     else q.set('solo', '1');
-    const w = Way.get(); q.set('way', join || onTv() && !(phone && who === 'solo') ? 'remote' : phone && cast ? 'sides' : phone ? (w.way === 'remote' ? 'handheld' : w.way) : 'sides'); q.set('look', w.look);
-    if (onTv()) q.set('screen', w.screen);
-    if (phone) q.set('wide', cast ? '1' : '0');
+    const w = Way.get(); q.set('way', join || lobby ? 'remote' : phone && tv !== 'share' ? hold() : 'sides'); q.set('look', w.look);
+    if (lobby) q.set('screen', w.screen);
+    if (phone) q.set('wide', tv === 'share' ? '1' : '0');
     q.set('theme', theme);
     q.set('size', size);
     q.set('scale', SIZES[size]);
@@ -69,32 +70,34 @@
     document.querySelectorAll('.card[data-game]').forEach(a => {
       a.href = gameUrl(a.dataset.game, code.length >= 3 ? code : '');
     });
-    document.getElementById('modeNote').textContent =
-      code.length >= 3 ? 'Code ' + code + ' ready. Tap a game to join it.' : NOTES[onTv() ? (phone ? 'cast' : 'tv') : asRemote() ? 'remote' : who];
-    document.getElementById('joinNote').hidden = code.length < 3;
-    const w = Way.get(), now = phone ? (cast ? 'remote' : w.way) : big ? 'remote' : 'here', press = (k, v) => document.querySelectorAll('[data-' + k + ']').forEach(b => b.setAttribute('aria-pressed', String(b.dataset[k] === v)));
-    press('way', now); press('who', who); press('look', w.look); press('screen', w.screen);
-    document.getElementById('whoSeg').hidden = onTv() && !phone || asRemote(); document.getElementById('screenSeg').hidden = !onTv() || phone && who === 'solo'; wideBtn.setAttribute('aria-pressed', String(phone && cast));
+    $('modeNote').textContent = code.length >= 3 ? 'Code ' + code + ' ready. Tap a game to join it.' : tv === 'big' ? NOTES.tv : tv ? '' : NOTES[who]; $('modeNote').hidden = !$('modeNote').textContent;
+    $('joinNote').hidden = code.length < 3;
+    const w = Way.get(), press = (k, v) => document.querySelectorAll('[data-' + k + ']').forEach(b => b.setAttribute('aria-pressed', String(b.dataset[k] === v)));
+    press('who', tv ? 'tv' : who); press('tv', tv); press('look', w.look); press('screen', w.screen); $('screenSeg').hidden = tv !== 'big';
+    $('moreBtn').setAttribute('aria-pressed', String(more)); $('tvRemote').hidden = tv !== 'remote'; $('tvShare').hidden = tv !== 'share'; $('remotePanel').hidden = !phone || !tv;
+    $('holdBtn').hidden = !phone || !!tv; $('holdArt').innerHTML = Way.ART[hold()]; $('holdT').textContent = Way.TEXT[hold()][0]; $('holdS').textContent = Way.TEXT[hold()][1];
     // The code box stands right under the choice while the phone is a remote, and in its own place otherwise.
-    const rem = asRemote(), row = document.getElementById('joinRow'), jp = document.getElementById('joinPanel'), err = document.getElementById('joinErr'); document.getElementById('remotePanel').hidden = !rem; jp.hidden = rem;
-    if (rem !== document.getElementById('joinHere').contains(row)) { if (rem) document.getElementById('joinHere').append(row, err); else jp.querySelector('p').after(row, err); }
+    const rem = phone && tv === 'remote', row = $('joinRow'), jp = $('joinPanel'), err = $('joinErr'); jp.hidden = rem;
+    if (rem !== $('joinHere').contains(row)) { if (rem) $('joinHere').append(row, err); else jp.querySelector('p').after(row, err); }
     document.querySelectorAll('[data-theme]').forEach(b =>
       b.setAttribute('aria-pressed', String(b.dataset.theme === theme)));
     document.querySelectorAll('[data-size]').forEach(b =>
       b.setAttribute('aria-pressed', String(b.dataset.size === size)));
   }
 
-  for (const [k, t, art] of phone ? [['handheld'], ['sides'], ['touch'], ['remote']] : [['here', 'This screen', Way.ART.screen], ['remote', 'TV and remotes', Way.ART.remote]]) {
-    const b = document.createElement('button'), s = document.createElement('span'); b.type = 'button'; b.dataset.way = k; b.innerHTML = art || Way.ART[k]; s.textContent = t || Way.TEXT[k][0]; b.append(s); document.getElementById('ways').append(b);
-    b.addEventListener('click', () => { Way.project.stop(); cast = false; if (phone) Way.set({ way: k }); else { big = k === 'remote'; store.set('gc.holderScreen', k); if (store.get('gc.holderMode', '') === 'tv') store.set('gc.holderMode', 'solo'); } refresh(); if (phone && k === 'remote') document.getElementById('joinCode').focus({ preventScroll: true }); });
-  }
-  document.querySelectorAll('[data-who]').forEach(b => b.addEventListener('click', () => { who = b.dataset.who; store.set('gc.holderMode', who); refresh(); }));
+  for (const [k, art] of [['remote', Way.ART.remote], ['share', Way.ART.screen]]) document.querySelector(`[data-tv=${k}]`).insertAdjacentHTML('afterbegin', art);
+  const goTv = v => { tv = v; if (phone) { Way.set({ way: v === 'remote' ? 'remote' : hold() }); if (v === 'share') Way.project.start(); else Way.project.stop(); } else store.set('gc.holderScreen', v ? 'remote' : 'here'); refresh(); };
+  document.querySelectorAll('[data-who]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.who; if (k === 'tv') return tv ? 0 : goTv(phone ? 'remote' : 'big'); who = k; store.set('gc.holderMode', k); goTv(''); }));
+  document.querySelectorAll('[data-tv]').forEach(b => b.addEventListener('click', () => goTv(b.dataset.tv)));
+  $('moreBtn').addEventListener('click', () => { more = !more; refresh(); }); $('sndBtn').addEventListener('click', () => Way.project.help());
+  $('holdBtn').addEventListener('click', async () => { Way.set({ way: hold() }); const r = await Way.pick({ ways: ['handheld', 'sides', 'touch'], title: 'How do you want to hold it?' }); if (r) store.set('gc.hold', r.way); refresh(); });
+  addEventListener('glowway', () => { if (phone && !tv && Way.get().way !== 'remote') store.set('gc.hold', Way.get().way); refresh(); });
+  const openSet = () => { $('settings').open = true; $('settings').scrollIntoView({ block: 'start', behavior: 'smooth' }); }; $('setBtn').addEventListener('click', openSet);
+  document.querySelector('.top').lastElementChild.before(Way.full.button('film')); $('fullRow').append(Way.full.button());
   document.querySelectorAll('[data-look]').forEach(b => b.addEventListener('click', () => { Way.set({ look: b.dataset.look }); refresh(); }));
   document.querySelectorAll('[data-screen]').forEach(b => b.addEventListener('click', () => { Way.set({ screen: b.dataset.screen }); refresh(); }));
   document.getElementById('sizer').append(Way.sizer());
-  document.getElementById('castBtn').addEventListener('click', () => { who = 'friends'; if (Way.project.on) { refresh(); return; } Way.project.start(); });
-  wideBtn.hidden = !phone; wideBtn.addEventListener('click', () => { if (Way.project.on) Way.project.stop(); else Way.project.start(); });
-  addEventListener('glowwide', e => { cast = e.detail; refresh(); });
+  addEventListener('glowwide', e => { if (phone && e.detail !== (tv === 'share')) { tv = e.detail ? 'share' : ''; refresh(); } });
   document.getElementById('tvRow').append(Way.project.buttons());
   document.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => {
     theme = b.dataset.theme;
@@ -186,7 +189,7 @@
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; appBtn.hidden = false; steps(true); });
     addEventListener('appinstalled', () => { document.getElementById('appPanel').hidden = document.getElementById('getApp').hidden = true; });
     appBtn.addEventListener('click', async () => { if (!ask) return; const a = ask; ask = null; a.prompt(); await a.userChoice.catch(() => null); appBtn.hidden = true; steps(false); });
-    document.getElementById('getApp').addEventListener('click', () => { if (ask) return appBtn.click(); document.getElementById('appPanel').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    document.getElementById('getApp').addEventListener('click', () => { if (ask) return appBtn.click(); document.getElementById('appPanel').hidden = false; document.getElementById('appPanel').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
   }
 
   // An iPhone closes a page that uses too much memory, and it may keep this one behind the game: so the film, the confetti and the big picture go before a game opens.
