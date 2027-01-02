@@ -126,3 +126,4 @@ select option{background:#14163a;color:#fff}
 .how img{width:52px;height:52px;border-radius:12px;object-fit:cover;object-position:50% 46%;flex:none}.how small{display:block;font-weight:500;font-size:14px;color:#c9cbf2}.how[hidden]{display:none}
 .how i{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;background:#ffb52e;display:grid;place-items:center}.how i:before{content:"";border-left:12px solid #14163a;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
 @media (min-width:900px){.how{width:auto;min-width:340px;display:inline-flex}}
+#how2{margin-top:14px}@media (min-width:900px){#how2{display:flex;width:auto;max-width:360px}#how2[hidden]{display:none}}
