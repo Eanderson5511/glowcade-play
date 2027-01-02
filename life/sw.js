@@ -1,6 +1,6 @@
 // Keeps the whole game on the device, so it opens at once and works without internet. A new version replaces the old one.
 // The one before stays too, so a game that is still running keeps its own files.
-const MY = 'glowcade-life-' + new URL('./', location).pathname.replace(/[^a-z0-9]+/gi, '_') + '-', C = MY + '1.3.0', FILES = ["./","style-24d440cc.css","app-BDKBUIQ6.js","world-V2ENM2DT.js","net-DTK65GEX.js","room-OZYK6E2P.js","chunk-PX57V5X7.js","chunk-JOYVLVHG.js","qrcode-OGUXDF42.js","lilita.woff2","nunito.woff2","icon-192.png","manifest.webmanifest"];
+const MY = 'glowcade-life-' + new URL('./', location).pathname.replace(/[^a-z0-9]+/gi, '_') + '-', C = MY + '1.4.0', FILES = ["./","style-2febf788.css","app-SZZ2EGZS.js","world-V2ENM2DT.js","net-DTK65GEX.js","room-OZYK6E2P.js","chunk-PX57V5X7.js","chunk-JOYVLVHG.js","qrcode-OGUXDF42.js","lilita.woff2","nunito.woff2","icon-192.png","manifest.webmanifest"];
 const own = n => n.startsWith(MY), old = n => /^glowcade-life-\d/.test(n);
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => { const mine = k.filter(own).filter(n => n !== C); return Promise.all([...mine.slice(0, -1), ...k.filter(old)].map(n => caches.delete(n))); }).then(() => self.clients.claim())));
