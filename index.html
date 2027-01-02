@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-v="162">
+<html lang="en" data-v="163">
 <head>
 <meta charset="utf-8">
 <title>Glowcade</title>
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" as="image" imagesrcset="boot/up.webp 1080w, boot/up-2160.webp 2160w" imagesizes="34vw" media="(max-height: 500px)">
 <link rel="preload" as="image" imagesrcset="boot/wide.webp 1920w, boot/wide-3840.webp 3840w" imagesizes="(min-width: 600px) 105vh, 165vw" media="(min-height: 501px)">
-<link rel="stylesheet" href="css/holder.css?v=162">
+<link rel="stylesheet" href="css/holder.css?v=163">
 </head>
 <body>
 <main class="wrap">
@@ -27,19 +27,19 @@
     </picture>
     <canvas id="confetti" aria-hidden="true"></canvas>
     <button type="button" id="film" class="film" aria-label="Watch the start movie with sound">▶ Movie</button>
-    <span class="ver" aria-label="Version 162">v162</span>
+    <span class="ver" aria-label="Version 163">v163</span>
   </header>
   <div class="body">
 
   <nav class="ways" id="ways" aria-label="How do you want to play?"></nav>
   <div class="who"><p class="mode-note" id="modeNote">Pick a game. It opens right here.</p>
-    <div class="seg" id="whoSeg" role="group" aria-label="Alone or with friends"><button type="button" data-who="solo" aria-pressed="true">Alone</button><button type="button" data-who="friends" aria-pressed="false">With friends</button></div>
+    <div class="seg" id="whoSeg" role="group" aria-label="Alone or with friends"><button type="button" data-who="solo" aria-pressed="true">Alone</button><button type="button" data-who="friends" aria-pressed="false">With friends</button><button type="button" id="wideBtn" aria-pressed="false" hidden>Desktop version</button></div>
     <div class="seg" id="screenSeg" role="group" aria-label="The picture on the TV" hidden><button type="button" data-screen="auto" aria-pressed="true">Game decides</button><button type="button" data-screen="split" aria-pressed="false">Split screen</button><button type="button" data-screen="whole" aria-pressed="false">One big screen</button></div></div>
   <section class="panel remote" id="remotePanel" aria-labelledby="remH" hidden>
     <h2 id="remH">This phone is the remote</h2>
     <p>Open Glowcade on your TV or computer and pick a game there. Type the code it shows, or scan it with this phone's camera.</p>
     <div id="joinHere"></div>
-    <p class="fine">No computer? <button type="button" id="castBtn" class="linklike">Show the game from this phone on the TV</button></p>
+    <p class="fine">No computer? <button type="button" id="castBtn" class="linklike">Share this phone's screen in the Desktop version</button></p>
   </section>
 
   <section class="games" aria-label="Games">
@@ -112,12 +112,13 @@
         <button type="button" data-size="big" aria-pressed="false">Big</button>
       </div></div>
     <div class="set-row" id="sizer"></div>
+    <div class="set-row" id="tvRow"></div>
   </section>
 
-  <footer>Glowcade v162 · Games open from their own pages, so each one loads fast.</footer>
+  <footer>Glowcade v163 · Games open from their own pages, so each one loads fast.</footer>
   </div>
 </main>
-<script src="js/way.js?v=162"></script><script>GlowWay.own = true</script>
-<script src="js/holder.js?v=162" defer></script>
+<script src="js/way.js?v=163"></script><script>GlowWay.own = true</script>
+<script src="js/holder.js?v=163" defer></script>
 </body>
 </html>

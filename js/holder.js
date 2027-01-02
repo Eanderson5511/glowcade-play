@@ -1,10 +1,10 @@
-// Glowcade front page v162. Light on purpose: still picture + CSS glow +
+// Glowcade front page v163. Light on purpose: still picture + CSS glow +
 // a few canvas confetti pieces. No boot video, no game code. Picture buttons
 // hyperlink to each game's own repo, carrying mode / join code / controller
 // settings in the query so the game page can pick them up.
 'use strict';
 (() => {
-  const VERSION = 162;
+  const VERSION = 163;
   const GAMES = {
     princess: 'https://eanderson5511.github.io/glowcade-princess/',
     racing: 'https://eanderson5511.github.io/glowcade-racing/',
@@ -18,7 +18,7 @@
     solo: 'Pick a game. It opens right here.',
     friends: 'Pick a game. It gives you a code, and each friend plays on their own phone.',
     tv: 'Pick a game. It opens full screen with a code, and phones become the remotes.',
-    cast: 'Pick a game, then share this phone\'s screen with the TV. Other phones join with the code.',
+    cast: 'Share this phone\'s screen with the TV, then pick a game.',
     remote: 'The game stays on the TV or computer. Your whole phone is the controller.'
   };
   const params = new URLSearchParams(location.search);
@@ -31,9 +31,9 @@
 
   // The three ways to play (js/way.js, the same in every game). On a computer or TV: this screen alone, or phones as remotes.
   const Way = window.GlowWay;
-  let who = store.get('gc.holderMode', 'solo') === 'friends' ? 'friends' : 'solo', cast = false;
+  let who = store.get('gc.holderMode', 'solo') === 'friends' ? 'friends' : 'solo', cast = phone && Way.project.on; // cast = the Desktop version
   let big = params.has('tv') || store.get('gc.holderScreen', '') === 'remote' || !phone && store.get('gc.holderMode', '') === 'tv';
-  if (phone && params.has('tv')) cast = true;           // an old link for the big screen, opened on a phone
+  if (phone && params.has('tv')) { who = 'friends'; cast = true; setTimeout(() => Way.project.start(), 0); }           // an old link for the big screen, opened on a phone
   const onTv = () => phone ? cast : big, asRemote = () => phone && !cast && Way.get().way === 'remote';
   // Version 157 of the games kept this word with quotes around it, so the picked theme was lost here.
   const plain = s => String(s).replace(/"/g, '');
@@ -42,6 +42,8 @@
   let size = store.get('gc.holderSize', 'normal');
   if (!SIZES[size]) size = 'normal';
 
+  Way.project.sideways = () => false;   // this page is fine upright, the games ask to turn the phone
+  const wideBtn = document.getElementById('wideBtn');
   const codeInput = document.getElementById('joinCode');
   const cleanCode = () => (codeInput.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 
@@ -50,11 +52,12 @@
     q.set('from', 'holder');
     q.set('v', VERSION);
     if (join) { q.set('join', '1'); q.set('c', join); }
-    else if (onTv()) { q.set('mode', 'tv'); q.set('tv', '1'); }
+    else if (onTv() && !(phone && who === 'solo')) { q.set('mode', 'tv'); q.set('tv', '1'); }
     else if (who === 'friends') { q.set('mode', 'friends'); }
     else q.set('solo', '1');
-    const w = Way.get(); q.set('way', join || onTv() ? 'remote' : phone ? (w.way === 'remote' ? 'handheld' : w.way) : 'sides'); q.set('look', w.look);
+    const w = Way.get(); q.set('way', join || onTv() && !(phone && who === 'solo') ? 'remote' : phone && cast ? 'sides' : phone ? (w.way === 'remote' ? 'handheld' : w.way) : 'sides'); q.set('look', w.look);
     if (onTv()) q.set('screen', w.screen);
+    if (phone) q.set('wide', cast ? '1' : '0');
     q.set('theme', theme);
     q.set('size', size);
     q.set('scale', SIZES[size]);
@@ -71,7 +74,7 @@
     document.getElementById('joinNote').hidden = code.length < 3;
     const w = Way.get(), now = phone ? (cast ? 'remote' : w.way) : big ? 'remote' : 'here', press = (k, v) => document.querySelectorAll('[data-' + k + ']').forEach(b => b.setAttribute('aria-pressed', String(b.dataset[k] === v)));
     press('way', now); press('who', who); press('look', w.look); press('screen', w.screen);
-    document.getElementById('whoSeg').hidden = onTv() || asRemote(); document.getElementById('screenSeg').hidden = !onTv();
+    document.getElementById('whoSeg').hidden = onTv() && !phone || asRemote(); document.getElementById('screenSeg').hidden = !onTv() || phone && who === 'solo'; wideBtn.setAttribute('aria-pressed', String(phone && cast));
     // The code box stands right under the choice while the phone is a remote, and in its own place otherwise.
     const rem = asRemote(), row = document.getElementById('joinRow'), jp = document.getElementById('joinPanel'), err = document.getElementById('joinErr'); document.getElementById('remotePanel').hidden = !rem; jp.hidden = rem;
     if (rem !== document.getElementById('joinHere').contains(row)) { if (rem) document.getElementById('joinHere').append(row, err); else jp.querySelector('p').after(row, err); }
@@ -83,13 +86,16 @@
 
   for (const [k, t, art] of phone ? [['handheld'], ['sides'], ['remote']] : [['here', 'This screen', Way.ART.screen], ['remote', 'TV and remotes', Way.ART.remote]]) {
     const b = document.createElement('button'), s = document.createElement('span'); b.type = 'button'; b.dataset.way = k; b.innerHTML = art || Way.ART[k]; s.textContent = t || Way.TEXT[k][0]; b.append(s); document.getElementById('ways').append(b);
-    b.addEventListener('click', () => { cast = false; if (phone) Way.set({ way: k }); else { big = k === 'remote'; store.set('gc.holderScreen', k); if (store.get('gc.holderMode', '') === 'tv') store.set('gc.holderMode', 'solo'); } refresh(); if (phone && k === 'remote') document.getElementById('joinCode').focus({ preventScroll: true }); });
+    b.addEventListener('click', () => { Way.project.stop(); cast = false; if (phone) Way.set({ way: k }); else { big = k === 'remote'; store.set('gc.holderScreen', k); if (store.get('gc.holderMode', '') === 'tv') store.set('gc.holderMode', 'solo'); } refresh(); if (phone && k === 'remote') document.getElementById('joinCode').focus({ preventScroll: true }); });
   }
   document.querySelectorAll('[data-who]').forEach(b => b.addEventListener('click', () => { who = b.dataset.who; store.set('gc.holderMode', who); refresh(); }));
   document.querySelectorAll('[data-look]').forEach(b => b.addEventListener('click', () => { Way.set({ look: b.dataset.look }); refresh(); }));
   document.querySelectorAll('[data-screen]').forEach(b => b.addEventListener('click', () => { Way.set({ screen: b.dataset.screen }); refresh(); }));
   document.getElementById('sizer').append(Way.sizer());
-  document.getElementById('castBtn').addEventListener('click', () => { cast = true; refresh(); document.getElementById('ways').scrollIntoView({ block: 'start' }); });
+  document.getElementById('castBtn').addEventListener('click', () => { who = 'friends'; if (Way.project.on) { refresh(); return; } Way.project.start(); });
+  wideBtn.hidden = !phone; wideBtn.addEventListener('click', () => { if (Way.project.on) Way.project.stop(); else Way.project.start(); });
+  addEventListener('glowwide', e => { cast = e.detail; refresh(); });
+  document.getElementById('tvRow').append(Way.project.buttons());
   document.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => {
     theme = b.dataset.theme;
     store.set('gc.smartTheme', theme);                       // key the games already read
