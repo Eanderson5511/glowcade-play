@@ -1,4 +1,4 @@
-# Glowcade front page v166
+# Glowcade front page v167
 
 The front door of Glowcade: pick how you play, pick a game. No game code here, only `index.html`, `css/holder.css`, `js/holder.js` and `js/way.js`.
 

@@ -1,10 +1,10 @@
-// Glowcade front page v166. Light on purpose: still picture + CSS glow +
+// Glowcade front page v167. Light on purpose: still picture + CSS glow +
 // a few canvas confetti pieces. No boot video, no game code. Picture buttons
 // hyperlink to each game's own repo, carrying mode / join code / controller
 // settings in the query so the game page can pick them up.
 'use strict';
 (() => {
-  const VERSION = 166;
+  const VERSION = 167;
   const GAMES = {
     princess: 'https://eanderson5511.github.io/glowcade-princess/',
     racing: 'https://eanderson5511.github.io/glowcade-racing/',
@@ -93,7 +93,7 @@
   $('holdBtn').addEventListener('click', async () => { Way.set({ way: hold() }); const r = await Way.pick({ ways: ['handheld', 'sides', 'touch'], title: 'How do you want to hold it?' }); if (r) store.set('gc.hold', r.way); refresh(); });
   addEventListener('glowway', () => { if (phone && !tv && Way.get().way !== 'remote') store.set('gc.hold', Way.get().way); refresh(); });
   const openSet = () => { $('settings').open = true; $('settings').scrollIntoView({ block: 'start', behavior: 'smooth' }); }; $('setBtn').addEventListener('click', openSet);
-  document.querySelector('.top').lastElementChild.before(Way.full.button('film')); $('fullRow').append(Way.full.button());
+  document.querySelector('.top').lastElementChild.before(Way.full.button('film')); $('fullRow').append(Way.full.button(), window.GlowPad ? GlowPad.button('gw-plain9') : '');
   document.querySelectorAll('[data-look]').forEach(b => b.addEventListener('click', () => { Way.set({ look: b.dataset.look }); refresh(); }));
   document.querySelectorAll('[data-screen]').forEach(b => b.addEventListener('click', () => { Way.set({ screen: b.dataset.screen }); refresh(); }));
   document.getElementById('sizer').append(Way.sizer());
