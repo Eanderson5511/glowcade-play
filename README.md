@@ -1,24 +1,13 @@
-# Glowcade holder console v157
+# Glowcade front page v164
 
-Light front door. No game code, no boot video (the 1.1 MB films stay out):
-boot still (`boot/up.webp` / `boot/wide.webp`, from title.js art) + CSS glow
-+ 36-piece confetti canvas that pauses when the tab is hidden or the hero is
-scrolled away, and stays off with prefers-reduced-motion.
+The front door of Glowcade: pick how you play, pick a game. No game code here, only `index.html`, `css/holder.css`, `js/holder.js` and `js/way.js`.
 
-Picture buttons hyperlink to each game's repo:
-- Princess Adventure -> https://eanderson5511.github.io/glowcade-princess/
-- Gotta Go Fast -> https://eanderson5511.github.io/glowcade-racing/
-- Mile 307 -> https://eanderson5511.github.io/glowcade-mile307/
-- My Games (ROM) -> https://eanderson5511.github.io/glowcade-rom/
+- `js/way.js` is shared with every game: the three ways to play, the screen size setting, the Desktop version for a TV, and sound that wakes up again.
+- `life/` is Big Wild Life, a whole game of its own with its own `sw.js`.
+- `puddle/` holds the big sounds, songs and films of Princess Adventure. That game loads them from here, so never delete it.
+- `runnow/` and `fast/` hold sounds and pictures of Mile 307 and Gotta Go Fast, which have their own copies by now.
+- The other games live in `glowcade-princess`, `glowcade-racing`, `glowcade-mile307` and `glowcade-rom`.
 
-Query passed to the game page:
-- mode: solo `?solo=1`, TV `?mode=tv&tv=1`, friends `?mode=friends`
-- join: `?join=1&c=CODE` (typed code also retargets the picture buttons)
-- controller: `&theme=neon|gc|ps|n64&size=small|normal|big&scale=0.85|1|1.15`
-- always `&from=holder&v=157`
+A game is opened with `from=holder`, `v`, and `solo=1`, `mode=friends`, `mode=tv&tv=1` or `join=1&c=CODE`, plus `way`, `look`, `screen`, `wide`, `theme`, `size` and `scale`.
 
-Settings persist in localStorage under the keys the games already read:
-`gc.smartTheme` (+ `gc.theme307`), `gc.smartSet.scale`, plus `gc.holderMode`
-and `gc.holderSize`. Note: localStorage is per-origin, so on GitHub Pages the
-holder and games share eanderson5511.github.io storage; the query is the
-guaranteed hand-off.
+The version before each change is kept as a branch, `before-164` and so on.

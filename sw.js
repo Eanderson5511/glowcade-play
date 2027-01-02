@@ -1,7 +1,7 @@
-// Front page v163. The newest page always comes from the internet; without internet the kept one opens.
+// Front page v164. The newest page always comes from the internet; without internet the kept one opens.
 // The sw.js of the old one-page Glowcade (up to 157) listed a wrong fingerprint for its own page, so it never took over
 // and phones that had played before kept opening the old games. This one replaces it and opens those pages again.
-const C = 'glow-front-163', KEEP = ['./', 'css/holder.css?v=163', 'js/way.js?v=163', 'js/holder.js?v=163', 'manifest.webmanifest', 'fonts/unbounded.woff2', 'fonts/figtree.woff2',
+const C = 'glow-front-164', KEEP = ['./', 'css/holder.css?v=164', 'js/way.js?v=164', 'js/holder.js?v=164', 'manifest.webmanifest', 'fonts/unbounded.woff2', 'fonts/figtree.woff2',
   'boot/up.webp', 'boot/wide.webp', 'icon.svg', 'icon.png', 'icon-192.png', 'icon-512.png', 'img/princess.webp', 'img/racing.webp', 'img/life.webp', 'img/mile307.webp', 'img/rom.webp'];
 const mine = k => /^glow-front-/.test(k), before = k => /^glowcade-[0-9a-f]{10}$/.test(k);   // the other games' caches are theirs
 self.addEventListener('install', e => e.waitUntil((async () => {
