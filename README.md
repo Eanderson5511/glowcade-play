@@ -1,4 +1,4 @@
-# Glowcade holder console v156
+# Glowcade holder console v157
 
 Light front door. No game code, no boot video (the 1.1 MB films stay out):
 boot still (`boot/up.webp` / `boot/wide.webp`, from title.js art) + CSS glow
@@ -15,7 +15,7 @@ Query passed to the game page:
 - mode: solo `?solo=1`, TV `?mode=tv&tv=1`, friends `?mode=friends`
 - join: `?join=1&c=CODE` (typed code also retargets the picture buttons)
 - controller: `&theme=neon|gc|ps|n64&size=small|normal|big&scale=0.85|1|1.15`
-- always `&from=holder&v=156`
+- always `&from=holder&v=157`
 
 Settings persist in localStorage under the keys the games already read:
 `gc.smartTheme` (+ `gc.theme307`), `gc.smartSet.scale`, plus `gc.holderMode`
