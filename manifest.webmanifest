@@ -1,1 +1,72 @@
-{"name":"Glowcade","short_name":"Glowcade","start_url":".","display":"standalone","background_color":"#0b0e1e","theme_color":"#101a28","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"},{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{
+ "id": "/glowcade-play/",
+ "name": "Glowcade",
+ "short_name": "Glowcade",
+ "description": "A family game console: pick a game, and phones become the controllers.",
+ "start_url": "./",
+ "scope": "/glowcade-",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0b0e1e",
+ "theme_color": "#101a28",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Princess Adventure",
+   "url": "/glowcade-princess/?from=holder&solo=1",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Gotta Go Fast",
+   "url": "/glowcade-racing/?from=holder&solo=1",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "My Games",
+   "url": "/glowcade-rom/?from=holder&solo=1",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}

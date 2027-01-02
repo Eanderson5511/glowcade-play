@@ -1,10 +1,10 @@
-// Glowcade holder console v157. Light on purpose: still picture + CSS glow +
+// Glowcade front page v158. Light on purpose: still picture + CSS glow +
 // a few canvas confetti pieces. No boot video, no game code. Picture buttons
 // hyperlink to each game's own repo, carrying mode / join code / controller
 // settings in the query so the game page can pick them up.
 'use strict';
 (() => {
-  const VERSION = 157;
+  const VERSION = 158;
   const GAMES = {
     princess: 'https://eanderson5511.github.io/glowcade-princess/',
     racing: 'https://eanderson5511.github.io/glowcade-racing/',
@@ -18,6 +18,9 @@
     tv: 'Pick a game. It opens ready for the big screen, phones join with the code it shows.',
     friends: 'Pick a game. It opens ready for friends to join from their phones.'
   };
+  const params = new URLSearchParams(location.search);
+  const phone = matchMedia('(pointer: coarse)').matches;
+  const inApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -25,7 +28,10 @@
 
   let mode = store.get('gc.holderMode', 'solo');
   if (!NOTES[mode]) mode = 'solo';
-  let theme = store.get('gc.smartTheme', 'neon');
+  if (params.has('tv')) mode = 'tv';                    // an old link for the big screen
+  // Version 157 of the games kept this word with quotes around it, so the picked theme was lost here.
+  const plain = s => String(s).replace(/"/g, '');
+  let theme = plain(store.get('gc.smartTheme', 'neon'));
   if (!THEMES.includes(theme)) theme = 'neon';
   let size = store.get('gc.holderSize', 'normal');
   if (!SIZES[size]) size = 'normal';
@@ -99,9 +105,70 @@
   });
 
   // A ?c=CODE / ?join link landing here pre-fills the box instead of auto-joining.
-  const incoming = new URLSearchParams(location.search).get('c');
+  const incoming = params.get('c') || params.get('pad');
   if (incoming) codeInput.value = incoming.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  if (!phone) document.getElementById('soloBtn').textContent = '💻 Computer';
   refresh();
+  // Coming back from a game with the phone's back button shows this page as it was: read the theme and size again.
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    const t = plain(store.get('gc.smartTheme', theme)); if (THEMES.includes(t)) theme = t;
+    refresh(); newer();
+  });
+
+  // ---- the start movie: silent in the top picture once per visit, whole and with sound on a tap ----
+  const upright = () => matchMedia('(max-aspect-ratio: 4/5), (max-height: 500px)').matches ? 'boot/up.mp4' : 'boot/wide.mp4';
+  const net = navigator.connection || {}, slow = net.saveData || /2g|3g/.test(net.effectiveType || '');
+  const film = (src, sound) => {
+    const v = document.createElement('video');
+    v.playsInline = true; v.setAttribute('playsinline', ''); v.muted = !sound; if (!sound) v.setAttribute('muted', '');
+    v.src = src; return v;
+  };
+  let seen = '1'; try { seen = sessionStorage.getItem('gc.filmSeen'); sessionStorage.setItem('gc.filmSeen', '1'); } catch (e) {}
+  if (!seen && !slow && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    addEventListener('load', () => setTimeout(() => {
+      const v = film(upright(), false), end = () => { v.style.opacity = 0; setTimeout(() => { v.removeAttribute('src'); v.load(); v.remove(); }, 600); };
+      v.style.opacity = 0; v.onplaying = () => { v.style.opacity = 1; }; v.onended = v.onerror = end;
+      document.querySelector('#hero picture').after(v);
+      const p = v.play(); if (p) p.catch(end);
+    }, 300));
+  }
+  document.getElementById('film').addEventListener('click', () => {
+    const box = document.createElement('div'), x = document.createElement('button'), v = film(innerHeight > innerWidth ? 'boot/up.mp4' : 'boot/wide.mp4', true);
+    box.className = 'big-film'; x.type = 'button'; x.textContent = 'Close';
+    const end = () => { v.pause(); v.removeAttribute('src'); v.load(); box.remove(); removeEventListener('keydown', key); document.getElementById('film').focus(); };
+    const key = e => { if (e.key === 'Escape') end(); };
+    x.onclick = end; v.onended = v.onerror = end; addEventListener('keydown', key);
+    box.append(v, x); document.body.append(box); x.focus();
+    const p = v.play(); if (p) p.catch(() => { v.muted = true; v.play().catch(end); });
+  });
+
+  // ---- the app: one tap where the browser can add it, a short how-to on iPhone ----
+  const panel = document.getElementById('appPanel'), appBtn = document.getElementById('appBtn'), appText = document.getElementById('appText');
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (!inApp) {
+    let ask = null;
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; panel.hidden = appBtn.hidden = false; });
+    addEventListener('appinstalled', () => { panel.hidden = true; });
+    appBtn.addEventListener('click', async () => { if (!ask) return; const a = ask; ask = null; a.prompt(); const r = await a.userChoice.catch(() => null); if (r && r.outcome === 'accepted') panel.hidden = true; else appBtn.hidden = true, appText.textContent = 'You can add it any time: open your browser\'s menu and pick Install app or Add to Home screen.'; });
+    if (apple) { panel.hidden = false; appText.textContent = 'On iPhone and iPad: tap the Share button, then Add to Home Screen. Glowcade then opens full screen, like an app.'; }
+    else if (/Android/.test(navigator.userAgent)) { panel.hidden = false; appText.textContent = 'Open your browser\'s menu and tap Install app or Add to Home screen. Glowcade then opens full screen, and it\'s free.'; }
+  }
+
+  // ---- always the newest front page ----
+  // Looks at version.json when the page opens and when it comes back into sight, and opens the page again once for each newer version.
+  let looked = 0;
+  function newer() {
+    if (document.hidden || Date.now() - looked < 30000) return; looked = Date.now();
+    fetch('version.json?x=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(v => {
+      if (!(v.version > VERSION) || document.querySelector('.big-film') || codeInput.value) return;
+      let did = ''; try { did = sessionStorage.getItem('gc.to'); sessionStorage.setItem('gc.to', String(v.version)); } catch (e) { return; }
+      if (did !== String(v.version)) location.reload();
+    }).catch(() => {});
+  }
+  newer(); document.addEventListener('visibilitychange', newer);
+  // Keeps this page opening without internet, and takes phones off the Glowcade of before January 2027, which stayed on them.
+  if (navigator.serviceWorker && isSecureContext) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
 
   // ---- light confetti: ~36 pieces, pauses when hidden or scrolled away ----
   const cv = document.getElementById('confetti'), hero = document.getElementById('hero');
@@ -143,6 +210,3 @@
     window.__holderConfetti = () => ({ running: !!raf, bits: bits.length });
   }
 })();
-
-// v157 instant update: check version no-store, reload once if newer
-try{fetch('version.json?x='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.version>VERSION&&!sessionStorage.gc157){sessionStorage.gc157=1;location.reload()}}).catch(()=>{})}catch(e){}
