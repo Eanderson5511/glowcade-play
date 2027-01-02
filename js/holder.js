@@ -1,10 +1,10 @@
-// Glowcade front page v164. Light on purpose: still picture + CSS glow +
+// Glowcade front page v165. Light on purpose: still picture + CSS glow +
 // a few canvas confetti pieces. No boot video, no game code. Picture buttons
 // hyperlink to each game's own repo, carrying mode / join code / controller
 // settings in the query so the game page can pick them up.
 'use strict';
 (() => {
-  const VERSION = 164;
+  const VERSION = 165;
   const GAMES = {
     princess: 'https://eanderson5511.github.io/glowcade-princess/',
     racing: 'https://eanderson5511.github.io/glowcade-racing/',
@@ -84,7 +84,7 @@
       b.setAttribute('aria-pressed', String(b.dataset.size === size)));
   }
 
-  for (const [k, t, art] of phone ? [['handheld'], ['sides'], ['remote']] : [['here', 'This screen', Way.ART.screen], ['remote', 'TV and remotes', Way.ART.remote]]) {
+  for (const [k, t, art] of phone ? [['handheld'], ['sides'], ['touch'], ['remote']] : [['here', 'This screen', Way.ART.screen], ['remote', 'TV and remotes', Way.ART.remote]]) {
     const b = document.createElement('button'), s = document.createElement('span'); b.type = 'button'; b.dataset.way = k; b.innerHTML = art || Way.ART[k]; s.textContent = t || Way.TEXT[k][0]; b.append(s); document.getElementById('ways').append(b);
     b.addEventListener('click', () => { Way.project.stop(); cast = false; if (phone) Way.set({ way: k }); else { big = k === 'remote'; store.set('gc.holderScreen', k); if (store.get('gc.holderMode', '') === 'tv') store.set('gc.holderMode', 'solo'); } refresh(); if (phone && k === 'remote') document.getElementById('joinCode').focus({ preventScroll: true }); });
   }
