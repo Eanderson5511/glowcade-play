@@ -1,16 +1,24 @@
-# Glowcade
-A game console that runs in a web page. Open it on a big screen, join with phones as controllers, and play. Two games are on it now, Princess Adventure and Gotta Go Fast, and it has a shelf for old games that you own.
+# Glowcade holder console v155
 
-## Your games stay with you
-This page comes with no old game and no console startup file. You add your own game files, and they are kept in your browser on that device. They are never sent anywhere. Phones that join send button presses and get small messages back, or a small picture of the game if they ask for one.
+Light front door. No game code, no boot video (the 1.1 MB films stay out):
+boot still (`boot/up.webp` / `boot/wide.webp`, from title.js art) + CSS glow
++ 36-piece confetti canvas that pauses when the tab is hidden or the hero is
+scrolled away, and stays off with prefers-reduced-motion.
 
-## The camera
-Only the ballet school in Princess Adventure can use the camera, and only after a grown-up turns it on there. The picture is looked at on the phone itself. It is never saved and never sent.
+Picture buttons hyperlink to each game's repo:
+- Princess Adventure -> https://eanderson5511.github.io/glowcade-princess/
+- Gotta Go Fast -> https://eanderson5511.github.io/glowcade-racing/
+- Mile 307 -> https://eanderson5511.github.io/glowcade-mile307/
+- My Games (ROM) -> https://eanderson5511.github.io/glowcade-rom/
 
-## How phones connect
-Phones connect straight to the big screen, from browser to browser (WebRTC). The free PeerJS service introduces the two, and public address finders from Google and Cloudflare (STUN) help them find each other. If a network blocks the direct way, the page also tries PeerJS's free relay, which passes encrypted messages on when it is available. Being on the same Wi-Fi works best.
+Query passed to the game page:
+- mode: solo `?solo=1`, TV `?mode=tv&tv=1`, friends `?mode=friends`
+- join: `?join=1&c=CODE` (typed code also retargets the picture buttons)
+- controller: `&theme=neon|gc|ps|n64&size=small|normal|big&scale=0.85|1|1.15`
+- always `&from=holder&v=155`
 
-## Licenses
-- Glowcade's own code, art, sound and games: all rights reserved.
-- Emulators: separate free programs, each under its own license. The list with sources is in `js/retro/cores/README.md`, and the license texts are beside it. Two of them, snes9x and Genesis Plus GX, do not allow any commercial use.
-- jsnes (Apache 2.0), boytacean (Apache 2.0), three.js (MIT, text in `js/three-LICENSE.txt`), qrcode-generator (MIT), fonts Unbounded and Figtree (SIL OFL 1.1).
+Settings persist in localStorage under the keys the games already read:
+`gc.smartTheme` (+ `gc.theme307`), `gc.smartSet.scale`, plus `gc.holderMode`
+and `gc.holderSize`. Note: localStorage is per-origin, so on GitHub Pages the
+holder and games share eanderson5511.github.io storage; the query is the
+guaranteed hand-off.
