@@ -1,10 +1,10 @@
-// Glowcade front page v160. Light on purpose: still picture + CSS glow +
+// Glowcade front page v161. Light on purpose: still picture + CSS glow +
 // a few canvas confetti pieces. No boot video, no game code. Picture buttons
 // hyperlink to each game's own repo, carrying mode / join code / controller
 // settings in the query so the game page can pick them up.
 'use strict';
 (() => {
-  const VERSION = 160;
+  const VERSION = 161;
   const GAMES = {
     princess: 'https://eanderson5511.github.io/glowcade-princess/',
     racing: 'https://eanderson5511.github.io/glowcade-racing/',
@@ -87,6 +87,7 @@
   document.querySelectorAll('[data-who]').forEach(b => b.addEventListener('click', () => { who = b.dataset.who; store.set('gc.holderMode', who); refresh(); }));
   document.querySelectorAll('[data-look]').forEach(b => b.addEventListener('click', () => { Way.set({ look: b.dataset.look }); refresh(); }));
   document.querySelectorAll('[data-screen]').forEach(b => b.addEventListener('click', () => { Way.set({ screen: b.dataset.screen }); refresh(); }));
+  document.getElementById('sizer').append(Way.sizer());
   document.getElementById('castBtn').addEventListener('click', () => { cast = true; refresh(); document.getElementById('ways').scrollIntoView({ block: 'start' }); });
   document.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => {
     theme = b.dataset.theme;
@@ -170,16 +171,21 @@
   });
 
   // ---- the app: one tap where the browser can add it, a short how-to on iPhone ----
-  const panel = document.getElementById('appPanel'), appBtn = document.getElementById('appBtn'), appText = document.getElementById('appText');
-  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  if (!inApp) {
-    let ask = null;
-    addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; panel.hidden = appBtn.hidden = false; });
-    addEventListener('appinstalled', () => { panel.hidden = true; });
-    appBtn.addEventListener('click', async () => { if (!ask) return; const a = ask; ask = null; a.prompt(); const r = await a.userChoice.catch(() => null); if (r && r.outcome === 'accepted') panel.hidden = true; else appBtn.hidden = true, appText.textContent = 'You can add it any time: open your browser\'s menu and pick Install app or Add to Home screen.'; });
-    if (apple) { panel.hidden = false; appText.textContent = 'On iPhone and iPad: tap the Share button, then Add to Home Screen. Glowcade then opens full screen, like an app.'; }
-    else if (/Android/.test(navigator.userAgent)) { panel.hidden = false; appText.textContent = 'Open your browser\'s menu and tap Install app or Add to Home screen. Glowcade then opens full screen, and it\'s free.'; }
+  const appBtn = document.getElementById('appBtn'), apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (inApp) document.getElementById('appPanel').hidden = document.getElementById('getApp').hidden = true;
+  else {
+    if (!phone) document.getElementById('getApp').hidden = true;
+    let ask = null; const steps = on => { document.getElementById('stepsI').hidden = !apple && phone; document.getElementById('stepsA').hidden = on || apple; }; steps(false);
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; appBtn.hidden = false; steps(true); });
+    addEventListener('appinstalled', () => { document.getElementById('appPanel').hidden = document.getElementById('getApp').hidden = true; });
+    appBtn.addEventListener('click', async () => { if (!ask) return; const a = ask; ask = null; a.prompt(); await a.userChoice.catch(() => null); appBtn.hidden = true; steps(false); });
+    document.getElementById('getApp').addEventListener('click', () => { if (ask) return appBtn.click(); document.getElementById('appPanel').scrollIntoView({ block: 'center', behavior: 'smooth' }); });
   }
+
+  // An iPhone closes a page that uses too much memory, and it may keep this one behind the game: so the film, the confetti and the big picture go before a game opens.
+  // Coming back then opens this page fresh. Everywhere else the next game's page is fetched a little ahead.
+  if (apple) { let bye = 0; addEventListener('pagehide', () => { bye = 1; document.querySelectorAll('video').forEach(v => { v.removeAttribute('src'); v.load(); v.remove(); }); document.querySelectorAll('#hero picture,.card img').forEach(p => p.remove()); const c = document.getElementById('confetti'); if (c) c.width = c.height = 0; }); addEventListener('pageshow', e => { if (e.persisted && bye) location.reload(); }); }
+  else { const r = document.createElement('script'); r.type = 'speculationrules'; r.textContent = '{"prefetch":[{"where":{"href_matches":"/glowcade-*"},"eagerness":"moderate"}]}'; document.head.append(r); }
 
   // ---- always the newest front page ----
   // Looks at version.json when the page opens and when it comes back into sight, and opens the page again once for each newer version.

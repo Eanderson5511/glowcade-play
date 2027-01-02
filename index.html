@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-v="160">
+<html lang="en" data-v="161">
 <head>
 <meta charset="utf-8">
 <title>Glowcade</title>
@@ -15,18 +15,19 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" as="image" imagesrcset="boot/up.webp 1080w, boot/up-2160.webp 2160w" imagesizes="34vw" media="(max-height: 500px)">
 <link rel="preload" as="image" imagesrcset="boot/wide.webp 1920w, boot/wide-3840.webp 3840w" imagesizes="(min-width: 600px) 105vh, 165vw" media="(min-height: 501px)">
-<link rel="stylesheet" href="css/holder.css?v=160">
+<link rel="stylesheet" href="css/holder.css?v=161">
 </head>
 <body>
 <main class="wrap">
   <header class="hero" id="hero">
     <picture>
       <source media="(max-height: 500px)" srcset="boot/up.webp 1080w, boot/up-2160.webp 2160w" sizes="34vw">
+      <source media="(max-width: 999px)" srcset="boot/wide.webp">
       <img class="hero-img" src="boot/wide.webp" srcset="boot/wide.webp 1920w, boot/wide-3840.webp 3840w" sizes="(min-width: 600px) 105vh, 165vw" alt="Glowcade" fetchpriority="high">
     </picture>
     <canvas id="confetti" aria-hidden="true"></canvas>
     <button type="button" id="film" class="film" aria-label="Watch the start movie with sound">▶ Movie</button>
-    <span class="ver" aria-label="Version 160">v160</span>
+    <span class="ver" aria-label="Version 161">v161</span>
   </header>
   <div class="body">
 
@@ -55,6 +56,7 @@
       <img src="img/rom.webp" alt="" loading="lazy"><span class="card-t">My Games</span>
       <span class="card-s">Your own games, from NES to PS1</span></a>
   </section>
+  <button type="button" id="getApp" class="get-app">Put Glowcade on your phone</button>
 
   <section class="panel" id="joinPanel" aria-labelledby="joinH">
     <h2 id="joinH">Join a game</h2>
@@ -75,15 +77,17 @@
       <button type="button" id="joinClear" class="linklike">Clear code</button></p>
   </section>
 
-  <section class="panel" id="appPanel" aria-labelledby="appH" hidden>
-    <h2 id="appH">Get the app</h2>
-    <p id="appText">Put Glowcade on your home screen. It opens full screen, and it's free.</p>
+  <section class="panel" id="appPanel" aria-label="Put it on your phone">
+    <h2>Put it on your phone</h2>
+    <p id="appText">It opens full screen like an app, it's free, and it always has the newest version.</p>
     <button type="button" id="appBtn" class="go" hidden>Add Glowcade</button>
+    <div class="steps" id="stepsI"><h3>iPhone or iPad</h3><ol><li>Open this page in Safari or Chrome.</li><li>Tap the Share button, the square with the arrow up.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
+    <div class="steps" id="stepsA"><h3>Android</h3><ol><li>Tap the browser's menu, the three dots.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li><li>Tap <b>Install</b> or <b>Add</b>.</li></ol></div>
   </section>
 
   <section class="panel" aria-labelledby="setH">
-    <h2 id="setH">Controller settings</h2>
-    <p>Saved on this phone. Sent to every game you open.</p>
+    <h2 id="setH">Settings</h2>
+    <p>Saved on this device, and used in every game you open.</p>
     <div class="set-row"><span id="lookL">Buttons like</span>
       <div class="seg" role="group" aria-labelledby="lookL" id="lookSeg">
         <button type="button" data-look="gameboy" aria-pressed="false">Game Boy</button>
@@ -103,13 +107,13 @@
         <button type="button" data-size="normal" aria-pressed="true">Normal</button>
         <button type="button" data-size="big" aria-pressed="false">Big</button>
       </div></div>
+    <div class="set-row" id="sizer"></div>
   </section>
 
-  <footer>Glowcade v160 · Games open from their own pages, so each one loads fast.</footer>
+  <footer>Glowcade v161 · Games open from their own pages, so each one loads fast.</footer>
   </div>
 </main>
-<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/glowcade-*"},"eagerness":"moderate"}]}</script>
-<script src="js/way.js?v=160"></script>
-<script src="js/holder.js?v=160" defer></script>
+<script src="js/way.js?v=161"></script><script>GlowWay.own = true</script>
+<script src="js/holder.js?v=161" defer></script>
 </body>
 </html>
