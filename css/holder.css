@@ -50,3 +50,5 @@ footer{text-align:center;color:#8f8ab8;font-size:13px;margin-top:18px}
 @media (max-width:380px){.games{grid-template-columns:minmax(0,1fr)}
   .hero-img{height:38svh}.set-row>span{flex-basis:100%}}
 @media (prefers-reduced-motion:reduce){.hero-img{animation:none}.card{transition:none}}
+
+*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}

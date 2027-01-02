@@ -1,10 +1,10 @@
-// Glowcade holder console v155. Light on purpose: still picture + CSS glow +
+// Glowcade holder console v156. Light on purpose: still picture + CSS glow +
 // a few canvas confetti pieces. No boot video, no game code. Picture buttons
 // hyperlink to each game's own repo, carrying mode / join code / controller
 // settings in the query so the game page can pick them up.
 'use strict';
 (() => {
-  const VERSION = 155;
+  const VERSION = 156;
   const GAMES = {
     princess: 'https://eanderson5511.github.io/glowcade-princess/',
     racing: 'https://eanderson5511.github.io/glowcade-racing/',
@@ -143,3 +143,6 @@
     window.__holderConfetti = () => ({ running: !!raf, bits: bits.length });
   }
 })();
+
+// v156 instant update: check version no-store, reload once if newer
+try{fetch('version.json?x='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(v=>{if(v.version>VERSION&&!sessionStorage.gc156){sessionStorage.gc156=1;location.reload()}}).catch(()=>{})}catch(e){}
