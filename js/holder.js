@@ -1,10 +1,10 @@
-// Glowcade front page v158. Light on purpose: still picture + CSS glow +
+// Glowcade front page v159. Light on purpose: still picture + CSS glow +
 // a few canvas confetti pieces. No boot video, no game code. Picture buttons
 // hyperlink to each game's own repo, carrying mode / join code / controller
 // settings in the query so the game page can pick them up.
 'use strict';
 (() => {
-  const VERSION = 158;
+  const VERSION = 159;
   const GAMES = {
     princess: 'https://eanderson5511.github.io/glowcade-princess/',
     racing: 'https://eanderson5511.github.io/glowcade-racing/',
@@ -85,6 +85,17 @@
     refresh();
   }));
 
+  // The card says at once that it heard the tap, and the join box starts with the game played last.
+  document.querySelectorAll('.card[data-game]').forEach(a => a.addEventListener('click', e => {
+    store.set('gc.holderLast', a.dataset.game);
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    a.classList.add('going'); const s = a.querySelector('.card-s'); a.dataset.s = a.dataset.s || s.textContent; s.textContent = 'Opening...';
+    setTimeout(calm, 8000);
+  }));
+  function calm() { document.querySelectorAll('.card.going').forEach(a => { a.classList.remove('going'); a.querySelector('.card-s').textContent = a.dataset.s; }); }
+  addEventListener('pageshow', calm);
+  const last = store.get('gc.holderLast', ''); if (GAMES[last]) document.getElementById('joinGame').value = last;
+
   codeInput.addEventListener('input', () => {
     codeInput.value = cleanCode();
     document.getElementById('joinErr').hidden = true;
@@ -94,7 +105,7 @@
     codeInput.value = ''; refresh(); codeInput.focus();
   });
   document.getElementById('joinBtn').addEventListener('click', () => {
-    const code = cleanCode(), game = document.getElementById('joinGame').value;
+    const code = cleanCode(), game = document.getElementById('joinGame').value; store.set('gc.holderLast', game);
     if (code.length < 3) {
       document.getElementById('joinErr').hidden = false; codeInput.focus(); return;
     }
@@ -117,7 +128,7 @@
   });
 
   // ---- the start movie: silent in the top picture once per visit, whole and with sound on a tap ----
-  const upright = () => matchMedia('(max-aspect-ratio: 4/5), (max-height: 500px)').matches ? 'boot/up.mp4' : 'boot/wide.mp4';
+  const upright = () => matchMedia('(max-height: 500px)').matches ? 'boot/up.mp4' : 'boot/wide.mp4';
   const net = navigator.connection || {}, slow = net.saveData || /2g|3g/.test(net.effectiveType || '');
   const film = (src, sound) => {
     const v = document.createElement('video');
@@ -182,7 +193,7 @@
       rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.03, c: COLS[i % 4]
     }));
     const resize = () => {
-      const r = hero.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5);
+      const r = hero.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, Math.sqrt(2.6e6 / Math.max(1, r.width * r.height)));   // the screen's own pixels, up to what a TV can clear quickly
       W = r.width; H = r.height; cv.width = W * d; cv.height = H * d;
       ctx.setTransform(d, 0, 0, d, 0, 0);
     };

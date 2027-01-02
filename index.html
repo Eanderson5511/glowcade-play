@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-v="158">
+<html lang="en" data-v="159">
 <head>
 <meta charset="utf-8">
 <title>Glowcade</title>
@@ -13,20 +13,20 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.png">
-<link rel="preload" as="image" href="boot/up.webp" media="(max-aspect-ratio: 4/5), (max-height: 500px)">
-<link rel="preload" as="image" href="boot/wide.webp" media="(min-aspect-ratio: 4/5) and (min-height: 501px)">
-<link rel="stylesheet" href="css/holder.css?v=158">
+<link rel="preload" as="image" imagesrcset="boot/up.webp 1080w, boot/up-2160.webp 2160w" imagesizes="34vw" media="(max-height: 500px)">
+<link rel="preload" as="image" imagesrcset="boot/wide.webp 1920w, boot/wide-3840.webp 3840w" imagesizes="(min-width: 600px) 105vh, 165vw" media="(min-height: 501px)">
+<link rel="stylesheet" href="css/holder.css?v=159">
 </head>
 <body>
 <main class="wrap">
   <header class="hero" id="hero">
     <picture>
-      <source media="(max-aspect-ratio: 4/5), (max-height: 500px)" srcset="boot/up.webp">
-      <img class="hero-img" src="boot/wide.webp" alt="Glowcade" fetchpriority="high">
+      <source media="(max-height: 500px)" srcset="boot/up.webp 1080w, boot/up-2160.webp 2160w" sizes="34vw">
+      <img class="hero-img" src="boot/wide.webp" srcset="boot/wide.webp 1920w, boot/wide-3840.webp 3840w" sizes="(min-width: 600px) 105vh, 165vw" alt="Glowcade" fetchpriority="high">
     </picture>
     <canvas id="confetti" aria-hidden="true"></canvas>
     <button type="button" id="film" class="film" aria-label="Watch the start movie with sound">▶ Movie</button>
-    <span class="ver" aria-label="Version 158">v158</span>
+    <span class="ver" aria-label="Version 159">v159</span>
   </header>
   <div class="body">
 
@@ -95,9 +95,10 @@
       </div></div>
   </section>
 
-  <footer>Glowcade v158 · Games open from their own pages, so each one loads fast.</footer>
+  <footer>Glowcade v159 · Games open from their own pages, so each one loads fast.</footer>
   </div>
 </main>
-<script src="js/holder.js?v=158" defer></script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/glowcade-*"},"eagerness":"moderate"}]}</script>
+<script src="js/holder.js?v=159" defer></script>
 </body>
 </html>
