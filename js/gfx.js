@@ -25,7 +25,7 @@
       const q = new URLSearchParams(location.search).get('gfx');
       if (TIERS[q]) return q;
       const saved = localStorage.getItem('gc.gfx');
-      if ((/Android|iPhone|iPad|iPod/i.test(ua) || globalThis.__GC_IOS_LIGHT) && localStorage.getItem('gc.safe') !== '0') return 'potato'; // v153 safe/potato default Android + iPhone (Safari memory crash)
+      if ((/Android|iPhone|iPad|iPod/i.test(ua) || globalThis.__GC_PHONE_LIGHT) && localStorage.getItem('gc.safe') !== '0') return 'potato'; // v153 safe/potato default Android + iPhone (Safari memory crash)
       if (TIERS[saved]) return saved;
     } catch (e) { }
     if (!phone) return 'high';
@@ -35,7 +35,7 @@
   };
   const G = { moods: MOODS, tiers: TIERS, tier: guess(), reduced, phone };
   G.caps = () => TIERS[G.tier];
-  G.pxCap = () => globalThis.__GC_IOS_LIGHT ? Math.min(.75, TIERS[G.tier].px) : (G.tier === 'high' && !phone ? 2 : TIERS[G.tier].px);
+  G.pxCap = () => globalThis.__GC_PHONE_LIGHT ? Math.min(.75, TIERS[G.tier].px) : (G.tier === 'high' && !phone ? 2 : TIERS[G.tier].px);
   G.setTier = t => { if (!TIERS[t]) return; G.tier = t; try { localStorage.setItem('gc.gfx', t); } catch (e) { } };
   // The watcher: a smoothed frame time. Slow for three seconds steps down one tier, never up mid-game.
   let ema = 16, slowFor = 0, warm = 0;
